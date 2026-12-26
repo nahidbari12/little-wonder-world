@@ -1,6 +1,6 @@
 # Little Wonder World
 
-A touch-first, ad-free family arcade for preschoolers, built with original art and music. Four games: Sweetie Splash, Magic Art Studio, Feed the Dragon, and Rainbow Racers. All progress stays on the device; no accounts, analytics or server.
+A touch-first, ad-free family arcade for preschoolers, built with original art and music. Six games: Sweetie Splash, Magic Art Studio, Feed the Dragon, Rainbow Racers, Little Pet Paradise, and Rainbow Dress-Up. The pet and dress-up studios are original, local-only creative playrooms. All progress stays on the device; no accounts, analytics or server.
 
 ## Play / deploy
 
