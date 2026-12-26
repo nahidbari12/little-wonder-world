@@ -1,3 +1,11 @@
 # Little Wonder World
 
-A touch-first family arcade for preschoolers.
+A touch-first, ad-free family arcade for preschoolers, built with original art and music. Four games: Sweetie Splash, Magic Art Studio, Feed the Dragon, and Rainbow Racers. All progress stays on the device; no accounts, analytics or server.
+
+## Play / deploy
+
+Enable GitHub Pages in Settings → Pages → Deploy from a branch → main → / (root). Open the resulting HTTPS URL. To install on iPad, open Safari, tap Share → Add to Home Screen. Tap Enable tilt in Rainbow Racers and allow motion access if prompted; arrows are always available. The game is designed for both portrait and landscape. Audio starts on a user interaction; independent controls are in the header. Offline play is available after the service worker finishes caching the initial visit.
+
+## Developers
+
+No build or package dependencies. Run `python3 -m http.server 8000` from the root for local preview. Browser motion access requires HTTPS (or a supported secure local origin). For future asset changes, update the service worker cache name. The web app stores progress and artwork in localStorage; clearing browser website data clears saved art and progress.
