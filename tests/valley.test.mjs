@@ -3,7 +3,7 @@ import {normalizeValley,tryPlace,inPlot,visibleViewport} from '../valley.js';
 import {batch,mul,trs,lookAt,perspective,transform,inverse} from '../valley-engine.js';
 import {buildWorld,avatar,petModel,buildItem,dynamicWorld,BUILD_ITEMS,PORTALS,LOCATIONS,TREASURES} from '../valley-art.js';
 const s=normalizeValley({x:999,z:-999,found:[0,0,17,18,'1',-1],crops:[-1,2,99],builds:[{type:'block',x:-22,z:16,y:0,color:2,rotation:0},{type:'roof',x:-17,z:1,y:0,color:0}]});
-assert.deepEqual(s.found,[0,17]);assert.equal(s.x,33);assert.equal(s.z,-33);assert.deepEqual(s.crops,[0,2,3]);assert.equal(s.builds.length,1);
+assert.deepEqual(s.found,[0,17]);assert.equal(s.x,53);assert.equal(s.z,-53);assert.deepEqual(s.crops,[0,2,3]);assert.equal(s.builds.length,1);
 assert.equal(tryPlace(s,{type:'roof',x:-22,z:16,y:1,color:1,rotation:0}),null);assert(tryPlace(s,{type:'roof',x:-22,z:16,y:1,color:1,rotation:0}));assert(tryPlace(s,{type:'roof',x:-22,z:17,y:1,color:1,rotation:0}));assert(tryPlace(s,{type:'flower',x:0,z:0,y:0,color:1,rotation:0}));assert(tryPlace(s,{type:'fountain',x:-23,z:17,y:0,color:1,rotation:0},0));assert.equal(tryPlace(s,{type:'fountain',x:-23,z:17,y:0,color:1,rotation:0},8),null);
 assert.equal(normalizeValley(JSON.parse(JSON.stringify(s))).builds.length,3);
 assert.equal(PORTALS.length,8);assert.equal(LOCATIONS.length,8);assert.equal(TREASURES.length,18);

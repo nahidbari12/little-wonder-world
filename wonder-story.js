@@ -1,8 +1,8 @@
 import {batch,part} from './valley-engine.js?v=34';
-import {circle,rect} from './valley-physics.js?v=34';
+import {circle,rect} from './valley-physics.js?v=44';
 export const STORY_KEY='wonder-valley-story-v1';
 export const TREE={x:-8,z:19,tx:-8,tz:16.8};
-export const WOOD=[{id:'village',name:'Village wood',icon:'🪵',x:-4,z:13},{id:'meadow',name:'Meadow wood',icon:'🪵',x:8,z:19},{id:'woods',name:'Woodland wood',icon:'🪵',x:-8,z:-17}];
+export const WOOD=[{id:'village',name:'Village wood',icon:'🪵',x:-4,z:13},{id:'meadow',name:'Meadow wood',icon:'🪵',x:8,z:19},{id:'woods',name:'Woodland wood',icon:'🪵',x:-8,z:-36}];
 export const ROOFS=['#8db9e0','#b5a0db','#8ccda7','#efb3cb','#f4cb84','#e6dac9'];
 export const UPGRADES=[{id:'pet',icon:'🐾',name:'Cloud pet bed',lead:'Care for your pet',hint:'Give your pet a snack or play together.',target:1},{id:'garden',icon:'🌻',name:'Flower furniture',lead:'Grow a plant',hint:'Plant, water and harvest a flower or crop.',target:1},{id:'explorer',icon:'⭐',name:'Starlight furniture',lead:'Visit a village shop',hint:'Walk inside any village shop.',target:1}];
 export const STORY_ROOMS=['living','bedroom','kitchen','treehouse'];

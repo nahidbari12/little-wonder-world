@@ -1,6 +1,8 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-export const WORLD_LIMIT=33.5, PLAYER_RADIUS=.36, PET_RADIUS=.27;
+import {WORLD_LIMIT} from './valley-layout.js?v=44';
+export {WORLD_LIMIT};
+export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});
 export const rect=(x,z,rx,rz,yaw=0,h=2,name='object')=>({kind:'box',x,z,rx,rz,yaw,h,name});
 export const ellipse=(x,z,rx,rz,h,name='object',cy=0,ry=0)=>({kind:'ellipse',x,z,rx,rz,h,name,cy,ry});
@@ -41,7 +43,7 @@ export function makeCollision(colliders,pond){
  }
  function cameraBlocked(x,y,z,r=.15){
   for(const shapes of [staticShapes,dynamicShapes])for(const c of shapes){
-   if(y<-.1||y>c.h+r||/^farm (chicken|duck|sheep|cow|pig|pony)-/.test(c.name||''))continue;
+   if(y<-.1||y>c.h+r||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland )/.test(c.name||''))continue;
    if(c.ry){if(((x-c.x)/(c.rx+r))**2+((z-c.z)/(c.rz+r))**2+((y-c.cy)/(c.ry+r))**2<1)return true}
    else if(overlaps(c,x,z,r))return true;
   }return false;
@@ -71,7 +73,7 @@ export function clearLine(a,b,blocked,r=PLAYER_RADIUS){
 export function routeTo(start,end,blocked,r=PLAYER_RADIUS){
  const dest=nearestFree(end.x,end.z,blocked,r,2.2);if(!dest)return [];
  if(clearLine(start,dest,blocked,r))return [dest];
- const step=.55,lo=-33,hi=120,encode=(i,j)=>j*(hi+1)+i,decode=k=>({i:k%(hi+1),j:Math.floor(k/(hi+1))}),point=k=>{const {i,j}=decode(k);return{x:lo+i*step,z:lo+j*step}};
+ const step=.55,lo=-WORLD_LIMIT+.5,hi=Math.floor((WORLD_LIMIT-.5-lo)/step),encode=(i,j)=>j*(hi+1)+i,decode=k=>({i:k%(hi+1),j:Math.floor(k/(hi+1))}),point=k=>{const {i,j}=decode(k);return{x:lo+i*step,z:lo+j*step}};
  const grid=(p)=>({i:clamp(Math.round((p.x-lo)/step),0,hi),j:clamp(Math.round((p.z-lo)/step),0,hi)});
  function anchor(p){const {i,j}=grid(p);let best=null,bd=99;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){let u=i+a,v=j+b;if(u<0||v<0||u>hi||v>hi)continue;const k=encode(u,v),q=point(k),d=distance(p,q);if(d<bd&&!blocked(q.x,q.z,r)&&clearLine(p,q,blocked,r)){best=k;bd=d}}return best}
  const from=anchor(start),to=anchor(dest);if(from===null||to===null)return [];
@@ -80,7 +82,7 @@ export function routeTo(start,end,blocked,r=PLAYER_RADIUS){
  function pop(){const root=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let a=i*2+1;if(a+1<heap.length&&heap[a+1].f<heap[a].f)a++;if(heap[a].f>=last.f)break;heap[i]=heap[a];i=a}heap[i]=last}return root.k}
  const target=point(to),heuristic=k=>distance(point(k),target);push(from,heuristic(from));
  let count=0;
- while(heap.length&&count++<9500){const k=pop();if(closed.has(k))continue;if(k===to){let path=[dest],cur=to;while(cur!==from){path.unshift(point(cur));cur=prev.get(cur)}path.unshift(point(from));let out=[],pos=start;while(path.length){let index=0;for(let j=path.length-1;j>=0;j--)if(clearLine(pos,path[j],blocked,r)){index=j;break}const q=path[index];out.push(q);pos=q;path=path.slice(index+1)}return out}
+ while(heap.length&&count++<18000){const k=pop();if(closed.has(k))continue;if(k===to){let path=[dest],cur=to;while(cur!==from){path.unshift(point(cur));cur=prev.get(cur)}path.unshift(point(from));let out=[],pos=start;while(path.length){let index=0;for(let j=path.length-1;j>=0;j--)if(clearLine(pos,path[j],blocked,r)){index=j;break}const q=path[index];out.push(q);pos=q;path=path.slice(index+1)}return out}
   closed.add(k);const {i,j}=decode(k),p=point(k),g=scores.get(k);
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>hi||v>hi)continue;const n=encode(u,v);if(closed.has(n))continue;const q=point(n);if(blocked(q.x,q.z,r)||!clearLine(p,q,blocked,r))continue;const cost=g+Math.hypot(a,b)*step;if(cost<(scores.get(n)??Infinity)){scores.set(n,cost);prev.set(n,k);push(n,cost+heuristic(n))}}
  }return [];

@@ -1,5 +1,7 @@
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=43';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=34';
+import {forestScenery} from './valley-forest.js?v=44';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=44';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=44';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=44';
 import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -190,29 +192,29 @@ export const PORTALS=[
  {id:'dress',name:'Boutique',icon:'👗',x:11,z:1,yaw:-1.25,roof:'#b597dd',wall:'#ffe5f1'},
  {id:'bakery',name:'Bakery',icon:'🧁',x:-7,z:10,yaw:2.70,roof:'#f4ce87',wall:'#fff0d8'},
  {id:'ocean',name:'Ocean adventure',icon:'🐠',x:7,z:10,yaw:-2.70,roof:'#8dcfce',wall:'#e8f7f1'}
-].map(p=>({...p,tx:p.x+Math.sin(p.yaw)*2.25,tz:p.z+Math.cos(p.yaw)*2.25}));
-export const TRACK={id:'track',name:'Rainbow Speedway',icon:'🏁',x:26.7,z:24.1,color:'#a6bedf'};
+].map(p=>({...p,x:p.x*1.12,z:p.z*1.12})).map(p=>({...p,tx:p.x+Math.sin(p.yaw)*2.25,tz:p.z+Math.cos(p.yaw)*2.25}));
+export const TRACK={id:'track',name:'Rainbow Speedway',icon:'🏁',x:26.7+TRACK_DX,z:24.1+TRACK_DZ,color:'#a6bedf'};
 export const LOCATIONS=[
  {id:'village',name:'Wonder Village',icon:'🏘️',x:0,z:3,color:'#f8d1a6'},
  {id:'home',name:'My home',icon:'🏡',x:-22,z:10,color:'#ddb5e8'},
- {id:'garden',name:'Sunny garden',icon:'🌻',x:-22,z:-12,color:'#f7d487'},
+ {id:'garden',name:'Sunny garden',icon:'🌻',x:-22+GARDEN_DX,z:-12,color:'#f7d487'},
  {id:'pond',name:'Sparkle pond',icon:'🎣',x:21,z:-7,color:'#a6dce8'},
- {id:'forest',name:'Magic woods',icon:'🌳',x:0,z:-25,color:'#a9d9ae'},
- {id:'play',name:'Rainbow playground',icon:'🌈',x:23,z:12,color:'#b8a3e8'},FARM,TRACK
+ FOREST,
+ {id:'play',name:'Rainbow playground',icon:'🌈',x:23+PLAY_DX,z:12,color:'#b8a3e8'},FARM,TRACK
 ];
-export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}];
+export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}].map(q=>({...q,x:q.x+GARDEN_DX}));
 export const HOME={minX:-29,maxX:-16,minZ:12,maxZ:24};
 export const POND={x:23,z:-12,rx:6,rz:4.7};
-export const TREASURES=[[-2,0],[4,-5],[-10,-3],[12,5],[-18,6],[-27,22.5],[-27,-10],[-17,-19],[18,-6],[29,-16],[24,8],[29,20],[-6,-25],[7,-26],[0,-32],[12,-27],[-12,22],[10,25]];
+export const TREASURES=[[-2,0],[4,-5],[-10,-3],[12,5],[-18,6],[-27,22.5],[-27,-10],[-17,-19],[18,-6],[29,-16],[24+PLAY_DX,8],[29+TRACK_DX,20+TRACK_DZ],[-6,-25+WOODS_DZ],[7,-26+WOODS_DZ],[0,-32+WOODS_DZ],[12,-27+WOODS_DZ],[-12,22],[10,25+FARM_DZ]];
 export function buildWorld(){
  const b=batch(),colliders=[];const add=(x,z,r,h=2,name='object')=>colliders.push(circle(x,z,r,h,name));const box=(x,z,rx,rz,yaw=0,h=2,name='object')=>colliders.push(rect(x,z,rx,rz,yaw,h,name));const house=(x,z,s=1,yaw=0)=>box(x,z,1.68*s,1.43*s,yaw,3.5*s,'cottage');let seed=221;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  // Rich watercolor-like pastel grass, with a wide navigable, gently curved plaza.
- part(b,'ground',palettes.grass,0,-.14,0,38,.14,38);
- for(let i=0;i<34;i++){const x=rand()*66-33,z=rand()*66-33;D(b,null,i%2?'#a6dba1':'#93d099',x,.006,z,1.3+rand()*2.7,.7+rand()*1.8)}
+ part(b,'ground',palettes.grass,0,-.14,0,WORLD_LIMIT+7,.14,WORLD_LIMIT+7);
+ for(let i=0;i<54;i++){const x=rand()*104-52,z=rand()*104-52;D(b,null,i%2?'#a6dba1':'#93d099',x,.006,z,1.3+rand()*2.7,.7+rand()*1.8)}
  const path=(x1,z1,x2,z2,w=1.4)=>{const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz);part(b,'ground',palettes.path,(x1+x2)/2,.009,(z1+z2)/2,w,.014,l/2,Math.atan2(dx,dz));D(b,null,palettes.path,x1,.026,z1,w);D(b,null,palettes.path,x2,.026,z2,w)};
  D(b,null,'#f5d9b1',0,.025,0,7.3);for(let i=0;i<24;i++){const a=i*TAU/24;D(b,null,'#edd1a5',Math.cos(a)*6.68,.038,Math.sin(a)*6.68,.26)}
  for(const p of PORTALS){path(0,0,p.tx,p.tz,1.06);cottage(b,p.x,p.z,{roof:p.roof,wall:p.wall,yaw:p.yaw,emblem:p.roof});house(p.x,p.z,1,p.yaw)}
- for(const [x,z] of [[-22,9],[-22,-12],[21,-7],[0,-25],[23,12],[0,24]])path(0,0,x,z,1.3);path(0,24,5,24.3,1.0);
+ for(const q of LOCATIONS)if(q.id!=='village')path(0,0,q.x,q.z,1.7);path(22,12,23+PLAY_DX,12,1.5);path(23+PLAY_DX,12,TRACK.x,TRACK.z,1.45);path(5,34,5,21+FARM_DZ,1.4);
  // Central fountain, colorful paving, picnic benches and ornate lampposts.
  C(b,null,'#d8bdaf',0,.19,0,1.55,.19,1.55);C(b,null,'#8ed2e5',0,.41,0,1.34,.045,1.34);C(b,null,'#ead3bf',0,.66,0,.29,.45,.29);C(b,null,'#ead3bf',0,1.12,0,.62,.12,.62);S(b,null,'#b4ebf2',0,1.28,0,.29,.16,.29);add(0,0,1.55,1.28,"fountain");
  for(let i=0;i<4;i++){const a=i*TAU/4+.55,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;lamp(b,null,x,0,z);add(x,z,.23,1.92,'lamppost');const bx=x+Math.cos(a+.7)*1.2,bz=z+Math.sin(a+.7)*1.2;bench(b,null,bx,0,bz,'#ddb58d',-a);box(bx,bz,.66,.30,-a,.95,'bench');flowers(b,x-.4,z+.5,1, i)}
@@ -222,42 +224,45 @@ export function buildWorld(){
  for(let z=12;z<=24;z++)for(const x of [-29.5,-15.5]){fence(b,null,x,0,z,'#f9e7cb',PI/2);box(x,z,.50,.08,PI/2,.64,'fence')}
  path(-22,8,-22,15,.8);
  // Garden cottage, tilled soil and three plots.
- cottage(b,-26,-21,{roof:'#e9c778',s:.85,yaw:.25});house(-26,-21,.85,.25);
+ cottage(b,-26+GARDEN_DX,-21,{roof:'#e9c778',s:.85,yaw:.25});house(-26+GARDEN_DX,-21,.85,.25);
  for(const q of GARDEN){box(q.x,q.z,1.70,1.42,0,.48,'garden bed');B(b,null,'#cfa77e',q.x,.13,q.z,1.7,.13,1.42);B(b,null,'#a87f5b',q.x,.27,q.z,1.52,.035,1.24);for(const dx of [-1.48,1.48])B(b,null,'#e2bb8c',q.x+dx,.37,q.z,.065,.11,1.38);for(const dz of [-1.35,1.35])B(b,null,'#e2bb8c',q.x,.37,q.z+dz,1.62,.11,.07)}
- for(let i=0;i<5;i++)flowers(b,-27+i*2.25,-16.5,1,i);
+ for(let i=0;i<5;i++)flowers(b,-27+GARDEN_DX+i*2.25,-16.5,1,i);
  // Lake with sandy bank, floating stepping lily pads and a timber fishing dock.
  D(b,null,'#f5deae',POND.x,.026,POND.z,POND.rx+.65,POND.rz+.65);D(b,null,'#80cadf',POND.x,.035,POND.z,POND.rx,POND.rz);D(b,null,'#a3e2e8',POND.x-.6,.038,POND.z+.6,POND.rx*.84,POND.rz*.80);
  for(let i=0;i<7;i++){let x=POND.x+Math.cos(i*2.4)*3.7,z=POND.z+Math.sin(i*2.4)*2.6;D(b,null,'#81c69d',x,.055,z,.42,.32);if(i%2===0)S(b,null,'#f4b3d0',x,.12,z,.15,.10,.15)}
  for(let i=0;i<9;i++)B(b,null,'#d5ac80',21,.15,-7.5-i*.32,.72,.12,.15);for(let side of [-1,1])for(let i=0;i<3;i++){C(b,null,'#bb8f63',21+side*.77,.26,-8.2-i*.95,.07,.26,.07);add(21+side*.77,-8.2-i*.95,.09,.52,'dock post')}
  bench(b,null,26,0,-6,'#e9b997',.4);box(26,-6,.66,.30,.4,.95,'bench');lamp(b,null,19,0,-6);add(19,-6,.23,1.92,'lamppost');
  // Playground: rainbow arch, trampoline, seesaw and bright playhouse.
- const arch=group(null,24,0,12);for(let band=0;band<5;band++){const col=['#efa6ba','#f9c98a','#f7e6a5','#9ad5ba','#b0b5e9'][band],r=1.95-band*.21;for(let i=0;i<=20;i++){let a=i*PI/20;S(b,arch,col,Math.cos(a)*r,Math.sin(a)*r+1.12,0,.145,.145,.21)}}
+ const playMark=layoutMark(b,colliders);const arch=group(null,24,0,12);for(let band=0;band<5;band++){const col=['#efa6ba','#f9c98a','#f7e6a5','#9ad5ba','#b0b5e9'][band],r=1.95-band*.21;for(let i=0;i<=20;i++){let a=i*PI/20;S(b,arch,col,Math.cos(a)*r,Math.sin(a)*r+1.12,0,.145,.145,.21)}}
  for(let side of [-1,1]){S(b,arch,'#fff7ed',side*1.90,.59,0,.52,.63,.45);add(24+side*1.90,12,.52,2.4,'rainbow arch')}
  add(25,16,1.35,.5,'trampoline');C(b,null,'#a797d6',25,.21,16,1.32,.21,1.32);C(b,null,'#6c9dc0',25,.44,16,1.13,.044,1.13);for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#d6c2ed',25+Math.cos(a)*1.22,.43,16+Math.sin(a)*1.22,.15,.075,.15)}
  box(20,15,1.47,.27,0,1.21,'seesaw');C(b,null,'#b3a1dc',20,.45,15,.22,.45,.22);B(b,null,'#efbc8b',20,.83,15,1.45,.08,.21,0,0,.18);for(let s of [-1,1])S(b,null,'#f2acd0',20+s*1.17,.90+s*.2,15,.29,.09,.24);
  cottage(b,29,16,{s:.75,roof:'#eac692',wall:'#f9e3e7',yaw:-.7});house(29,16,.75,-.7);
  // A crystal cavern entrance and two original playground attractions.
- const cave=group(null,0,0,-31.6);for(let i=0;i<9;i++){const a=Math.PI*i/8;S(b,cave,i%2?'#adaacc':'#c6bee1',Math.cos(a)*1.35,Math.sin(a)*1.65+.28,0,.48,.64,.57)}B(b,cave,'#77729b',0,.82,-.30,.91,.82,.12);for(let side of [-1,1]){K(b,cave,'#c7b4f0',side*1.75,.68,.22,.22,.68,.22);add(side*1.65,-31.6,.37,1.6,'cave crystal')}
- for(const side of [-1,1]){C(b,null,'#bda6db',20+side*1.0,1.15,18,.085,1.15,.085);add(20+side*1,18,.10,2.3,'swing post')}
+ shiftLayout(b,colliders,playMark,PLAY_DX,0);const caveMark=layoutMark(b,colliders);const cave=group(null,0,0,-31.6);for(let i=0;i<9;i++){const a=Math.PI*i/8;S(b,cave,i%2?'#adaacc':'#c6bee1',Math.cos(a)*1.35,Math.sin(a)*1.65+.28,0,.48,.64,.57)}B(b,cave,'#77729b',0,.82,-.30,.91,.82,.12);for(let side of [-1,1]){K(b,cave,'#c7b4f0',side*1.75,.68,.22,.22,.68,.22);add(side*1.65,-31.6,.37,1.6,'cave crystal')}
+ shiftLayout(b,colliders,caveMark,0,WOODS_DZ);const playMark2=layoutMark(b,colliders);for(const side of [-1,1]){C(b,null,'#bda6db',20+side*1.0,1.15,18,.085,1.15,.085);add(20+side*1,18,.10,2.3,'swing post')}
  B(b,null,'#f4cc91',20,2.27,18,1.08,.085,.10);
  for(const side of [-1,1]){C(b,null,'#c4b3db',23+side*.62,.84,21.4,.065,.84,.065);add(23+side*.62,21.4,.10,1.7,'slide post')}
  B(b,null,'#a4d5c4',23,.90,20.8,.54,.085,1.08,0,-.55);B(b,null,'#f3b8c9',23,1.53,21.65,.60,.10,.40);
  for(let i=0;i<4;i++)B(b,null,'#f0d1a0',23,.28+i*.34,22.1,.50,.065,.12);
  // Walkable speedway plaza, oval circuit with striped curbs, pennants and a starting arch.
- D(b,null,'#e9d7ad',26.7,.028,28.3,5.95,4.7);D(b,null,'#827f96',26.7,.04,28.3,5.6,4.35);D(b,null,'#f6e2aa',26.7,.048,28.3,3.33,2.35);D(b,null,'#a9d3a0',26.7,.055,28.3,3.12,2.12);
+ shiftLayout(b,colliders,playMark2,PLAY_DX,0);const trackMark=layoutMark(b,colliders);D(b,null,'#e9d7ad',26.7,.028,28.3,5.95,4.7);D(b,null,'#827f96',26.7,.04,28.3,5.6,4.35);D(b,null,'#f6e2aa',26.7,.048,28.3,3.33,2.35);D(b,null,'#a9d3a0',26.7,.055,28.3,3.12,2.12);
  for(let i=0;i<44;i++){const a=i*TAU/44;B(b,null,i%2?'#f8f1dd':'#ef9eaf',26.7+Math.sin(a)*5.50,.08,28.3+Math.cos(a)*4.23,.37,.035,.12,-a+PI/2);B(b,null,'#fff2c2',26.7+Math.sin(a)*4.42,.068,28.3+Math.cos(a)*3.30,.17,.01,.035,-a+PI/2)}
  for(let i=0;i<6;i++)for(let j=0;j<2;j++)B(b,null,(i+j)%2?'#fff5df':'#4d4b64',26.7+(i-2.5)*.31,.084,24.6+j*.31,.153,.015,.153);
  for(const side of [-1,1]){C(b,null,'#8dadda',26.7+side*1.45,1.25,24.0,.10,1.25,.10);add(26.7+side*1.45,24,.12,2.5,'race arch post')}
  B(b,null,'#af9bdd',26.7,2.5,24,1.62,.18,.15);for(let j=0;j<7;j++)B(b,null,['#f9b7c9','#f7d18e','#a7d5a7','#9fcee8'][j%4],26.7+(j-3)*.40,2.18,24,.16,.18,.055);
  for(let j=0;j<4;j++)flowers(b,26.7+(j-1.5)*.9,28.3,.85,j);
+ shiftLayout(b,colliders,trackMark,TRACK_DX,TRACK_DZ);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(farmContains(x,z)||x>20&&z>23||Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
- for(let i=0;i<18;i++){let a=i*TAU/18,x=Math.cos(a)*46,z=Math.sin(a)*46,rx=5.5+rand()*5,ry=3+rand()*4,rz=5+rand()*3;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
- for(let i=0;i<64;i++){let x=rand()*66-33,z=rand()*66-33;if(farmContains(x,z)||x>20&&z>23||Math.hypot(x,z)<8||x<-15&&z>=11&&z<=25||x>16&&z<-5&&z>-18)continue;flowers(b,x,z,.70+rand()*.45,i)}
+ const inDistrict=(x,z)=>farmContains(x,z)||x>28&&z>5&&z<46||x<-28&&z>-24&&z<-9||x<-15&&z>6&&z<27||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<16&&z<-28||Math.hypot(x,z)<19;
+ const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<2.5});
+ for(let i=0;i<105;i++){let x=rand()*102-51,z=rand()*102-51;if(inDistrict(x,z)||onPath(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<1.8))continue;const size=.77+rand()*.8;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ for(let i=0;i<24;i++){let a=i*TAU/24,x=Math.cos(a)*72,z=Math.sin(a)*72,rx=9+rand()*6,ry=6+rand()*5,rz=8+rand()*5;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
+ for(let i=0;i<100;i++){let x=rand()*104-52,z=rand()*104-52;if(inDistrict(x,z)||onPath(x,z))continue;flowers(b,x,z,.70+rand()*.45,i)}
  // Hillside rocks, toadstools and magical woodland lanterns.
- for(let i=0;i<9;i++){let x=-12+i*3,z=-28-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
- for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*32,9+Math.sin(i)*1.5,Math.sin(a)*32,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*32+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*32,.12+2,.86,1.40)}
- const farm=farmScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k]);colliders.push(...farm.colliders);
+ for(let i=0;i<9;i++){let x=-12+i*3,z=-28+WOODS_DZ-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
+ for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*51,9+Math.sin(i)*1.5,Math.sin(a)*51,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*51+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*51,.12+2,.86,1.40)}
+ const farm=farmScenery(),forest=forestScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k]);colliders.push(...farm.colliders,...forest.colliders);
  return {b,colliders};
 }
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){
@@ -265,7 +270,7 @@ export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(!stage)return;const spec=visual[i]||{id:'sunflower',color:'#f3bf76',progress:1};const growth=stage===1?.24:stage===2?.27+spec.progress*.65:1;for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55),h=.38+growth*.38,sway=Math.sin(t*2+j)*.045*growth;C(b,null,'#6ebd75',x,.32+growth*.21,z,.027,growth*.22,.027);S(b,null,'#87c984',x-.10*growth,h-.15,z,.15*growth,.045,.09*growth,0,0,.5);S(b,null,'#8dd391',x+.10*growth,h-.12,z,.15*growth,.045,.09*growth,0,0,-.35);if(stage>=2){const a=.12*growth;if(spec.id==='carrot'){K(b,null,spec.color,x,.37,z,.13*growth,.18*growth,.13*growth,0,Math.PI,0)}else if(spec.id==='strawberry'||spec.id==='blueberry'){for(let k=0;k<3;k++)S(b,null,spec.color,x+(k-1)*.095*growth,h-.06,z+.08,a,a*1.1,a)}else if(spec.id==='tulip'){for(let k=0;k<3;k++)H(b,null,spec.color,x+sway+Math.sin(k*2.1)*a*.5,h,z+Math.cos(k*2.1)*a*.5,a*.66,a*1.2,a*.66)}else if(stage===3)flower(b,null,x+sway,h+.08,z,spec.color,.16);else H(b,null,spec.color,x+sway,h,z,a*.7,a*.8,a*.7)}}});
 
  for(let i=0;i<TREASURES.length;i++){if(state.found.includes(i))continue;const [x,z]=TREASURES[i],y=.65+Math.sin(t*2.6+i)*.13;shadow(b,x,z,.30,.23);star(b,null,'#ffdd71',x,y,z,.32,t*1.8+i);S(b,null,'#fff2b1',x,y+.42,z,.045,.045,.045)}
- const swing=group(null,20,2.2,18,0,Math.sin(t*1.4)*.13);
+ const swing=group(null,20+PLAY_DX,2.2,18,0,Math.sin(t*1.4)*.13);
  for(const side of [-1,1])C(b,swing,'#f5dfbd',side*.38,-.81,0,.025,.81,.025);
  B(b,swing,'#efafd0',0,-1.65,0,.48,.075,.27);
  // Little fountain droplets, pond ripples and floating butterflies.

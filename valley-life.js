@@ -1,7 +1,7 @@
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
 import {batch,part,group,clamp} from './valley-engine.js?v=34';
-import {circle,rect} from './valley-physics.js?v=34';
-import {avatar,petModel,flower} from './valley-art.js?v=34';
+import {circle,rect} from './valley-physics.js?v=44';
+import {avatar,petModel,flower} from './valley-art.js?v=44';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
@@ -13,17 +13,17 @@ export const SEEDS=[
 ];
 export const EGGS=[
  {id:'peach',animal:0,name:'Peach kitten',color:'#f5b7cb',x:-12,z:12},
- {id:'bunny',animal:2,name:'Meadow bunny',color:'#afcee9',x:-9,z:-23},
- {id:'panda',animal:3,name:'Cloud panda',color:'#d6b4ed',x:12,z:-24},
- {id:'puppy',animal:1,name:'Honey puppy',color:'#f5d09b',x:17,z:19},
- {id:'dragon',animal:4,name:'Sunny dragon',color:'#a8dfbc',x:-25,z:-18}
+ {id:'bunny',animal:2,name:'Meadow bunny',color:'#afcee9',x:-9,z:-36},
+ {id:'panda',animal:3,name:'Cloud panda',color:'#d6b4ed',x:12,z:-37},
+ {id:'puppy',animal:1,name:'Honey puppy',color:'#f5d09b',x:30,z:19},
+ {id:'dragon',animal:4,name:'Sunny dragon',color:'#a8dfbc',x:-37,z:-18}
 ];
 export const BUTTERFLIES=[
  {id:'rose',name:'Rosewing',color:'#ec86b5',x:-18,z:-8},
- {id:'gold',name:'Sunbeam',color:'#edbf59',x:-29,z:-12},
- {id:'mint',name:'Mintleaf',color:'#7dcfae',x:-4,z:-23},
+ {id:'gold',name:'Sunbeam',color:'#edbf59',x:-41,z:-12},
+ {id:'mint',name:'Mintleaf',color:'#7dcfae',x:-4,z:-36},
  {id:'blue',name:'Skybell',color:'#83bde8',x:14,z:-11},
- {id:'violet',name:'Lilac flutter',color:'#b39be8',x:19,z:9},
+ {id:'violet',name:'Lilac flutter',color:'#b39be8',x:32,z:9},
  {id:'pearl',name:'Pearlwing',color:'#fff2d5',x:-12,z:22}
 ];
 export const LANDMARKS=[

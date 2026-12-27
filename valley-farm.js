@@ -1,19 +1,20 @@
+import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=44';
 import {batch,part,group,angleLerp} from './valley-engine.js?v=34';
-import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=34';
+import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=44';
 export const FARM_KEY='wonder-valley-farm-v1';
-export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5,color:'#f5dfad'};
-export const FARM_BOUNDS={minX:-9,maxX:19,minZ:21,maxZ:33};
-export const RIDING={x:-12.0,z:27.5,tx:-10.8,tz:27.5};
-export const BARN={x:-5.6,z:24.5,tx:-5.6,tz:28.3};
-export const PIG_PEN={x:14.1,z:29.5,rx:4.1,rz:3.25,gateZ:26.25};
+export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
+export const FARM_BOUNDS={minX:-9,maxX:19,minZ:21+FARM_DZ,maxZ:33+FARM_DZ};
+export const RIDING={x:-12.0,z:27.5+FARM_DZ,tx:-10.8,tz:27.5+FARM_DZ};
+export const BARN={x:-5.6,z:24.5+FARM_DZ,tx:-5.6,tz:28.3+FARM_DZ};
+export const PIG_PEN={x:14.1,z:29.5+FARM_DZ,rx:4.1,rz:3.25,gateZ:26.25+FARM_DZ};
 export const FARM_CROPS=[
- {id:'wheat',name:'Wheat',icon:'🌾',x:-1.8,z:21.9,color:'#e8bb60'},
- {id:'carrot',name:'Carrots',icon:'🥕',x:.6,z:21.9,color:'#ef9a48'},
- {id:'corn',name:'Corn',icon:'🌽',x:7.3,z:21.9,color:'#f4ce61'},
- {id:'berry',name:'Strawberries',icon:'🍓',x:13.5,z:21.9,color:'#e98596'}];
+ {id:'wheat',name:'Wheat',icon:'🌾',x:-1.8,z:21.9+FARM_DZ,color:'#e8bb60'},
+ {id:'carrot',name:'Carrots',icon:'🥕',x:.6,z:21.9+FARM_DZ,color:'#ef9a48'},
+ {id:'corn',name:'Corn',icon:'🌽',x:7.3,z:21.9+FARM_DZ,color:'#f4ce61'},
+ {id:'berry',name:'Strawberries',icon:'🍓',x:13.5,z:21.9+FARM_DZ,color:'#e98596'}];
 export const FARM_REGROW=18000;
 export function harvestFarmCrop(farm,id,now=Date.now()){if(!FARM_CROPS.some(c=>c.id===id)||farm.cropAt[id]>now)return false;farm.materials[id]=Math.min(9999,farm.materials[id]+1);farm.cropAt[id]=now+FARM_REGROW;return true}
-export const DUCK_POND={x:-.3,z:29.5,rx:3.4,rz:2.45};
+export const DUCK_POND={x:-.3,z:29.5+FARM_DZ,rx:3.4,rz:2.45};
 export const farmContains=(x,z)=>x>-16&&x<FARM_BOUNDS.maxX+1&&z>FARM_BOUNDS.minZ-1&&z<FARM_BOUNDS.maxZ+1;
 export function animalBounds(a,x,z,r=a.r){
  if(a.id==='duck')return ((x-DUCK_POND.x)/(DUCK_POND.rx-r))**2+((z-DUCK_POND.z)/(DUCK_POND.rz-r))**2<=1;
@@ -27,7 +28,7 @@ export const ANIMALS=[
  {id:'cow',name:'Moo the cow',species:'Cow',icon:'🐄',x:5.1,z:31.1,az:29.5,r:.85,food:'Grass',foodIcon:'🌿',sound:'Moo moo!',color:'#f5e8df'},
  {id:'pig',name:'Rosie the pig',species:'Pig',icon:'🐷',x:13.3,z:29.4,az:28.0,r:.72,food:'Apple',foodIcon:'🍎',sound:'Oink oink!',color:'#f6b5c5'},
  {id:'pony',name:'Honey the horse',species:'Horse',icon:'🐴',x:-6.6,z:31,az:29.5,r:.86,food:'Carrot',foodIcon:'🥕',sound:'Neigh!',color:'#deb18b'}
-];
+].map(q=>({...q,z:q.z+FARM_DZ,az:q.az+FARM_DZ}));
 // Three chickens and ducks, and two of each larger animal. Each individual
 // has a collision body and an accessible interaction spot.
 export const HERD=ANIMALS.flatMap((q,i)=>[0,...(i<2?[-1.45,1.45]:[1.9])].map((offset,n)=>({...q,member:q.id+'-'+n,x:q.x+offset,z:q.z+(n===2?.16:0),az:q.az+(n===2?.12:0),speciesIndex:i,memberIndex:n})));
@@ -40,7 +41,7 @@ export function updateFarmHerd(herd,shapes,player,pet,dt,paused=false,random=Mat
 
  for(const a of herd){
   const blocked=(x,z,r)=>!animalBounds(a,x,z,r)||Math.hypot(x-player.x,z-player.z)<r+.55||(pet&&Math.hypot(x-pet.x,z-pet.z)<r+.35)||shapes.some(s=>s!==a.shape&&overlaps(s,x,z,r+.04));
-  a.az=a.z+(a.z<28.6?1:-1)*(a.r+.68);
+  a.az=a.z+(a.z<28.6+FARM_DZ?1:-1)*(a.r+.68);
   if(paused){a.walk=0;continue}
   if(a.wait>0){a.wait-=dt;a.walk=Math.max(0,a.walk-dt*4);a.grazing=Math.min(1,a.grazing+dt*.8);continue}
   if(!a.goal){for(let n=0;n<12;n++){const x=a.x+(random()-.5)*8,z=a.z+(random()-.5)*6;if(!blocked(x,z,a.r)&&Math.hypot(x-a.x,z-a.z)>1){a.goal={x,z};break}}if(!a.goal){a.wait=1+random()*2;continue}}
@@ -61,7 +62,7 @@ const C=(b,p,c,x,y,z,a,d,e=a)=>part(b,'cylinder',c,x,y,z,a,d,e,0,0,0,p);
 const D=(b,c,x,z,rx,rz,y=.065)=>part(b,'disc',c,x,y,z,rx,.01,rz);
 function hay(b,x,z,colliders=null){B(b,null,'#e8be68',x,.29,z,.47,.29,.36);for(let dx of [-.32,.32])B(b,null,'#b99450',x+dx,.30,z,.035,.30,.37);for(let j=0;j<5;j++)B(b,null,'#f3d184',x,.09+j*.10,z+.365,.43,.017,.012);if(colliders)colliders.push(rect(x,z,.48,.38,0,.62,'hay bale'))}
 export function farmScenery(){
- const b=batch(),colliders=[];
+ const b=batch(),colliders=[],mark=layoutMark(b,colliders);
  const fence=(x,z,half,yaw=0,name='farm fence')=>{B(b,null,'#fff1d7',x,.67,z,half,.085,.075,yaw);B(b,null,'#d1a578',x,.32,z,half,.075,.075,yaw);const n=Math.max(1,Math.ceil(half/1.25));for(let i=0;i<=n;i++){const d=-half+i*2*half/n,px=x+Math.cos(yaw)*d,pz=z-Math.sin(yaw)*d;B(b,null,'#e8c89e',px,.45,pz,.09,.45,.09);S(b,null,'#fff1d7',px,.92,pz,.105,.075,.105)}colliders.push(rect(x,z,half,.10,yaw,1,name))};
  // Large green paddock, broad entrance and paths.
  B(b,null,'#c5e4a1',5,.027,27,14,.025,6);B(b,null,'#f1d9a5',5,.059,27.5,4.5,.012,.86);B(b,null,'#f1d9a5',5,.055,23.7,.95,.012,3.8);
@@ -74,7 +75,7 @@ export function farmScenery(){
  for(const z of [25.1,30.9]){B(b,null,'#bca3db',-12,.13,z,1.1,.10,.09);for(const side of [-1,1])B(b,null,'#fff1d6',-12+side*1.1,.25,z,.065,.25,.09)}
  
  // Red board-and-batten barn, charcoal shingled gable, cream trim and open doors.
- const {x,z}=BARN;const g=group(null,x,0,z);
+ const x=BARN.x,z=BARN.z-FARM_DZ;const g=group(null,x,0,z);
  B(b,g,'#bb4148',0,1.65,0,2.65,1.65,2.45);
  for(let k=-12;k<=12;k++){const xx=k*.205;if(Math.abs(xx)>1.07)B(b,g,'#d45957',xx,1.63,2.465,.025,1.61,.025);B(b,g,'#d65b59',xx,1.63,-2.465,.025,1.61,.025)}
  for(let k=-11;k<=11;k++)for(const side of [-1,1])B(b,g,'#d65b59',side*2.665,1.63,k*.21,.025,1.61,.025);
@@ -86,17 +87,18 @@ export function farmScenery(){
  B(b,g,'#d4ae7e',0,.075,2.87,1.21,.07,.43);colliders.push(rect(x,z,2.7,2.54,0,4.9,'red barn'));
  hay(b,-8,28.7,colliders);hay(b,-2.3,25.7,colliders);
  // Shallow duck pond: smooth turquoise water, stones, reeds and lily pads.
- const p=DUCK_POND;D(b,'#e5d4a9',p.x,p.z,p.rx+.35,p.rz+.35,.067);D(b,'#71b8c5',p.x,p.z,p.rx,p.rz,.073);D(b,'#9bdad6',p.x,p.z,p.rx*.91,p.rz*.88,.08);
+ const p={...DUCK_POND,z:DUCK_POND.z-FARM_DZ};D(b,'#e5d4a9',p.x,p.z,p.rx+.35,p.rz+.35,.067);D(b,'#71b8c5',p.x,p.z,p.rx,p.rz,.073);D(b,'#9bdad6',p.x,p.z,p.rx*.91,p.rz*.88,.08);
  for(let i=0;i<10;i++){let a=i*2.4,xx=p.x+Math.cos(a)*(p.rx+.04),zz=p.z+Math.sin(a)*(p.rz+.04);S(b,null,'#c6bfa5',xx,.12,zz,.18,.12,.14);if(i%2===0)for(let j=0;j<3;j++)S(b,null,'#79ac78',xx+(j-1)*.12,.31,zz,.045,.30,.07,0,0,(j-1)*.17)}
  for(const [xx,zz] of [[-2.3,30.3],[1.6,28.8]]){D(b,'#78bb84',xx,zz,.36,.26,.093);S(b,null,'#eda9c7',xx,.15,zz,.13,.08,.13)}
  // Muddy fenced pig yard. The north gate is a genuine 2.5-unit opening.
- const m=PIG_PEN;D(b,'#bc926d',m.x,m.z,m.rx-.18,m.rz-.18,.069);D(b,'#a77959',m.x+.35,m.z+.2,3.0,2.14,.076);
+ const m={...PIG_PEN,z:PIG_PEN.z-FARM_DZ,gateZ:PIG_PEN.gateZ-FARM_DZ};D(b,'#bc926d',m.x,m.z,m.rx-.18,m.rz-.18,.069);D(b,'#a77959',m.x+.35,m.z+.2,3.0,2.14,.076);
  for(let i=0;i<8;i++){const a=i*2.4;D(b,i%2?'#c79b76':'#b38a65',m.x+Math.cos(a)*2.2,m.z+Math.sin(a)*1.5,.68,.30,.084)}
  fence(m.x,m.z+m.rz,m.rx,0,'pig fence');for(const side of [-1,1]){fence(m.x+side*m.rx,m.z,m.rz,Math.PI/2,'pig fence');fence(m.x+side*(m.rx+1.25)/2,m.gateZ,(m.rx-1.25)/2,0,'pig fence');B(b,null,'#fff0d6',m.x+side*1.25,.68,m.gateZ,.13,.68,.13)}
  B(b,null,'#b98b61',m.x,.06,m.gateZ,1.20,.025,.35);
  for(const [xx,zz] of [[8.4,32.3],[18,24],[-8,31.7]])hay(b,xx,zz,colliders);
- for(const c of FARM_CROPS){B(b,null,'#b88e67',c.x,.07,c.z,.92,.07,.68);B(b,null,'#8f6b50',c.x,.151,c.z,.84,.025,.60);for(const side of [-1,1]){B(b,null,'#e6bd8a',c.x+side*.89,.16,c.z,.05,.14,.68);B(b,null,'#e6bd8a',c.x,.16,c.z+side*.65,.92,.14,.05)}colliders.push(rect(c.x,c.z,.93,.69,0,.30,'farm crop bed'))}
- for(const q of HERD)colliders.push(circle(q.x,q.z,q.r,1.4,'farm '+q.member));
+ for(const c of FARM_CROPS.map(q=>({...q,z:q.z-FARM_DZ}))){B(b,null,'#b88e67',c.x,.07,c.z,.92,.07,.68);B(b,null,'#8f6b50',c.x,.151,c.z,.84,.025,.60);for(const side of [-1,1]){B(b,null,'#e6bd8a',c.x+side*.89,.16,c.z,.05,.14,.68);B(b,null,'#e6bd8a',c.x,.16,c.z+side*.65,.92,.14,.05)}colliders.push(rect(c.x,c.z,.93,.69,0,.30,'farm crop bed'))}
+ for(const q of HERD)colliders.push(circle(q.x,q.z-FARM_DZ,q.r,1.4,'farm '+q.member));
+ shiftLayout(b,colliders,mark,0,FARM_DZ);
  return {b,colliders}
 }
 export function makeBarnRoom(){
