@@ -1,3 +1,4 @@
+import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');
 // Profile 1 retains the legacy storage keys so existing artwork, stars and looks stay intact.
@@ -579,51 +580,70 @@ function dress(p){
   return true;
  }
  const poseArt={body:studioArt('gesture-body'),extra:studioArt('gesture-extra'),kissBody:studioArt('gesture-kiss-body'),kissExtra:studioArt('gesture-kiss-extra'),kissHeads:studioArt('gesture-kiss-heads')};
+ const bodyMesh=createBodyMesh(),motionBody=document.createElement('canvas'),motionHead=document.createElement('canvas');motionBody.width=420;motionBody.height=432;motionHead.width=motionHead.height=420;
+ const bodyMixCtx=motionBody.getContext('2d'),headMixCtx=motionHead.getContext('2d');
+ const motionReduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
  function drawRenderedDoll(t){
   const head=rendered.head[style.hair],outfit=rendered.outfit[style.outfit];if(!artReady(head)||!artReady(outfit))return false;
   const headArt=tintSprite(head,'head'),bodyArt=tintSprite(outfit,'body');
-  const gesturing=t<gestureUntil,reacting=t<reactUntil,spinning=t<twirlUntil,elapsed=t-gestureStart,progress=gesturing?elapsed/(gestureUntil-gestureStart):0;
-  const posed=gesturing&&progress<.88,poseImg=gesture==='kiss'?(style.outfit>=6?poseArt.kissExtra:poseArt.kissBody):(style.outfit>=6?poseArt.extra:poseArt.body);
-  const pose=posed&&artReady(poseImg)?turnTint(poseImg,'body',0,gesture):null;
-  const kissHead=posed&&gesture==='kiss'&&artReady(poseArt.kissHeads)?turnTint(poseArt.kissHeads,'head',0,'kiss'):null;
+  const gesturing=t<gestureUntil,reacting=t<reactUntil,spinning=t<twirlUntil,elapsed=t-gestureStart;
+  const m=gestureMotion(gesturing?gesture:'',gesturing?elapsed:0);
+  if(motionReduced){m.x*=.25;m.y*=.25;m.torso*=.3;m.head*=.4;m.hair*=.25;m.hand*=.4;m.other*=.4;m.foot*=.4;m.cloth*=.25}
+  const poseImg=gesture==='kiss'?(style.outfit>=6?poseArt.kissExtra:poseArt.kissBody):(style.outfit>=6?poseArt.extra:poseArt.body);
+  const pose=gesturing&&m.mix>.006&&artReady(poseImg)?turnTint(poseImg,'body',0,gesture):null;
+  const kissHead=gesturing&&gesture==='kiss'&&m.face>.01&&artReady(poseArt.kissHeads)?turnTint(poseArt.kissHeads,'head',0,'kiss'):null;
   const dancing=gesturing&&gesture==='dance',waving=gesturing&&gesture==='wave',kissing=gesturing&&gesture==='kiss';
-  const sway=Math.sin(t/680)*1.5+(dancing?-Math.abs(Math.sin(elapsed/145))*19:!gesturing&&reacting?-Math.abs(Math.sin(t/145))*6:0),mirror=dancing&&Math.floor(elapsed/460)%2===1;
-  ellipse(335,505,125,17,'#8e639b32');
+  const idle=Math.sin(t/680)*1.4,sway=idle+m.y+(!gesturing&&reacting?-Math.abs(Math.sin(t/145))*3:0);
+  // Shadow stays on the floor while the dancer rises and settles.
+  ellipse(335+m.x*.65,505,125-Math.max(0,-m.y)*.75,17-Math.max(0,-m.y)*.15,'#8e639b32');
   if(spinning&&drawTurn(t,sway,headArt,bodyArt))return true;
-  c.save();c.translate(335+(dancing?Math.sin(elapsed/150)*20:0),sway);if(dancing)c.rotate(Math.sin(elapsed/150)*.095);else if(waving)c.rotate(Math.sin(elapsed/165)*.025);else if(kissing)c.rotate(-.025*Math.sin(Math.PI*progress));if(spinning)c.rotate(Math.sin(t/120)*.025);
-  const body=pose||bodyArt,bodyY=pose?199:208;
-  function drawPoseBody(){c.save();if(mirror)c.scale(-1,1);c.drawImage(body,-158,bodyY,316,304);c.restore()}
-  drawPoseBody();
-  const offX=[-15,6,0,-12,6,0][style.hair],offY=[0,0,0,12,13,8][style.hair]-12;
-  if(kissHead)c.drawImage(kissHead,-139+offX,5+offY,278,278);
-  else drawBlinking(c,headArt,dollEyes[style.hair],blinkAmount(t,style.hair+1),-139+offX,5+offY,278,278);
-  const chinY=[227,230,230,222,222,222][style.hair];
-  c.save();c.beginPath();c.moveTo(-29,chinY);c.quadraticCurveTo(0,chinY+5,29,chinY);c.lineTo(38,263);c.lineTo(-38,263);c.closePath();c.clip();drawPoseBody();c.restore();
+  c.save();c.translate(335+m.x,0);c.translate(0,505+sway);c.rotate(m.torso+(spinning?Math.sin(t/120)*.025:0));c.translate(0,-505);
+  // The pose textures share an articulated mesh. Render once, then reuse the
+  // same deformation for the neck/hand foreground clips (no doubled limb).
+  let body=bodyArt,bodyY=208,bodyH=304;
   if(pose){
-   // Bring the illustrated raised hands in front of the curls. The kiss has
-   // its own puckered face, dance body and waving hand rather than reused idle art.
-   c.save();c.beginPath();
-   if(gesture==='kiss')c.rect(-115,199,100,70);
-   else if(gesture==='wave'){if(style.outfit<6)c.rect(-158,190,131,91);else c.rect(27,190,131,91);}
-   else{c.rect(-158,190,122,104);c.rect(36,190,122,104);}
-   c.clip();drawPoseBody();c.restore();
+   const g=bodyMixCtx,blend=motionEase((m.mix-.15)/.70);g.clearRect(0,0,420,432);g.globalCompositeOperation='source-over';
+   if(blend<.999){g.globalAlpha=1-blend;const idleBody=bodyMesh.draw(bodyArt,m,gesture,style.outfit>=6,false);g.drawImage(idleBody,0,12)}
+   if(blend>.001){g.globalCompositeOperation='lighter';g.globalAlpha=blend;const posedBody=bodyMesh.draw(pose,m,gesture,style.outfit>=6,true);g.save();if(m.mirror){g.translate(420,0);g.scale(-1,1)}g.drawImage(posedBody,0,0);g.restore()}
+   g.globalAlpha=1;g.globalCompositeOperation='source-over';body=motionBody;bodyY=199;bodyH=304*432/420;
   }
-  if(kissing){for(let i=0;i<3;i++){const q=(elapsed-i*195-300)/900;if(q>0&&q<1){c.globalAlpha=Math.sin(q*Math.PI);text('♥',10+q*98+i*10,199-q*110,19+q*15,['#f08bbd','#f4b8d8','#f9d393'][i]);c.globalAlpha=1;}}}
-  if(waving&&pose){const side=style.outfit<6?-1:1;for(let i=0;i<2;i++){const q=elapsed/550+i*.7;c.globalAlpha=.45+.4*Math.sin(q*Math.PI*2);star(side*(121+i*13),214-i*23+Math.sin(q*2)*6,5,'#fff1bb')}c.globalAlpha=1}
-  if(dancing){for(let i=0;i<3;i++){const q=(elapsed/700+i/3)%1;c.globalAlpha=Math.sin(q*Math.PI)*.8;text(i%2?'♪':'♫',(i%2?-1:1)*(105+i*25),310-q*90,22,'#d29bea')}c.globalAlpha=1}
+  function drawPoseBody(){c.drawImage(body,-158,bodyY,316,bodyH)}
+  drawPoseBody();
+  const offX=[-15,6,0,-12,6,0][style.hair],offY=[0,0,0,12,13,8][style.hair]-12,chinY=[227,230,230,222,222,222][style.hair];
+  function headTransform(){c.translate(m.headX,chinY+m.headY);c.rotate(m.head);c.translate(0,-chinY)}
+  c.save();headTransform();
+  let face=headArt;
+  if(kissHead){
+   const g=headMixCtx,q=motionEase((m.face-.28)/.48);g.clearRect(0,0,420,420);g.globalCompositeOperation='source-over';g.globalAlpha=1-q;g.drawImage(headArt,0,0);g.globalCompositeOperation='lighter';g.globalAlpha=q;g.drawImage(kissHead,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;face=motionHead;
+  }
+  const hairMotion=gesturing&&Math.abs(m.hair)>.05?{t:t-70,amount:Math.abs(m.hair)}:null;
+  drawBlinking(c,face,kissHead?[]:dollEyes[style.hair],kissHead?0:blinkAmount(t,style.hair+1),-139+offX,5+offY,278,278,hairMotion);
   const makeup=choices.makeup[style.makeup][0];
   if(makeup.startsWith('#')){
    c.globalAlpha=.30;ellipse(-46,184,15,7,makeup);ellipse(47,184,15,7,makeup);c.globalAlpha=1;
    if(style.makeup===2||style.makeup===4){star(-50,188,6,'#fff2a1');star(51,188,6,'#fff2a1')}
-   if(style.makeup===3)line('#e86b9988',3,q=>{q.moveTo(-12,208);q.quadraticCurveTo(0,215,11,208)})
+   if(style.makeup===3&&!kissing)line('#e86b9988',3,q=>{q.moveTo(-12,208);q.quadraticCurveTo(0,215,11,208)})
   }
-  if(style.accessory>0){const a=rendered.accessory[style.accessory-1];if(a.complete&&a.naturalWidth){
-   const slot=style.accessory-1,aw=a.naturalWidth/3,ah=a.naturalHeight/2,drawAcc=(x,y,w,h)=>c.drawImage(a,slot%3*aw,Math.floor(slot/3)*ah,aw,ah,x,y,w,h);
-   if(style.accessory===1)drawAcc(-116,17,99,99);
-   else if(style.accessory===2)drawAcc(-54,-8,108,108);
-   else if(style.accessory===3||style.accessory===4)drawAcc(42,40,73,73);
-   else{c.save();c.translate(117,320);c.rotate(.32);drawAcc(-40,-86,80,122);c.restore()}
+  if(style.accessory>0&&style.accessory<5){const a=rendered.accessory[style.accessory-1];if(artReady(a)){
+   const slot=style.accessory-1,aw=a.naturalWidth/3,ah=a.naturalHeight/2,acc=(x,y,w,h)=>c.drawImage(a,slot%3*aw,Math.floor(slot/3)*ah,aw,ah,x,y,w,h);
+   if(style.accessory===1)acc(-116,17,99,99);else if(style.accessory===2)acc(-54,-8,108,108);else acc(42,40,73,73);
   }}
+  c.restore();
+  // Foreground neck seam uses the independently tilted chin so the neck
+  // remains connected and the curls stay behind it throughout each gesture.
+  c.save();c.beginPath();c.moveTo(-30+m.headX,chinY+m.headY);c.quadraticCurveTo(m.headX,chinY+5+m.headY,30+m.headX,chinY+m.headY);c.lineTo(38,263);c.lineTo(-38,263);c.closePath();c.clip();drawPoseBody();c.restore();
+  if(pose&&m.mix>.12){
+   c.save();c.beginPath();
+   if(kissing)c.rect(-118,187,109,90);
+   else if(waving){if(style.outfit<6)c.rect(-158,183,131,100);else c.rect(27,183,131,100);}
+   else{c.rect(-158,183,122,113);c.rect(36,183,122,113)}
+   c.clip();drawPoseBody();c.restore();
+  }
+  if(style.accessory===5){const a=rendered.accessory[4];if(artReady(a)){const aw=a.naturalWidth/3,ah=a.naturalHeight/2;c.save();c.translate(117+m.other*22,320+m.other*25);c.rotate(.32+m.other);c.drawImage(a,aw,ah,aw,ah,-40,-86,80,122);c.restore()}}
+  // Effects follow the action instead of throwing stars over her face.
+  if(kissing){for(let i=0;i<3;i++){const q=(m.p-.38-i*.075)/.35;if(q>0&&q<1){c.globalAlpha=Math.sin(q*Math.PI);text('♥',-12-q*114-i*9,207-q*101-8*Math.sin(q*Math.PI),16+q*18,['#ee87ad','#f7bcda','#f9d393'][i]);c.globalAlpha=1}}}
+  if(waving&&pose){const side=style.outfit<6?-1:1;for(let i=0;i<2;i++){const q=(m.p-.24-i*.12)/.50;if(q>0&&q<1){c.globalAlpha=Math.sin(q*Math.PI)*.82;star(side*(110+i*14+m.hand*25),202-i*22-8*Math.sin(q*Math.PI),5+i,'#fff2c4');c.globalAlpha=1}}}
+  if(dancing){for(let i=0;i<4;i++){const q=(m.p*2.6+i/4)%1;c.globalAlpha=Math.sin(q*Math.PI)*.7*m.mix;text(i%2?'♪':'♫',(i%2?-1:1)*(112+i*20),315-q*105,21,'#d29bea');c.globalAlpha=1}}
   c.restore();return true;
  }
 
@@ -702,12 +722,12 @@ function dress(p){
  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*540/r.height;if(!runway&&x>510&&y>255){cat='nails'}else if(y<220){cat=y<100?'hair':'makeup'}else if(y>450){cat='shoes'}else cat='outfit';reactUntil=performance.now()+700;renderControls();burst(x,y);sound()};
  p.querySelector('#random').onclick=()=>{for(const k of Object.keys(choices))style[k]=Math.floor(Math.random()*choices[k].length);changed=true;save();renderControls();burst(335,175);sound('pop');p.querySelector('#dressHint').textContent='A magical surprise!'};
  p.querySelector('#runway').onclick=()=>{runway=!runway;p.querySelector('#runway').textContent=runway?'↩ Boutique':'✨ Runway';p.querySelector('#dressScene').textContent=runway?'Starlight runway':'Magic boutique';p.querySelector('#dressHint').textContent=runway?'Show off your magical look!':'Pick a style to try it on!';startTwirl();burst(335,270);sound('pop')};
- for(const [id,word,duration] of [['wave','Hello, friend!',1800],['kiss','A little love!',1750],['dance','Let’s dance!',2850]])p.querySelector('#'+id).onclick=()=>{twirlUntil=0;gesture=id;gestureStart=performance.now();gestureUntil=gestureStart+duration;reactUntil=gestureUntil;burst(335,id==='kiss'?180:270);speak(word);sound(id==='kiss'?'kiss':'giggle');p.querySelector('#dressHint').textContent=word};
+ for(const [id,word] of [['wave','Hello, friend!'],['kiss','A little love!'],['dance','Let’s dance!']])p.querySelector('#'+id).onclick=()=>{if(gesture===id&&performance.now()<gestureUntil)return;twirlUntil=0;gesture=id;gestureStart=performance.now();gestureUntil=gestureStart+GESTURE_DURATION[id];reactUntil=0;spark=[];speak(word);sound(id==='kiss'?'kiss':'giggle');p.querySelector('#dressHint').textContent=word};
  p.querySelector('#twirl').onclick=()=>{startTwirl();burst(335,270);speak('Beautiful!');sound('pop')};
  p.querySelector('#dressPhoto').onclick=()=>{const m=document.createElement('div');m.className='modal';const img=cv.toDataURL('image/png');m.innerHTML='<div class="modal-card"><h2>My magical look</h2><img style="max-width:100%;border-radius:18px" alt="Your dress-up creation" src="'+img+'"><div class="photo-actions"><a class="primary photo-download" download="my-magical-look.png" href="'+img+'">📷 Save photo</a>'+btn('Done','closePhoto')+'</div></div>';document.body.append(m);m.querySelector('#closePhoto').onclick=()=>m.remove();sound('pop')};
  p.querySelector('#saveLook').onclick=()=>{save();startTwirl();if(changed){reward(1);changed=false}else sound('win');toast('Your look is saved! 💖')};
  p.querySelector('#resetLook').onclick=()=>{style={hair:0,hairColor:0,skin:2,makeup:0,nails:0,outfit:0,shoes:0,accessory:1,scene:0};changed=true;save();renderControls();sound()};
- renderControls();frame=requestAnimationFrame(draw);cleanup=()=>{alive=false;cancelAnimationFrame(frame)}
+ renderControls();frame=requestAnimationFrame(draw);cleanup=()=>{alive=false;cancelAnimationFrame(frame);bodyMesh.dispose()}
 }
 function textDragonHeart(c,x,y,t){c.font='24px system-ui';c.textAlign='center';c.fillStyle='#ee90b7';c.fillText('♥',x+Math.sin(t/330)*6,y-Math.sin(t/420)*5)}
 function drawBabyDragon(c,x,y,t,happy,hungry){

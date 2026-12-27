@@ -13,3 +13,7 @@ No build or package dependencies. Run `python3 -m http.server 8000` from the roo
 ## Ocean exploration and dress-up gestures (v19)
 
 Explore three panoramic underwater habitats, discover twelve animated ocean friends, hunt for treasures, and personalize an aquarium. Existing ocean discoveries are preserved. Wave, blow a kiss and dance use distinct rendered poses across the twelve outfits, rather than reusing the idle bounce. Original audio effects and all new assets are available offline after caching.
+
+### Boutique motion (v20)
+
+The wave, kiss and dance now use an articulated textured body mesh with independent wrist, arm, lifted leg, head and garment movement. Eased pose transitions, a planted neutral dance beat, and independent expression animation replace abrupt pose switching. A WebGL mesh uses a single draw call with a Canvas 2D fallback.
