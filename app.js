@@ -2,6 +2,7 @@ const app=document.querySelector('#app');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('lww-'+k))??d}catch{return d}};
 const put=(k,v)=>{try{localStorage.setItem('lww-'+k,JSON.stringify(v));return true}catch{return false}};
 let stars=get('stars',0),musicOn=get('music',true),fxOn=get('fx',true),cleanup=()=>{},current='',toastTimer;
+const characterSprites={pets:Array.from({length:5},(_,i)=>{const im=new Image();im.src='assets/pet-mascot-'+i+'.webp';return im}),faces:Array.from({length:6},(_,i)=>{const im=new Image();im.src='assets/doll-face-'+i+'.webp';return im})};
 const music=new Audio('assets/theme.mp3');music.loop=true;music.volume=.23;
 const playMusic=()=>{if(musicOn&&!document.hidden)music.play().catch(()=>{});else music.pause()};
 document.addEventListener('pointerdown',playMusic,{once:true});document.addEventListener('visibilitychange',playMusic);
@@ -75,7 +76,7 @@ function pet(p){
  const cv=p.querySelector('canvas'),P=studioPainter(cv),{c,gradient,ellipse,rounded,shape,line,text,star}=P;
  function save(){put('pet-paradise',state)}
  function renderControls(){
-  p.querySelector('#animals').innerHTML=animals.map(([name,icon],i)=>'<button class="secondary '+(i===state.animal?'selected':'')+'" data-animal="'+i+'"><b>'+icon+'</b>'+name+'</button>').join('');
+  p.querySelector('#animals').innerHTML=animals.map(([name,icon],i)=>'<button class="secondary pet-portrait '+(i===state.animal?'selected':'')+'" data-animal="'+i+'"><img src="assets/pet-mascot-'+i+'.webp" alt="">'+name+'</button>').join('');
   p.querySelector('#petTabs').innerHTML=categories.map(([id,icon,name])=>'<button class="secondary '+(id===tab?'selected':'')+'" data-pet-tab="'+id+'"><span>'+icon+'</span>'+name+'</button>').join('');
   p.querySelector('#petOptions').innerHTML=opts[tab].map(([ic,name],i)=>'<button class="creative-choice '+(i===selected?'selected':'')+'" data-pet-option="'+i+'"><span>'+ic+'</span>'+name+'</button>').join('');
   p.querySelector('#petHint').textContent=hint;
@@ -99,6 +100,19 @@ function pet(p){
  cv.onpointerup=cv.onpointercancel=()=>drag=null;
  p.querySelector('#cuddle').onclick=()=>{action='happy';actionUntil=performance.now()+1100;burst('♡',360,215,12);hint='Big cuddles!';p.querySelector('#petHint').textContent=hint;careReward()};
  function drawPet(t){
+  const sprite=characterSprites.pets[state.animal];
+  if(sprite?.complete&&sprite.naturalWidth){
+   const reacting=t<actionUntil, happy=reacting&&(action==='happy'||action==='yum');
+   const jump=happy?-Math.abs(Math.sin((actionUntil-t)/115))*19:0, bob=state.sleep?0:Math.sin(t/480)*3.5+jump;
+   ellipse(360,462,145,19,'#85628429');
+   c.save();c.translate(360,442+bob);c.rotate(state.sleep?-.11:Math.sin(t/850)*(happy?.045:.012));const breathe=1+Math.sin(t/450)*.012;
+   c.scale(breathe,1/breathe);const side=350;c.drawImage(sprite,-side/2,-side+15,side,side);
+   if(soap){for(let i=0;i<21;i++){let x=Math.sin(i*2.68)*120,y=-60+Math.cos(i*3.1)*78;let r=10+(i%4)*5;ellipse(x,y,r,r,'#eaf9ffd4','#a8dce6',1.8);ellipse(x-r*.32,y-r*.38,r*.22,r*.22,'#fff');ellipse(x+r*.32,y+r*.27,r*.12,r*.12,'#f5cfff')}}
+   if(state.style!==5){const v=opts.style[state.style]?.[0];if(v){const accessoryY=state.style===4?-109:(state.animal===2?-245:-252);text(v,state.style===4?0:54,accessoryY,state.style===4?58:60)}}
+   if(reacting&&action==='yum'){text(opts.feed[selected]?.[0]??'🍓',0,-143-Math.sin(t/100)*8,32);text('♥',95,-208,30,'#f3a3c3')}
+   if(state.sleep){rounded(-114,-110,228,112,36,gradient(0,-110,0,2,'#d8c4ff','#a88cdf'));for(let i=0;i<6;i++)star(-85+i*34,-54,10,'#fff2b6');text('Z z',100,-275,32,'#8871c0')}
+   c.restore();return;
+  }
   const a=animals[state.animal],fur=a[2],light=a[3],dark=state.animal===3?'#6e627e':'#8d6b79';const y=state.sleep?35:Math.sin(t/470)*3+(action==='happy'&&t<actionUntil?Math.sin(t/80)*7:0);
   c.save();c.translate(360,315+y);
   ellipse(0,151,150,21,'#78619c29');
@@ -154,25 +168,44 @@ function dress(p){
  function burst(x,y){for(let i=0;i<12;i++)spark.push({x,y,vx:(Math.random()-.5)*230,vy:-50-Math.random()*170,age:0,life:.8+Math.random()*.6})}
  function doll(t){
   const hair=choices.hairColor[style.hairColor][0],skin=choices.skin[style.skin][0],dressColor=choices.outfit[style.outfit][2],shoe=choices.shoes[style.shoes][0],nail=choices.nails[style.nails][0],makeup=choices.makeup[style.makeup][0],eye='#4d3648';
-  c.save();c.translate(335,0);
+  c.save();c.translate(335,Math.sin(t/620)*1.8);
+  const hairInk=gradient(-92,45,99,260,hair+'e8',hair),skinInk=gradient(-80,210,85,505,skin,skin+'ce'),dressInk=gradient(-78,240,70,430,dressColor+'cc',dressColor);
   ellipse(0,503,112,18,'#8e639b25');
   // Back hair shapes; each hairstyle has a distinct silhouette.
-  if(style.hair===3){rounded(-90,82,180,270,75,hair);for(let i=0;i<5;i++){ellipse(-68,164+i*35,30,39,hair);ellipse(68,164+i*35,30,39,hair)}}
-  else if(style.hair===1){ellipse(75,128,45,68,hair);shape(hair,q=>{q.moveTo(88,113);q.bezierCurveTo(155,125,110,258,83,256);q.quadraticCurveTo(120,178,67,144)})}
-  else if(style.hair===2){ellipse(0,45,45,39,hair);ellipse(-12,36,22,21,'#ffffff12')}
+  if(style.hair===3){rounded(-98,73,196,282,75,hairInk);for(let i=0;i<5;i++){ellipse(-68,164+i*35,30,39,hair);ellipse(68,164+i*35,30,39,hair)}}
+  else if(style.hair===1){ellipse(85,127,52,78,hairInk);shape(hair,q=>{q.moveTo(88,113);q.bezierCurveTo(155,125,110,258,83,256);q.quadraticCurveTo(120,178,67,144)})}
+  else if(style.hair===2){ellipse(0,47,53,42,hairInk);ellipse(-12,34,26,19,'#ffffff29')}
   else if(style.hair===5){for(let s of [-1,1])for(let j=0;j<6;j++)ellipse(s*(73+(j%2)*7),149+j*26,23,27,hair);for(let s of [-1,1])rounded(s*80-14,272,28,16,6,'#f3a5c6')}
-  else if(style.hair===0){for(let i=0;i<13;i++){let a=Math.PI+i*Math.PI/12;ellipse(Math.cos(a)*86,145+Math.sin(a)*90,35,35,hair)}for(let s of [-1,1])for(let k=0;k<4;k++)ellipse(s*76,145+k*29,30,32,hair)}
-  else rounded(-95,81,190,157,73,hair);
+  else if(style.hair===0){for(let i=0;i<13;i++){let a=Math.PI+i*Math.PI/12;ellipse(Math.cos(a)*92,145+Math.sin(a)*90,38,38,hairInk)}for(let s of [-1,1])for(let k=0;k<4;k++)ellipse(s*86,145+k*29,33,35,hairInk)}
+  else rounded(-103,79,206,170,80,hairInk);
   // Shoes, legs and arms.
-  rounded(-48,383,35,99,17,skin);rounded(13,383,35,99,17,skin);
-  rounded(-62,470,53,30,12,shoe);rounded(9,470,53,30,12,shoe);if(style.shoes===4){rounded(-49,453,36,25,8,shoe);rounded(13,453,36,25,8,shoe)}
-  for(let side of [-1,1]){c.save();c.translate(side*66,278);c.rotate(side*-.24);rounded(-17,-6,34,116,17,skin);ellipse(0,108,21,22,skin);for(let i=0;i<3;i++)ellipse(-9+i*9,117,3.8,5,nail.startsWith('#')?nail:['#ed88ad','#f7ce64','#83c6ed'][i]);c.restore()}
-  rounded(-23,204,46,62,16,skin);rounded(-63,242,126,106,35,dressColor);
+  rounded(-48,383,35,99,17,skinInk);rounded(13,383,35,99,17,skinInk);
+  rounded(-62,470,53,30,12,shoe);rounded(9,470,53,30,12,shoe);rounded(-58,472,43,9,4,'#ffffff40');rounded(15,472,43,9,4,'#ffffff40');if(style.shoes===4){rounded(-49,453,36,25,8,shoe);rounded(13,453,36,25,8,shoe)}
+  for(let side of [-1,1]){c.save();c.translate(side*66,278);c.rotate(side*-.24);rounded(-17,-6,34,116,17,skinInk);ellipse(0,108,21,22,skin);for(let i=0;i<3;i++)ellipse(-9+i*9,117,3.8,5,nail.startsWith('#')?nail:['#ed88ad','#f7ce64','#83c6ed'][i]);c.restore()}
+  rounded(-23,204,46,62,16,skinInk);rounded(-63,242,126,106,35,dressInk);
   if(style.outfit===4){rounded(-51,259,11,54,6,'#f9f1d5');rounded(40,259,11,54,6,'#f9f1d5');rounded(-61,322,56,102,18,dressColor);rounded(5,322,56,102,18,dressColor);star(0,317,19,'#fff5bd')}
   else{const skirt=gradient(-110,255,110,440,dressColor,choices.scene[style.scene][0]);shape(skirt,q=>{q.moveTo(-52,304);q.quadraticCurveTo(-76,348,-104,420);q.quadraticCurveTo(0,459,104,420);q.quadraticCurveTo(76,348,52,304)});rounded(-56,306,112,16,7,'#fff3e3');
    for(let i=0;i<12;i++){const x=-74+(i%4)*50,y=345+Math.floor(i/4)*30;if(style.outfit===1){for(let a=0;a<5;a++)ellipse(x+Math.cos(a*1.26)*6,y+Math.sin(a*1.26)*6,4,4,'#fff6cc');ellipse(x,y,4,4,'#f6ad55')}else if(style.outfit===2)text('🦋',x,y,15);else if(style.outfit===3)text('♡',x,y,20,'#fff7eb');else if(style.outfit===5){line(['#f7a7bf','#fff2a0','#9be1bb','#9ecbf8'][i%4],7,q=>{q.moveTo(-90,y);q.quadraticCurveTo(0,y+30,90,y)})}else star(x,y,8,'#fff8da')}
   }
-  ellipse(-65,262,24,27,dressColor);ellipse(65,262,24,27,dressColor);
+  ellipse(-65,262,24,27,dressInk);ellipse(65,262,24,27,dressInk);
+  // The original sculpted doll face is separate from hair, makeup and clothes.
+  const face=characterSprites.faces[style.skin];
+  if(face?.complete&&face.naturalWidth){
+   c.drawImage(face,-118,32,236,236);
+   const shine='#ffffff25', hairShadow='#2d214b24';
+   // Full fringe and side pieces are redrawn for every hairstyle and hair color.
+   shape(hairInk,q=>{q.moveTo(-100,151);q.bezierCurveTo(-119,49,93,6,108,116);q.quadraticCurveTo(106,137,96,157);q.quadraticCurveTo(77,103,36,91);q.bezierCurveTo(12,134,-59,111,-91,145);q.closePath()});
+   if(style.hair===0){for(let i=0;i<8;i++){let x=-79+i*22,y=78+Math.abs(i-3.5)*4;ellipse(x,y,25,23,hairInk);line(shine,3,q=>{q.arc(x-3,y-2,15,Math.PI*1.12,Math.PI*1.71)})}for(let z of [-1,1]){ellipse(z*93,151,21,39,hairInk);ellipse(z*93,180,20,24,hairInk)}}
+   else if(style.hair===4){for(let z of [-1,1]){ellipse(z*96,157,19,47,hairInk);line(shine,4,q=>{q.moveTo(z*93,132);q.quadraticCurveTo(z*108,161,z*93,185)})}}
+   else if(style.hair===3){for(let z of [-1,1]){shape(hairInk,q=>{q.moveTo(z*88,106);q.bezierCurveTo(z*126,156,z*85,214,z*107,278);q.quadraticCurveTo(z*62,261,z*73,184);q.lineTo(z*71,114)});line(shine,3,q=>{q.moveTo(z*92,132);q.bezierCurveTo(z*112,166,z*81,220,z*100,259)})}}
+   else if(style.hair===5){for(let z of [-1,1])for(let j=0;j<5;j++){ellipse(z*(96+(j%2)*6),157+j*23,18,22,hairInk);line(shine,2.5,q=>{q.arc(z*(96+(j%2)*6),155+j*23,10,Math.PI,Math.PI*1.7)})}}
+   else if(style.hair===2){line('#f5b8d6',8,q=>{q.moveTo(-35,58);q.quadraticCurveTo(0,68,35,58)});line(shine,3,q=>{q.arc(0,44,29,Math.PI*1.12,Math.PI*1.85)})}
+   else{ellipse(92,130,22,38,hairInk);text('🎀',106,105,31)}
+   for(let i=0;i<3;i++)line(shine,2.8,q=>{q.moveTo(-76+i*12,101+i*3);q.quadraticCurveTo(-35+i*12,60+i*6,17+i*12,65+i*6)});
+   if(makeup.startsWith('#')){ellipse(-45,205,16,9,makeup+'66');ellipse(45,205,16,9,makeup+'66');line(makeup+'a8',5,q=>{q.arc(-43,175,19,Math.PI*1.1,Math.PI*1.84)});line(makeup+'a8',5,q=>{q.arc(43,175,19,Math.PI*1.16,Math.PI*1.9)})}
+   if(style.makeup===2||style.makeup===4){star(-55,202,6,'#fff3a1');star(55,202,6,'#fff3a1')}
+   if(style.makeup===3)line('#e66b918c',3,q=>{q.moveTo(-11,220);q.quadraticCurveTo(0,228,11,220)});
+  }else{
   // Face and hair fringe.
   ellipse(-82,152,19,24,skin);ellipse(82,152,19,24,skin);ellipse(0,143,85,91,skin);
   shape(hair,q=>{q.moveTo(-84,153);q.bezierCurveTo(-110,35,85,29,88,133);q.quadraticCurveTo(56,117,37,83);q.quadraticCurveTo(-12,131,-80,118);q.closePath()});
@@ -183,6 +216,7 @@ function dress(p){
    if(blinking)line(eye,4,q=>{q.moveTo(x-13,142);q.quadraticCurveTo(x,153,x+13,142)});else{ellipse(x,143,16,20,'#fff');ellipse(x,145,11,15,eye);ellipse(x-4,139,4,5,'#fff');line(eye,2,q=>{q.moveTo(x-13,135);q.lineTo(x-19,130)})}}
   ellipse(0,161,4,3,'#92574455');line(style.makeup===3?'#e66b91':'#925568',4,q=>{q.moveTo(-13,185);q.quadraticCurveTo(0,199,13,185)});
   if(style.makeup===2||style.makeup===4){star(-48,169,5,'#fff2a1');star(50,170,5,'#fff2a1')}
+ }
   if(style.accessory===1)text('🎀',56,80,47);else if(style.accessory===2)text('👑',0,52,54);else if(style.accessory===3)text('🌸',63,83,43);else if(style.accessory===4)text('🦋',67,88,43);else if(style.accessory===5){line('#a987d8',8,q=>{q.moveTo(104,355);q.lineTo(151,262)});star(155,251,26,'#ffda67')}
   c.restore();
  }
@@ -203,6 +237,7 @@ function dress(p){
 }
 function drawBabyDragon(c,x,y,t,happy,hungry){
  const {gradient,ellipse,shape,line,star}=studioPainter(c.canvas);const bob=Math.sin(t/320)*3+(happy?-Math.abs(Math.sin(t/125))*22:0),blink=Math.sin(t/1400)>.988,wing=Math.sin(t/145)*.19;const mint='#83cfb0',dark='#56ad94',belly='#f6d9ad',ink='#4b4054';
+ const sprite=characterSprites.pets[4];if(sprite?.complete&&sprite.naturalWidth){const hop=happy?-Math.abs(Math.sin(t/115))*24:0;ellipse(x,y+48,54,8,'#527b6e30');c.save();c.translate(x,y+hop+Math.sin(t/300)*2);c.rotate(Math.sin(t/280)*(happy?.065:.018));const breathe=1+Math.sin(t/370)*.018;c.scale(breathe,1/breathe);c.drawImage(sprite,-76,-102,152,152);if(happy){star(-64,-74,14,'#ffd962');star(64,-74,14,'#ffd962')}c.restore();return;}
  c.save();c.translate(x,y+bob-20);c.scale(.61,.61);
  ellipse(0,96,99,15,'#507e732a');
  shape(dark,q=>{q.moveTo(44,63);q.bezierCurveTo(142,102,146,-10,99,20);q.quadraticCurveTo(123,52,46,36)});
