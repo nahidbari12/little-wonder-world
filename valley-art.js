@@ -1,5 +1,5 @@
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=32';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=32';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=33';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=33';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -55,7 +55,7 @@ function hairStyle(b,h,hair,hs,accent,t,walk){
 }
 export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  const skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
- const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},cuddle=clamp(pose.crouch||0,0,1),stroke=pose.stroke||0;const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob+Math.sin(t*2.3)*.008,z,yaw,pose.swim?-.20:walk*.055,Math.sin(step)*walk*.020);
+ const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},cuddle=clamp(pose.crouch||0,0,1),stroke=pose.stroke||0;const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob+Math.sin(t*2.3)*.008,z,yaw,pose.sleep?-Math.PI/2:pose.swim?-.20:walk*.055,Math.sin(step)*walk*.020);
  shadow(b,x,z,.53,.39);
  const pants=[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle,-.05*cuddle);
  for(const side of [-1,1]){
@@ -81,10 +81,10 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  }
  H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);
  if([0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0),side,nail,t,walk,cuddle,stroke);
+ for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0),side,nail,t,walk,cuddle,stroke);
  const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+walk*.19+.39*cuddle,Math.sin(t*2.4)*(.015+walk*.025));
  hairStyle(b,h,hair,style.hair||0,accent,t,walk);
- const cyc=(t+.4)%4.6,blink=cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
+ const cyc=(t+.4)%4.6,blink=pose.sleep?.10:cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
  // Actual facial art is curved over a sculpted 3D mesh. Skin tone is still chosen live.
  part(b,'face'+clamp(style.skin|0,0,5),faceColor,0,-.025,.055,.449,.469,.373,0,0,0,h);
  for(const side of [-1,1]){H(b,h,skin,side*.436,-.070,.044,.064,.092,.072);H(b,h,shade(skin,.88),side*.456,-.072,.095,.025,.042,.025)}
@@ -101,7 +101,7 @@ export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose=''){
   if(d===1)for(let i=0;i<2;i++)H(b,q,shade(a===3?dark:pale,.86),(i-.5)*.041,-.105,.144,.008,.027,.008)
  }
  const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,-.32+Math.sin(t*1.9)*.035+walk*.18-.14*beingPet,Math.sin(t*2.2)*(.025+(happy?.08:0))+beingPet*.08);
- const cyc=(t+.8)%4.8,blink=beingPet>.65?(.24+.76*Math.abs(Math.sin(t*2.5))):cyc<.16?Math.max(.10,Math.abs(cyc-.08)/.08):1;
+ const cyc=(t+.8)%4.8,blink=pose==='sleep'?.10:beingPet>.65?(.24+.76*Math.abs(Math.sin(t*2.5))):cyc<.16?Math.max(.10,Math.abs(cyc-.08)/.08):1;
  part(b,'petface'+a,[...rgb(col).slice(0,3),blink],0,0,.025,.422,.353,.323,0,0,0,h);
  for(const side of [-1,1]){
   if(a===0){
@@ -239,9 +239,10 @@ export function buildWorld(){
  for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*32,9+Math.sin(i)*1.5,Math.sin(a)*32,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*32+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*32,.12+2,.86,1.40)}
  return {b,colliders};
 }
-export function dynamicWorld(b,state,t,fish,particles){
+export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  // Garden progression is visible even when no menu is open.
- GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(stage)for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55);C(b,null,'#6ebd75',x,.36+stage*.06,z,.035,.13+stage*.07,.035);S(b,null,'#87c984',x-.09,.49+stage*.12,z,.15,.05,.09,0,0,.5);S(b,null,'#8dd391',x+.10,.48+stage*.12,z,.15,.055,.09,0,0,-.5);if(stage>=2){S(b,null,'#efaa68',x,.38,z,.13,.18,.12);S(b,null,'#f8b4ca',x,.64,z,.09,.08,.09)}if(stage===3)flower(b,null,x,.68,z,'#f3bf76',.16)}});
+ GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(!stage)return;const spec=visual[i]||{id:'sunflower',color:'#f3bf76',progress:1};const growth=stage===1?.24:stage===2?.27+spec.progress*.65:1;for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55),h=.38+growth*.38,sway=Math.sin(t*2+j)*.045*growth;C(b,null,'#6ebd75',x,.32+growth*.21,z,.027,growth*.22,.027);S(b,null,'#87c984',x-.10*growth,h-.15,z,.15*growth,.045,.09*growth,0,0,.5);S(b,null,'#8dd391',x+.10*growth,h-.12,z,.15*growth,.045,.09*growth,0,0,-.35);if(stage>=2){const a=.12*growth;if(spec.id==='carrot'){K(b,null,spec.color,x,.37,z,.13*growth,.18*growth,.13*growth,0,Math.PI,0)}else if(spec.id==='strawberry'||spec.id==='blueberry'){for(let k=0;k<3;k++)S(b,null,spec.color,x+(k-1)*.095*growth,h-.06,z+.08,a,a*1.1,a)}else if(spec.id==='tulip'){for(let k=0;k<3;k++)H(b,null,spec.color,x+sway+Math.sin(k*2.1)*a*.5,h,z+Math.cos(k*2.1)*a*.5,a*.66,a*1.2,a*.66)}else if(stage===3)flower(b,null,x+sway,h+.08,z,spec.color,.16);else H(b,null,spec.color,x+sway,h,z,a*.7,a*.8,a*.7)}}});
+
  for(let i=0;i<TREASURES.length;i++){if(state.found.includes(i))continue;const [x,z]=TREASURES[i],y=.65+Math.sin(t*2.6+i)*.13;shadow(b,x,z,.30,.23);star(b,null,'#ffdd71',x,y,z,.32,t*1.8+i);S(b,null,'#fff2b1',x,y+.42,z,.045,.045,.045)}
  const swing=group(null,20,2.2,18,0,Math.sin(t*1.4)*.13);
  for(const side of [-1,1])C(b,swing,'#f5dfbd',side*.38,-.81,0,.025,.81,.025);

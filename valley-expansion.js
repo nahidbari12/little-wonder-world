@@ -1,7 +1,8 @@
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=32';
-import {rect,circle,makeCollision} from './valley-physics.js?v=32';
-import {flower,petModel,avatar} from './valley-art.js?v=32';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=33';
+import {rect,circle,makeCollision} from './valley-physics.js?v=33';
+import {flower,petModel,avatar} from './valley-art.js?v=33';
+import {makeIsland,drawIsland} from './valley-life.js?v=33';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -21,6 +22,7 @@ export const ROOMS={
  living:{name:'My cozy living room',icon:'🛋️',color:'#d9bbe6',floor:'#f5e4ce',activity:'Relax on the sofa',prop:'living',home:true},
  bedroom:{name:'My dream bedroom',icon:'🛏️',color:'#e8b4d6',floor:'#f5e1e2',activity:'Tuck in your pet',prop:'bedroom',home:true},
  kitchen:{name:'My sunny kitchen',icon:'🍳',color:'#a8d8c8',floor:'#f1e7d8',activity:'Make a snack',prop:'kitchen',home:true},
+ island:{name:'Whisper Shell Island',icon:'🏝️',color:'#a2d9dd',floor:'#f8dfab',activity:'Find island treasure',prop:'island'},
  cave:{name:'Crystal Cloud Cave',icon:'💎',color:'#a9a6e1',floor:'#d8d6eb',activity:'Discover a crystal',prop:'cave'}
 };
 export const COLORS=['#e9a8c8','#b6a3df','#9dd6c3','#f3cd88','#95c9e5','#f6e6d2'];
@@ -44,8 +46,8 @@ export function normalizeExpansion(raw={}){
  const decor={};for(const [id,q] of Object.entries(ROOMS))if(q.home){const d=obj.decor?.[id]||{};decor[id]={color:n(d.color,5),layout:n(d.layout,2),art:n(d.art,11),style:n(d.style,2)}}
  return {rooms:ids(obj.rooms,Object.keys(ROOMS)),finds:ids(obj.finds,FINDS.map(q=>q.id)),claimed:ids(obj.claimed,QUESTS.map(q=>q.id)),decor,decorated:n(obj.decorated),care:n(obj.care),rides:n(obj.rides),activities:n(obj.activities),tricks:n(obj.tricks,5),weather:n(obj.weather,2),season:n(obj.season,3),slot:n(obj.slot,2),plots:Array.from({length:3},(_,i)=>Array.isArray(obj.plots?.[i])?obj.plots[i].slice(0,140):null)};
 }
-export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
-export function roomCollision(scene){const c=makeCollision(scene.colliders,null);return {...c,blocked:(x,z,r=.36)=>Math.abs(x)>5.65-r||z<-4.45+r||z>4.8-r||c.blocked(x,z,r),cameraBlocked:()=>false}}
+export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'&&id!=='island'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
+export function roomCollision(scene){const c=makeCollision(scene.colliders,null);return {...c,blocked:(x,z,r=.36)=>Math.abs(x)>5.65-r||z<-4.45+r||z>4.8-r||scene.island&&((x/(5.25-r))**2+(z/(4.53-r))**2>1)||c.blocked(x,z,r),cameraBlocked:()=>false}}
 function table(b,x,z,c,rx=1.1,rz=.66){shadow(b,x,z,rx+.1,rz+.1);box(b,'#e7c4a0',x,.67,z,rx,.075,rz);box(b,c,x,.77,z,rx+.06,.055,rz+.04);for(const dx of [-rx+.16,rx-.16])for(const dz of [-rz+.14,rz-.14])cyl(b,'#e4bd8f',x+dx,.32,z+dz,.07,.32)}
 function shelf(b,x,z,c){shadow(b,x,z,1.2,.40);box(b,'#fff1df',x,1.13,z,1.15,1.12,.28);box(b,c,x,1.13,z+.29,1.06,1.02,.04);for(let h of [.2,.72,1.25,1.79,2.25])box(b,'#e4c69e',x,h,z+.27,1.16,.045,.39);for(let dx of [-1.12,1.12])box(b,'#f8e8d1',x+dx,1.23,z+.26,.055,1.17,.39)}
 function cushion(b,x,y,z,c){ball(b,c,x,y,z,.32,.13,.27)}
@@ -66,6 +68,7 @@ function shopObject(b,prop,x,y,z,i=0,col='#e8aed0'){
  else star(b,c,x,y+.28,z,.23);
 }
 export function makeRoom(id,decor={}){
+ if(id==='island')return makeIsland(decor);
  const q=ROOMS[id];if(!q)throw Error('Unknown room');const b=batch(),colliders=[],acts=[];
  const col=q.home?COLORS[decor.color||0]:q.color,layout=decor.layout||0,style=decor.style||0;
  const solid=(x,z,rx,rz,h=1)=>colliders.push(rect(x,z,rx,rz,0,h,'furniture'));
@@ -85,9 +88,11 @@ export function makeRoom(id,decor={}){
  box(b,'#d9bf99',0,.055,4.55,.88,.055,.22);action(0,4.03,'Exit','🚪','exit');
  if(q.home){
    const side=layout===1?1:-1,fx=side*(layout===2?2.25:3.45);
-   if(id==='bedroom'){bed(b,fx,-2.2,col);solid(fx,-2.2,1,1.5);action(fx+side*-1.45,-2,'Bed','🛏️')}
-   else if(id==='living'){sofa(b,fx,-2.7,col);solid(fx,-2.7,1.35,.66);action(fx,-1.6,'Sit','🛋️')}
+   if(id==='bedroom'){bed(b,fx,-2.2,col);solid(fx,-2.2,1,1.5);action(fx+side*-1.45,-2,'Bed','🛏️','rest')}
+   else if(id==='living'){sofa(b,fx,-2.7,col);solid(fx,-2.7,1.35,.66);action(fx,-1.6,'Sit','🛋️','sit')}
    else{table(b,fx,-2.5,col,1.35,.75);solid(fx,-2.5,1.4,.8);action(fx,-1.35,'Cook','🍳');for(let i=0;i<4;i++)cupcake(b,fx+(i-1.5)*.6,.82,-2.5,COLORS[i])}
+   if(id==='kitchen'){box(b,'#f7f0e1',4.83,1.03,1.6,.53,1.03,.54);box(b,'#a4d6c9',4.83,1.03,2.17,.49,.99,.035);box(b,'#f4cf90',4.52,1.15,2.23,.048,.24,.035);solid(4.83,1.6,.60,.58,2.1);action(4.0,2.15,'Fridge','🍓','fridge')}
+   cyl(b,'#d8b38f',-4.65,.61,1.3,.075,.61);ball(b,'#f9d9ac',-4.65,1.28,1.3,.33,.20,.33);solid(-4.65,1.3,.27,.27,1.5);action(-3.9,1.3,'Light','💡','light');
    shelf(b,-fx,-3.72,col);solid(-fx,-3.72,1.17,.64);for(let i=0;i<6;i++)shopObject(b,style===1?'art':'pet',-fx+((i%3)-1)*.66,.77+Math.floor(i/3)*.54,-3.38,i);
    disc(b,'#e4b7c7',side*3.8,2.25,.71,.55);ball(b,'#fff4e4',side*3.8,.15,2.25,.62,.16,.48);action(side*3.8,1.35,'Pet bed','🐾','petbed');
    box(b,'#d9b68a',0,1.92,-4.40,1.0,.76,.06);box(b,'#fff9ea',0,1.92,-4.32,.90,.66,.035);
@@ -155,13 +160,14 @@ const BOW_PATHS=[[0,-4,6,3.8],[0,5,7,3.6],[21,-9,6,4],[-22,-11,6,4],[-21,13,6,3.
 export function bowFlights(t){
  return BOW_PATHS.map(([cx,cz,r,h],i)=>{const speed=.23+i%3*.025,a=t*speed+i*2.13,w=.8;return {x:cx+Math.sin(a)*r,z:cz+Math.cos(a)*r*w,y:h+Math.sin(a*2+i)*.44+Math.sin(t*5+i)*.045,vx:Math.cos(a)*r*speed,vz:-Math.sin(a)*r*w*speed,frame:Math.floor(t*8+i*1.7)%4,size:.44+i%3*.035}});
 }
-export function drawBow(b,t,eye,target){
+export function drawBow(b,t,eye,target,birdhouse=false,feeding=false){
  const yaw=Math.atan2(eye[0]-target[0],eye[2]-target[2]);
  const pitch=-Math.atan2(eye[1]-target[1],Math.hypot(eye[0]-target[0],eye[2]-target[2]));
  const length=Math.hypot(...target.map((v,i)=>v-eye[i]))||1,forward=target.map((v,i)=>(v-eye[i])/length);
- for(const q of bowFlights(t)){const depth=(q.x-eye[0])*forward[0]+(q.y-eye[1])*forward[1]+(q.z-eye[2])*forward[2],opacity=clamp((depth-2.2)/2.4,0,1),size=Math.min(q.size,Math.max(.01,depth*.052));const horizontal=q.vx*Math.cos(yaw)-q.vz*Math.sin(yaw),flip=horizontal<0?-1:1;part(b,'bow'+q.frame,[1,1,1,opacity],q.x,q.y,q.z,flip*size*.75,size,1,yaw,pitch,Math.sin(t*2+q.x)*.07)}
+ const flights=bowFlights(t);if(birdhouse){const a=t*.7,r=feeding?.65:1.1;flights.push({x:-19+Math.cos(a)*r,z:8.5+Math.sin(a)*r*.57,y:1.6+.2*Math.sin(a*2),vx:-Math.sin(a),vz:Math.cos(a),frame:Math.floor(t*8)%4,size:.45})}
+ for(const q of flights){const depth=(q.x-eye[0])*forward[0]+(q.y-eye[1])*forward[1]+(q.z-eye[2])*forward[2],opacity=clamp((depth-2.2)/2.4,0,1),size=Math.min(q.size,Math.max(.01,depth*.052));const horizontal=q.vx*Math.cos(yaw)-q.vz*Math.sin(yaw),flip=horizontal<0?-1:1;part(b,'bow'+q.frame,[1,1,1,opacity],q.x,q.y,q.z,flip*size*.75,size,1,yaw,pitch,Math.sin(t*2+q.x)*.07)}
 }
-export function roomAnimation(b,id,t,completed=0){if(!ROOMS[id])return;const c=ROOMS[id].color;
+export function roomAnimation(b,id,t,completed=0,life={}){if(!ROOMS[id])return;if(id==='island'){drawIsland(b,t);return}if(id==='kitchen'&&life.fridge){box(b,'#fff7e8',4.83,1.03,2.22,.48,.96,.035);for(let i=0;i<3;i++){box(b,'#abd4ca',4.83,.37+i*.56,2.27,.46,.035,.08);ball(b,COLORS[i],4.83,.52+i*.56,2.31,.14,.14,.06)}box(b,'#a4d6c9',5.22,1.03,2.65,.035,.99,.49)}const c=ROOMS[id].color;
  if(id==='ocean')for(let i=0;i<4;i++){const x=Math.sin(t*.6+i*1.6)*.73,y=1.39+i*.15+.09*Math.cos(t+i);shopObject(b,'ocean',x,y-.21,-4.00,i)}
  if(id==='dragon')for(let i=0;i<3;i++){star(b,'#fff2b4',(i-1)*.48,1.56+.1*Math.sin(t*2+i),-3.7,.055,t)}
  if(id==='bakery')for(let i=0;i<3;i++)ball(b,'#fff4de',.15*Math.sin(t*2+i),2.05+((t*.35+i*.24)%0.50),-3.92,.055,.055,.03);
