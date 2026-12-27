@@ -69,7 +69,7 @@ function stickerBook(){let m=document.createElement('div');m.className='modal';m
 const btn=(t,id,cls='secondary')=>'<button id="'+id+'" class="'+cls+'">'+t+'</button>';
 function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2000)}
 function reward(n){stars+=n;put('stars',stars);document.querySelectorAll('.stars').forEach(e=>e.textContent=stars);sound('win');speak('Wonderful job!');for(let i=0;i<30;i++){const e=document.createElement('span');e.className='confetti';e.textContent=['⭐','✨','●','♥'][i%4];e.style.left=Math.random()*100+'vw';e.style.color=['#f46aad','#ffc846','#64d2ac','#8f76f1'][i%4];e.style.animationDelay=Math.random()*.4+'s';document.body.append(e);setTimeout(()=>e.remove(),1900)}}
-const games=[['sweet','🍓','🍬','Sweetie Splash','Match & sparkle'],['art','🎨','🦋','Magic Art Studio','Dream & create'],['dragon','🌿','🍎','Feed the Dragon','Swipe & solve'],['race','🏎️','⭐','Rainbow Racers','Tilt & zoom'],['pet','🐱','🫧','Little Pet Paradise','Cuddle & care'],['dress','👗','🎀','Rainbow Dress-Up','Create & sparkle'],['bakery','🧁','🍓','Little Wonder Bakery','Bake & decorate'],['ocean','🐠','🫧','Bubble Ocean','Pop & discover']];
+const games=[['sweet','🍓','🍬','Sweetie Splash','Match & sparkle'],['art','🎨','🦋','Magic Art Studio','Dream & create'],['dragon','🌿','🍎','Feed the Dragon','Swipe & solve'],['race','🏎️','⭐','Rainbow Racers','Tilt & zoom'],['pet','🐱','🫧','Little Pet Paradise','Cuddle & care'],['dress','👗','🎀','Rainbow Dress-Up','Create & sparkle'],['bakery','🧁','🍓','Little Wonder Bakery','Bake & decorate'],['ocean','🐠','🐚','Little Ocean Adventure','Explore & discover']];
 function controls(){return '<button id="profileButton" class="profile-pill" aria-label="Switch player profile"><img alt="" src="'+avatarSrc(profile().avatar)+'"><span>'+escapeHTML(profile().name)+'</span></button><button id="fullscreen" class="iconbtn full-btn" aria-label="Full screen" title="Full screen">⛶</button><button class="pill" aria-label="Open sticker book">⭐ <span class="stars">'+stars+'</span></button><button id="music" class="iconbtn" aria-label="Music" aria-pressed="'+musicOn+'">'+(musicOn?'🎵':'🔇')+'</button><button id="fx" class="iconbtn" aria-label="Sound effects" aria-pressed="'+fxOn+'">'+(fxOn?'🔊':'🔈')+'</button><button id="voice" class="iconbtn" aria-label="Voice encouragement" aria-pressed="'+voiceOn+'">'+(voiceOn?'💬':'🤫')+'</button>'}
 function bindControls(){const pb=document.querySelector('#profileButton');pb.onclick=profilePicker;const full=document.querySelector('#fullscreen');full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Add to Home Screen for full screen on iPad')}catch{toast('Add to Home Screen for full screen on iPad')}};const voice=document.querySelector('#voice');if(voice)voice.onclick=()=>{voiceOn=!voiceOn;put('voice',voiceOn);voice.textContent=voiceOn?'💬':'🤫';voice.setAttribute('aria-pressed',voiceOn);if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();sound()};document.querySelector('#music').onclick=e=>{musicOn=!musicOn;put('music',musicOn);e.currentTarget.textContent=musicOn?'🎵':'🔇';e.currentTarget.setAttribute('aria-pressed',musicOn);playMusic()};document.querySelector('[aria-label="Open sticker book"]').onclick=stickerBook;document.querySelector('#fx').onclick=e=>{fxOn=!fxOn;put('fx',fxOn);e.currentTarget.textContent=fxOn?'🔊':'🔈';e.currentTarget.setAttribute('aria-pressed',fxOn);if(!fxOn&&'speechSynthesis' in window)speechSynthesis.cancel();sound()}}
 function profilePicker(){
@@ -523,10 +523,10 @@ function dress(p){
  // customizable outfits and hairstyles, rather than flattening the front view.
  const TURN_TIME=1900,turnArt={heads:studioArt('twirl-heads'),body:studioArt('twirl-body'),extra:studioArt('twirl-extra'),quarterHeads:studioArt('twirl-quarter-heads'),quarterBody:studioArt('twirl-quarter-body'),quarterExtra:studioArt('twirl-quarter-extra')};
  const turnCache=new Map(),turnTintCache=new Map(),turnBlend=document.createElement('canvas');turnBlend.width=420;turnBlend.height=540;
- function turnTint(img,kind,pose){
-  const slot=kind==='head'?style.hair:style.outfit%6,key=[kind,pose,style.hair,style.outfit,style.skin,style.hairColor,style.shoes].join('|');
+ function turnTint(img,kind,pose,gesturePose=''){
+  const slot=kind==='head'?style.hair:style.outfit%6,key=[kind,pose,gesturePose,style.hair,style.outfit,style.skin,style.hairColor,style.shoes].join('|');
   if(turnTintCache.has(key))return turnTintCache.get(key);
-  const tile=document.createElement('canvas'),w=tile.width=420,h=tile.height=420,g=tile.getContext('2d',{willReadFrequently:true}),row=Math.floor(slot/3)*2+(pose>=3?1:0);
+  const tile=document.createElement('canvas'),w=tile.width=420,h=tile.height=420,g=tile.getContext('2d',{willReadFrequently:true}),row=gesturePose==='kiss'?Math.floor(slot/3):Math.floor(slot/3)*2+(gesturePose==='dance'||(!gesturePose&&pose>=3)?1:0);
   g.drawImage(img,(slot%3)*w,row*h,w,h,0,0,w,h);
   const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,mask=new Uint8Array(n);
   if(kind==='head'){
@@ -537,7 +537,7 @@ function dress(p){
   const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),hair=rgb(choices.hairColor[style.hairColor][0]),shoe=rgb(choices.shoes[style.shoes][0]),skin=[[248,204,173],[237,181,142],[216,145,96],[174,111,78],[133,80,60],[95,58,47]][style.skin],base=[216,145,96],clamp=v=>Math.max(0,Math.min(255,v));
   for(let k=0;k<n;k++){let i=k*4;if(d[i+3]<12)continue;let r=d[i],gg=d[i+1],b=d[i+2],l=.299*r+.587*gg+.114*b,y=Math.floor(k/w)/h,x=(k%w)/w;
    const isSkin=r>105&&r-gg>26&&gg-b>10&&r-b>48&&r>gg*1.1;
-   const bodyRegion=(y<.16)||(y>.16&&y<.53&&(x<.38||x>.62||pose===2))||(y>.55&&y<.86);
+   const bodyRegion=(y<.16)||(y>.16&&y<.53&&(x<.38||x>.62||pose===2||gesturePose==='kiss'))||(y>.55&&y<.86);
    if(kind==='head'&&mask[k]){if(style.hairColor!==0){let strength=Math.max(.5,Math.min(1,(78-r+gg)/17));for(let j=0;j<3;j++)d[i+j]=clamp(d[i+j]*(1-strength)+(hair[j]+(l-83)*.95)*strength)}}
    else if(style.skin!==2&&isSkin&&(kind==='head'||(bodyRegion&&r-gg>39))){for(let j=0;j<3;j++)d[i+j]=clamp(skin[j]+(d[i+j]-base[j])*.8)}
    else if(kind==='body'&&y>.815&&Math.max(r,gg,b)-Math.min(r,gg,b)>27&&!(isSkin&&y<.855)){for(let j=0;j<3;j++)d[i+j]=clamp(shoe[j]+(l-168)*.83)}
@@ -565,7 +565,7 @@ function dress(p){
   }}
   turnCache.set(angle,tile);return tile;
  }
- function startTwirl(){if(performance.now()<twirlUntil)return;twirlUntil=performance.now()+TURN_TIME}
+ function startTwirl(){if(performance.now()<twirlUntil)return;gestureUntil=0;twirlUntil=performance.now()+TURN_TIME}
  function drawTurn(t,sway,headArt,bodyArt){
   if(!Object.values(turnArt).every(artReady))return false;
   let p=Math.max(0,Math.min(1,1-(twirlUntil-t)/TURN_TIME)),e=p*p*(3-2*p),v=e*8,from=Math.floor(v),f=v-from,angle=e*Math.PI*2,env=Math.sin(p*Math.PI);
@@ -578,22 +578,39 @@ function dress(p){
   for(let i=0;i<8;i++){let q=angle+i*.76;c.globalAlpha=env*(.35+.65*Math.max(0,Math.sin(q)));star(335+Math.cos(q)*145,354+Math.sin(q)*38,5+i%3*2,'#ffe499')}c.globalAlpha=1;
   return true;
  }
+ const poseArt={body:studioArt('gesture-body'),extra:studioArt('gesture-extra'),kissBody:studioArt('gesture-kiss-body'),kissExtra:studioArt('gesture-kiss-extra'),kissHeads:studioArt('gesture-kiss-heads')};
  function drawRenderedDoll(t){
-  const head=rendered.head[style.hair],outfit=rendered.outfit[style.outfit];if(!head.complete||!head.naturalWidth||!outfit.complete||!outfit.naturalWidth)return false;
+  const head=rendered.head[style.hair],outfit=rendered.outfit[style.outfit];if(!artReady(head)||!artReady(outfit))return false;
   const headArt=tintSprite(head,'head'),bodyArt=tintSprite(outfit,'body');
-  const gesturing=t<gestureUntil,reacting=t<reactUntil,spinning=t<twirlUntil,elapsed=t-gestureStart,sway=Math.sin(t/680)*1.5+(reacting?-Math.abs(Math.sin(t/145))*6:0)+(gesturing&&gesture==='dance'?-Math.abs(Math.sin(elapsed/130))*17:0);ellipse(335,505,125,17,'#8e639b32');
+  const gesturing=t<gestureUntil,reacting=t<reactUntil,spinning=t<twirlUntil,elapsed=t-gestureStart,progress=gesturing?elapsed/(gestureUntil-gestureStart):0;
+  const posed=gesturing&&progress<.88,poseImg=gesture==='kiss'?(style.outfit>=6?poseArt.kissExtra:poseArt.kissBody):(style.outfit>=6?poseArt.extra:poseArt.body);
+  const pose=posed&&artReady(poseImg)?turnTint(poseImg,'body',0,gesture):null;
+  const kissHead=posed&&gesture==='kiss'&&artReady(poseArt.kissHeads)?turnTint(poseArt.kissHeads,'head',0,'kiss'):null;
+  const dancing=gesturing&&gesture==='dance',waving=gesturing&&gesture==='wave',kissing=gesturing&&gesture==='kiss';
+  const sway=Math.sin(t/680)*1.5+(dancing?-Math.abs(Math.sin(elapsed/145))*19:!gesturing&&reacting?-Math.abs(Math.sin(t/145))*6:0),mirror=dancing&&Math.floor(elapsed/460)%2===1;
+  ellipse(335,505,125,17,'#8e639b32');
   if(spinning&&drawTurn(t,sway,headArt,bodyArt))return true;
-  c.save();c.translate(335+(gesturing&&gesture==='dance'?Math.sin(elapsed/180)*14:0),sway);if(gesturing)c.rotate(Math.sin(elapsed/135)*(gesture==='dance'?.075:gesture==='wave'?.035:.015));if(spinning)c.rotate(Math.sin(t/120)*.025)
-  // Body and hair are fully illustrated independent assets. Overlap the neck with the face.
-  if(gesturing&&gesture==='wave'){const bw=bodyArt.width,bh=bodyArt.height,n=30;for(let i=0;i<n;i++){const f=(i+.5)/n,x=-158+i*316/n,dy=f<.38?Math.sin(elapsed/100)*16*Math.pow(1-f/.38,1.8):0;const sw=bw/n;for(let j=0;j<6;j++){const sy=j*bh/6,sh=bh/6,offset=j===1||j===2?dy:0;c.drawImage(bodyArt,i*sw,sy,sw,sh,x,208+j*304/6+offset,316/n+.5,304/6+Math.abs(offset)*.13+.6)}}}else if(style.outfit===0){const n=22,bw=bodyArt.width,bh=bodyArt.height;for(let i=0;i<n;i++){const f=(i+.5)/n,edge=Math.pow(Math.abs(f-.5)*2,4),dy=Math.sin(t/210+i*.18)*edge*(reacting?7:3);c.drawImage(bodyArt,i*bw/n,0,bw/n,bh,-158+i*316/n,208+dy,316/n+.5,304-dy*.65)}}else c.drawImage(bodyArt,-158,208,316,304);
+  c.save();c.translate(335+(dancing?Math.sin(elapsed/150)*20:0),sway);if(dancing)c.rotate(Math.sin(elapsed/150)*.095);else if(waving)c.rotate(Math.sin(elapsed/165)*.025);else if(kissing)c.rotate(-.025*Math.sin(Math.PI*progress));if(spinning)c.rotate(Math.sin(t/120)*.025);
+  const body=pose||bodyArt,bodyY=pose?199:208;
+  function drawPoseBody(){c.save();if(mirror)c.scale(-1,1);c.drawImage(body,-158,bodyY,316,304);c.restore()}
+  drawPoseBody();
   const offX=[-15,6,0,-12,6,0][style.hair],offY=[0,0,0,12,13,8][style.hair]-12;
-  drawBlinking(c,headArt,dollEyes[style.hair],blinkAmount(t,style.hair+1),-139+offX,5+offY,278,278);
-  // Keep the lower curls and braids behind the neck; re-layer the illustrated
-  // neckline in front of the hair, starting just below each hairstyle's chin.
+  if(kissHead)c.drawImage(kissHead,-139+offX,5+offY,278,278);
+  else drawBlinking(c,headArt,dollEyes[style.hair],blinkAmount(t,style.hair+1),-139+offX,5+offY,278,278);
   const chinY=[227,230,230,222,222,222][style.hair];
-  c.save();c.beginPath();c.moveTo(-29,chinY);c.quadraticCurveTo(0,chinY+5,29,chinY);c.lineTo(38,263);c.lineTo(-38,263);c.closePath();c.clip();
-  c.drawImage(bodyArt,-158,208,316,304);c.restore();
-  if(gesturing&&gesture==='kiss'){c.globalAlpha=.8;ellipse(0,210,8,5,'#d56b8c');c.globalAlpha=1;text('♥',22+Math.sin(elapsed/300)*8,191-elapsed*.037,19+elapsed*.009,'#f6a8c8')}
+  c.save();c.beginPath();c.moveTo(-29,chinY);c.quadraticCurveTo(0,chinY+5,29,chinY);c.lineTo(38,263);c.lineTo(-38,263);c.closePath();c.clip();drawPoseBody();c.restore();
+  if(pose){
+   // Bring the illustrated raised hands in front of the curls. The kiss has
+   // its own puckered face, dance body and waving hand rather than reused idle art.
+   c.save();c.beginPath();
+   if(gesture==='kiss')c.rect(-115,199,100,70);
+   else if(gesture==='wave'){if(style.outfit<6)c.rect(-158,190,131,91);else c.rect(27,190,131,91);}
+   else{c.rect(-158,190,122,104);c.rect(36,190,122,104);}
+   c.clip();drawPoseBody();c.restore();
+  }
+  if(kissing){for(let i=0;i<3;i++){const q=(elapsed-i*195-300)/900;if(q>0&&q<1){c.globalAlpha=Math.sin(q*Math.PI);text('♥',10+q*98+i*10,199-q*110,19+q*15,['#f08bbd','#f4b8d8','#f9d393'][i]);c.globalAlpha=1;}}}
+  if(waving&&pose){const side=style.outfit<6?-1:1;for(let i=0;i<2;i++){const q=elapsed/550+i*.7;c.globalAlpha=.45+.4*Math.sin(q*Math.PI*2);star(side*(121+i*13),214-i*23+Math.sin(q*2)*6,5,'#fff1bb')}c.globalAlpha=1}
+  if(dancing){for(let i=0;i<3;i++){const q=(elapsed/700+i/3)%1;c.globalAlpha=Math.sin(q*Math.PI)*.8;text(i%2?'♪':'♫',(i%2?-1:1)*(105+i*25),310-q*90,22,'#d29bea')}c.globalAlpha=1}
   const makeup=choices.makeup[style.makeup][0];
   if(makeup.startsWith('#')){
    c.globalAlpha=.30;ellipse(-46,184,15,7,makeup);ellipse(47,184,15,7,makeup);c.globalAlpha=1;
@@ -685,7 +702,7 @@ function dress(p){
  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*540/r.height;if(!runway&&x>510&&y>255){cat='nails'}else if(y<220){cat=y<100?'hair':'makeup'}else if(y>450){cat='shoes'}else cat='outfit';reactUntil=performance.now()+700;renderControls();burst(x,y);sound()};
  p.querySelector('#random').onclick=()=>{for(const k of Object.keys(choices))style[k]=Math.floor(Math.random()*choices[k].length);changed=true;save();renderControls();burst(335,175);sound('pop');p.querySelector('#dressHint').textContent='A magical surprise!'};
  p.querySelector('#runway').onclick=()=>{runway=!runway;p.querySelector('#runway').textContent=runway?'↩ Boutique':'✨ Runway';p.querySelector('#dressScene').textContent=runway?'Starlight runway':'Magic boutique';p.querySelector('#dressHint').textContent=runway?'Show off your magical look!':'Pick a style to try it on!';startTwirl();burst(335,270);sound('pop')};
- for(const [id,word,duration] of [['wave','Hello, friend!',1250],['kiss','A little love!',1100],['dance','Let’s dance!',2200]])p.querySelector('#'+id).onclick=()=>{gesture=id;gestureStart=performance.now();gestureUntil=gestureStart+duration;reactUntil=gestureUntil;burst(335,id==='kiss'?180:270);speak(word);sound(id==='kiss'?'kiss':'giggle');p.querySelector('#dressHint').textContent=word};
+ for(const [id,word,duration] of [['wave','Hello, friend!',1800],['kiss','A little love!',1750],['dance','Let’s dance!',2850]])p.querySelector('#'+id).onclick=()=>{twirlUntil=0;gesture=id;gestureStart=performance.now();gestureUntil=gestureStart+duration;reactUntil=gestureUntil;burst(335,id==='kiss'?180:270);speak(word);sound(id==='kiss'?'kiss':'giggle');p.querySelector('#dressHint').textContent=word};
  p.querySelector('#twirl').onclick=()=>{startTwirl();burst(335,270);speak('Beautiful!');sound('pop')};
  p.querySelector('#dressPhoto').onclick=()=>{const m=document.createElement('div');m.className='modal';const img=cv.toDataURL('image/png');m.innerHTML='<div class="modal-card"><h2>My magical look</h2><img style="max-width:100%;border-radius:18px" alt="Your dress-up creation" src="'+img+'"><div class="photo-actions"><a class="primary photo-download" download="my-magical-look.png" href="'+img+'">📷 Save photo</a>'+btn('Done','closePhoto')+'</div></div>';document.body.append(m);m.querySelector('#closePhoto').onclick=()=>m.remove();sound('pop')};
  p.querySelector('#saveLook').onclick=()=>{save();startTwirl();if(changed){reward(1);changed=false}else sound('win');toast('Your look is saved! 💖')};
@@ -793,19 +810,124 @@ function bakery(p){
  render();frame=requestAnimationFrame(draw);cleanup=()=>{alive=false;cancelAnimationFrame(frame)}
 }
 function ocean(p){
- const species=['Baby turtle','Sunshine fish','Little octopus','Pink axolotl','Seahorse','Starfish'];
- let found=get('ocean-found',[]);if(!Array.isArray(found))found=[];found=[...new Set(found.filter(n=>Number.isInteger(n)&&n>=0&&n<6))];let shells=+get('ocean-shells',0)||0,alive=true,round=new Set(),timers=[];
- p.classList.add('premium-studio','premium-ocean');p.innerHTML='<div class="ocean-hud"><div><h2>Bubble Ocean</h2><p>Tap bubbles to meet your ocean friends!</p></div><div class="ocean-score"><strong>🐚 <span id="shells">'+shells+'</span></strong><span id="oceanFound">'+found.length+' / 6 friends</span></div></div><div class="ocean-stage" id="oceanStage" aria-label="Interactive ocean lagoon"><div class="ocean-shimmers" aria-hidden="true"></div><div class="ocean-floor" aria-hidden="true"></div><div class="ocean-bubbles" id="bubbles"></div><div class="ocean-pop" id="oceanPop" aria-hidden="true"></div></div><p class="creative-hint" id="oceanHint">Pick a bubble to discover who’s inside!</p><div class="ocean-friends" id="oceanFriends"></div><div class="photo-actions"><button id="oceanNew" class="primary">🫧 More bubbles</button><button id="oceanCollection" class="secondary">🐚 My ocean friends</button></div>';
- const $=id=>p.querySelector('#'+id);
- function renderFriends(){$('oceanFound').textContent=found.length+' / 6 friends';$('shells').textContent=shells;$('oceanFriends').innerHTML=species.map((name,i)=>'<button class="ocean-friend '+(found.includes(i)?'':'undiscovered')+'" data-friend="'+i+'" aria-label="'+(found.includes(i)?name:'Undiscovered friend')+'">'+atlasIcon('ocean-sprites-clean',i,'ocean-icon')+'<small>'+(found.includes(i)?name:'?')+'</small></button>').join('');p.querySelectorAll('[data-friend]').forEach(b=>b.onclick=()=>{let i=+b.dataset.friend;if(found.includes(i)){b.classList.remove('friend-jump');void b.offsetWidth;b.classList.add('friend-jump');speak('Hello, '+species[i]+'!');sound('giggle')}else{toast('Find this friend inside a bubble!');sound()}})}
- const positions=[[18,24],[48,22],[78,24],[25,69],[53,66],[80,67]];
- function makeBubble(i,slot){const b=document.createElement('button');b.className='sea-bubble';b.setAttribute('aria-label','Pop bubble '+(slot+1));b.style.left=positions[slot][0]+'%';b.style.top=positions[slot][1]+'%';b.style.setProperty('--delay',-slot*.46+'s');b.style.setProperty('--bubble-color',['#a4e8ff','#ffe4ac','#ebc8ff','#ffd3e9','#b5f7dc','#ffe6b9'][i]);b.innerHTML=atlasIcon('ocean-sprites-clean',i,'ocean-creature')+'<span class="bubble-glint"></span>';b.onclick=()=>pop(b,i,slot);$('bubbles').append(b)}
- function pop(b,i,slot){if(b.disabled||!alive)return;b.disabled=true;b.classList.add('popping');const isNew=!found.includes(i);if(isNew){found.push(i);put('ocean-found',found)}shells++;put('ocean-shells',shells);round.add(i);$('oceanHint').textContent=(isNew?'You discovered ':'Hello, ')+species[i]+'! 🐚';renderFriends();sound('bubble');speak(isNew?'Hello, '+species[i]+'!':'Pop! Wonderful!');const spark=document.createElement('span');spark.className='ocean-pop-star';spark.style.left=positions[slot][0]+'%';spark.style.top=positions[slot][1]+'%';spark.textContent='✦ 🐚 ✦';$('oceanPop').append(spark);if(shells%6===0){reward(1);toast(found.length===6?'Ocean champion! ⭐':'You collected six seashells!')};timers.push(setTimeout(()=>{spark.remove();b.remove();if(alive){const pending=[0,1,2,3,4,5].filter(n=>!found.includes(n));const next=pending.length?pending[slot%pending.length]:((i+1+Math.floor(Math.random()*5))%6);makeBubble(next,slot)}},700))}
- function refill(){timers.forEach(clearTimeout);timers=[];$('bubbles').replaceChildren();$('oceanPop').replaceChildren();const order=[0,1,2,3,4,5].sort(()=>Math.random()-.5);order.forEach((i,slot)=>makeBubble(i,slot));$('oceanHint').textContent='Look! More ocean friends to discover!';sound('bubble')}
- $('oceanNew').onclick=refill;$('oceanCollection').onclick=()=>{const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="modal-card profile-card"><h2>My ocean friends</h2><p>'+found.length+' of 6 discovered · '+shells+' seashells</p><div class="recipe-grid">'+species.map((n,i)=>'<div class="creative-choice '+(found.includes(i)?'':'undiscovered')+'">'+atlasIcon('ocean-sprites-clean',i,'ocean-icon')+'<strong>'+(found.includes(i)?n:'Mystery friend')+'</strong></div>').join('')+'</div><button id="closeOcean" class="primary">Done</button></div>';document.body.append(m);m.querySelector('#closeOcean').onclick=()=>m.remove()};
- renderFriends();[0,1,2,3,4,5].forEach((i,slot)=>makeBubble(i,slot));cleanup=()=>{alive=false;timers.forEach(clearTimeout)}
+ const species=['Baby turtle','Sunshine fish','Little octopus','Pink axolotl','Seahorse','Starfish','Little dolphin','Jellybean jellyfish','Baby shark','Coral crab','Puffy pufferfish','Magic narwhal'];
+ const worlds=[
+  {name:'Coral Kingdom',art:'coral-kingdom',icon:'🐚',ids:[0,1,2,9],color:'#b5eee6',treasures:[0,2,5]},
+  {name:'Mermaid Lagoon',art:'mermaid-lagoon',icon:'🪸',ids:[3,4,6,11],color:'#f4d4f2',treasures:[0,2,3]},
+  {name:'Glitter Cove',art:'glitter-cove',icon:'💎',ids:[5,7,8,10],color:'#dbd5ff',treasures:[0,4,3]}
+ ];
+ const names=['Pearl shell','Golden sea star','Magic crystal','Spiral shell'],prizeTypes={2:'pearl',3:'gold',4:'gem',5:'shell'};
+ const decorNames=['Pink coral','Mermaid castle','Seaweed garden','Treasure chest','Crystal garden','Pearl shell'];
+ let found=get('ocean-found',[]);if(!Array.isArray(found))found=[];found=[...new Set(found.filter(i=>Number.isInteger(i)&&i>=0&&i<species.length))];
+ let shells=Math.max(0,+get('ocean-shells',0)||0),treasure=get('ocean-adventure-treasure',{pearls:0,gems:0,gold:0,opened:0});if(!treasure||typeof treasure!=='object')treasure={pearls:0,gems:0,gold:0,opened:0};for(const k of ['pearls','gems','gold','opened'])treasure[k]=Math.max(0,+treasure[k]||0);
+ let tank=get('ocean-aquarium',null);if(!tank||typeof tank!=='object')tank={friends:found.slice(0,4),decor:[]};tank.friends=Array.isArray(tank.friends)?[...new Set(tank.friends.filter(i=>found.includes(i)))].slice(0,6):[];tank.decor=Array.isArray(tank.decor)?tank.decor.filter(i=>Number.isInteger(i)&&i>=0&&i<6).slice(0,5):[];
+ const firstAtlas=studioArt('ocean-sprites-clean'),secondAtlas=studioArt('ocean-friends-new'),treasureArt=studioArt('ocean-treasures'),decorArt=studioArt('ocean-decor');
+ const icon=(i,cls='adventure-thumb')=>atlasIcon(i<6?'ocean-sprites-clean':'ocean-friends-new',i%6,cls);
+ const modes=[['meet','👋','Say hello'],['feed','🍓','Feed'],['tickle','🫧','Tickle'],['play','💗','Play']];
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+ let alive=true,raf,last=performance.now(),world=0,inTank=false,camera=0,targetCam=0,mode='meet',creatures=[],treasures=[],decor=[],activeFX=[],gesture=null,dragging=false,lastMove=0,treasureRound=0,rounds=[null,null,null],sceneW=720,sceneH=420,fishCache=new Map(),timerList=[],ambience=null,tankPanel='friends';
+ p.classList.add('premium-ocean-adventure','premium-studio');
+ p.innerHTML='<div class="ocean-travel" id="oceanTravel"></div><div class="adventure-hud"><div><strong id="adventureTitle">Coral Kingdom</strong><small id="adventureHint" aria-live="polite">Tap a swimming friend or swipe to explore!</small></div><div class="adventure-counters"><span title="Seashells">🐚 <b id="shells"></b></span><span title="Pearls">🦪 <b id="pearls"></b></span><span title="Gems">💎 <b id="gems"></b></span><button id="friendBook" class="adventure-book" aria-label="Open ocean friend collection">🐠 <b id="friendCount"></b></button></div></div><div class="adventure-seascape" id="adventureStage" aria-label="Explore the ocean. Tap sea creatures and treasures, swipe the water to travel."><div class="adventure-panorama" id="panorama"></div><div class="adventure-light" aria-hidden="true"></div><div class="adventure-ambient" aria-hidden="true" id="ambient"></div><div id="adventureDecor" class="adventure-layer"></div><div id="adventureTreasures" class="adventure-layer"></div><div id="adventureAnimals" class="adventure-layer"></div><div id="adventureFX" class="adventure-layer fx-layer" aria-hidden="true"></div><button class="ocean-nav ocean-left" id="oceanLeft" aria-label="Explore left">‹</button><button class="ocean-nav ocean-right" id="oceanRight" aria-label="Explore right">›</button><div class="sea-map" id="seaMap" aria-hidden="true"><i id="seaMapMarker"></i></div><div class="treasure-progress" id="treasureProgress"></div></div><div class="adventure-tools" id="adventureTools"></div><div id="aquariumControls" hidden></div>';
+ const $=id=>p.querySelector('#'+id),stage=$('adventureStage');
+ function save(){put('ocean-found',found);put('ocean-shells',shells);put('ocean-adventure-treasure',treasure);put('ocean-aquarium',tank)}
+ function counters(){$('shells').textContent=shells;$('pearls').textContent=treasure.pearls;$('gems').textContent=treasure.gems;$('friendCount').textContent=found.length+'/'+species.length}
+ function hint(v){$('adventureHint').textContent=v}
+ function underwater(key){if(!fxOn)return;try{const a=new Audio('assets/ocean-fx-'+key+'.mp3');a.volume=key==='treasure'?.40:.34;a.play().catch(()=>{});if(key==='splash')sound('bubble')}catch{sound('pop')}}
+ function startAmbience(){if(!fxOn||ambience)return;try{ambience=new Audio('assets/ocean-fx-ambience.mp3');ambience.loop=true;ambience.volume=.055;ambience.play().catch(()=>{})}catch{}}
+ const wake=()=>startAmbience();stage.addEventListener('pointerdown',wake,{once:true});p.addEventListener('pointerdown',wake,{once:true});
+ function syncAmbience(){if(ambience){if(fxOn&&!document.hidden)ambience.play().catch(()=>{});else ambience.pause()}}
+ document.addEventListener('visibilitychange',syncAmbience);
+ function later(fn,ms){const id=setTimeout(()=>{if(alive)fn()},ms);timerList.push(id)}
+ function travelControls(){$('oceanTravel').innerHTML=worlds.map((w,i)=>'<button class="ocean-location '+(!inTank&&world===i?'selected':'')+'" data-world="'+i+'" aria-pressed="'+(!inTank&&world===i)+'"><span class="location-art" style="background-image:url(assets/'+w.art+'.webp)"></span><span>'+w.icon+' '+w.name+'</span></button>').join('')+'<button class="ocean-location aquarium-location '+(inTank?'selected':'')+'" id="visitTank" aria-pressed="'+inTank+'"><span class="location-art" style="background-image:url(assets/aquarium.webp)"></span><span>🏡 My aquarium</span></button>';p.querySelectorAll('[data-world]').forEach(b=>b.onclick=()=>go(+b.dataset.world,false));$('visitTank').onclick=()=>go(world,true)}
+ function toolControls(){$('adventureTools').innerHTML=modes.map(([id,ic,name])=>'<button class="adventure-tool '+(mode===id?'selected':'')+'" data-mode="'+id+'" aria-pressed="'+(mode===id)+'"><span>'+ic+'</span><strong>'+name+'</strong></button>').join('')+(inTank?'':'<button class="adventure-tool treasure-tool" id="seekTreasure"><span>🔎</span><strong>Find treasure</strong></button>');p.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;const words={meet:'Tap a friend to say hello!',feed:'Tap a friend to give them a yummy treat!',tickle:'Tap a friend for a little tickle!',play:'Tap a friend to play together!'};hint(words[mode]);toolControls();sound()});const seek=$('seekTreasure');if(seek)seek.onclick=()=>{const next=treasures.find(t=>!t.open);if(next){targetCam=clamp(next.x-.55,0,.78);next.el.classList.add('treasure-pulse');later(()=>next.el.classList.remove('treasure-pulse'),2500);hint('Look for the glowing treasure on the sand!');sound('pop')}else{rounds[world]=null;go(world,false);hint('More treasures have washed into the reef!')}}}
+ function updateTreasureProgress(){let box=$('treasureProgress');if(inTank){box.hidden=true;return}box.hidden=false;const n=treasures.filter(t=>t.open).length;box.innerHTML='<span>Treasure hunt</span><div>'+treasures.map(t=>'<i class="'+(t.open?'found':'')+'">'+(t.open?'★':'☆')+'</i>').join('')+'</div>';if(n===treasures.length&&n>0)hint('You found every treasure! Tap Find treasure for a new hunt.')}
+ function makeCreature(id,index,total){
+  const a=document.createElement('button');a.className='adventure-creature';a.setAttribute('aria-label',species[id]);a.innerHTML='<span class="adventure-swimmer">'+icon(id,'swimmer-art')+'<canvas width="320" height="320" aria-hidden="true"></canvas></span><span class="swimmer-name">'+species[id]+'</span>';const canvas=a.querySelector('canvas'),size=[.19,.17,.18,.18,.15,.16,.20,.16,.20,.17,.17,.21][id];a.style.setProperty('--creature-size',(size*100)+'%');
+  const place=inTank?[.13+index*.72/Math.max(1,total-1),.27+(index%2)*.35]:[.22+index*.43,.29+(index%2)*.32];
+  const obj={id,index,el:a,inner:a.querySelector('.adventure-swimmer'),canvas,ctx:canvas.getContext('2d'),source:null,baseX:place[0],baseY:place[1],x:place[0],y:place[1],face:1,phase:index*1.87+id*.37,speed:.13+(id%4)*.019,react:0,behavior:'',lastBlink:false,eyes:null};
+  a.onclick=e=>{e.stopPropagation();interact(obj)};$('adventureAnimals').append(a);creatures.push(obj)
+ }
+ // Atlas tiles have calibrated eye positions in their 320px square. A short
+ // illustrated eyelid patch is reused for each blink, rather than shrinking the animal.
+ const eyesById=[
+ [[170,124,28,29],[269,106,23,27]],[[187,166,29,30],[272,150,15,22]],[[115,121,25,26],[210,132,26,27]],
+ [[166,154,21,23],[246,140,17,22]],[[155,98,20,20]],[[113,163,21,23],[200,165,21,23]],
+ [[213,142,27,28]],[[151,130,28,28],[241,110,21,25]],[[212,150,28,28]],[[135,94,24,26],[210,82,23,26]],[[199,145,29,29],[281,134,15,23]],[[210,170,28,31],[286,150,12,22]]
+ ];
+ function prepareCreature(a){
+  if(a.source)return true;const sheet=a.id<6?firstAtlas:secondAtlas;if(!artReady(sheet))return false;
+  let pair=fishCache.get(a.id);if(!pair){const tile=document.createElement('canvas');tile.width=tile.height=320;const c=tile.getContext('2d');drawAtlas(c,sheet,a.id%6,160,160,320);pair={tile,eyes:eyesById[a.id]};fishCache.set(a.id,pair)}
+  a.source=pair.tile;a.eyes=pair.eyes;a.ctx.drawImage(a.source,0,0);a.canvas.classList.add('ready');return true
+ }
+ function createTreasure(slot,x,kind,opened=false){
+  const el=document.createElement('button');el.className='adventure-treasure'+(opened?' collected':'');el.setAttribute('aria-label',kind===0?'Hidden treasure chest':kind===2?'Pearl shell':kind===3?'Golden sea star':kind===4?'Crystal treasure':'Spiral seashell');el.innerHTML=atlasIcon('ocean-treasures',opened&&kind===0?1:kind,'treasure-art')+'<span class="treasure-glow"></span>';const t={slot,x,y:.82+(slot%2)*.07,kind,open:opened,el};if(opened)el.disabled=true;el.onclick=e=>{e.stopPropagation();findTreasure(t)};$('adventureTreasures').append(el);treasures.push(t)
+ }
+ function placeDecor(id,index,tankMode){const el=document.createElement('div');el.className='adventure-plant';el.innerHTML=atlasIcon('ocean-decor',id,'plant-art');el.style.setProperty('--plant-rotation',(index%2?2:-2)+'deg');$('adventureDecor').append(el);decor.push({el,x:tankMode?.12+index*.76/Math.max(1,Math.max(4,tank.decor.length-1)):.09+index*.43,y:tankMode?.84:.88+(index%2)*.04,size:id===1?.18:.13})}
+ function ambient(){const el=$('ambient');el.replaceChildren();for(let i=0;i<17;i++){let b=document.createElement('i');b.style.setProperty('--x',(5+(i*23)%92)+'%');b.style.setProperty('--sz',(4+(i*7)%17)+'px');b.style.setProperty('--delay',(-i*1.2)+'s');b.style.setProperty('--duration',(7+i%6)+'s');el.append(b)}}
+ function go(w,tankMode){
+  if(!alive)return;world=w;inTank=tankMode;camera=targetCam=0;gesture=null;dragging=false;creatures=[];treasures=[];decor=[];activeFX=[];$('adventureAnimals').replaceChildren();$('adventureTreasures').replaceChildren();$('adventureDecor').replaceChildren();$('adventureFX').replaceChildren();stage.classList.toggle('aquarium-mode',inTank);
+  const art=inTank?'aquarium':worlds[world].art;$('panorama').style.backgroundImage='url(assets/'+art+'.webp)';$('adventureTitle').textContent=inTank?'My aquarium':worlds[world].name;hint(inTank?'Choose your friends and decorate your own aquarium!':'Tap a swimming friend or swipe to explore!');
+  $('oceanLeft').hidden=inTank;$('oceanRight').hidden=inTank;$('seaMap').hidden=inTank;travelControls();toolControls();ambient();
+  const ids=inTank?tank.friends:worlds[world].ids;ids.forEach((id,i)=>makeCreature(id,i,ids.length));
+  if(inTank){tank.decor.forEach((id,i)=>placeDecor(id,i,true));renderTank()}
+  else{if(!rounds[world])rounds[world]=worlds[world].treasures.map((kind,i)=>({kind,x:[.35,.91,1.53][i]+(Math.random()-.5)*.13,open:false}));rounds[world].forEach((t,i)=>createTreasure(i,t.x,t.kind,t.open));[0,2,world===2?4:0,2].forEach((id,i)=>placeDecor(id,i,false));$('aquariumControls').hidden=true}
+  updateTreasureProgress();counters();sound('whoosh')
+ }
+ function actionFX(x,y,type,id){const host=$('adventureFX'),group=document.createElement('div');group.className='adventure-reaction '+type;group.style.left=(x*100)+'%';group.style.top=(y*100)+'%';group.innerHTML=type==='feed'?'<span class="food-pellet">🍓</span><span class="reaction-note">Yum!</span>':type==='tickle'?'<span class="reaction-note">Hee hee!</span>':type==='play'?'<span class="reaction-note">Whee!</span>':type==='treasure'?'<span class="reaction-note treasure-note">Treasure!</span>':'<span class="reaction-note">Hi!</span>';
+  for(let i=0;i<8;i++){let b=document.createElement('i');b.textContent=type==='play'?'♥':type==='treasure'?'✦':type==='feed'?'○':'○';b.style.setProperty('--dx',(Math.cos(i*Math.PI/4)*65)+'px');b.style.setProperty('--dy',(Math.sin(i*Math.PI/4)*52-25)+'px');b.style.setProperty('--delay',(i*.025)+'s');group.append(b)}
+  host.append(group);later(()=>group.remove(),1500)
+ }
+ function interact(a){
+  const now=performance.now();if(now<a.react-500)return;a.react=now+1300;a.behavior=mode;a.el.classList.add('reacting');let newFriend=!found.includes(a.id);if(newFriend){found.push(a.id);if(tank.friends.length<6&&!tank.friends.includes(a.id))tank.friends.push(a.id);save();counters();reward(1);hint('You met '+species[a.id]+'! Added to your ocean friends.');speak('Hello, '+species[a.id]+'!')}
+  else{const messages={meet:species[a.id]+' says hello!',feed:species[a.id]+' loves that treat!',tickle:'Hee hee! '+species[a.id]+' is ticklish!',play:'Whee! '+species[a.id]+' loves to play!'};hint(messages[mode]);speak(mode==='feed'?'Yummy!':mode==='tickle'?'Hee hee!':mode==='play'?'Whee!':'Hello, friend!')}
+  actionFX(a.x-camera,a.y,mode,a.id);underwater(mode==='feed'?'feed':'splash');if(inTank)renderTank()
+ }
+ function findTreasure(t){
+  if(t.open||inTank)return;t.open=true;rounds[world][t.slot].open=true;t.el.disabled=true;t.el.classList.add('collected','treasure-opening');let prize=t.kind===0?[2,3,4,5][(world+t.slot+treasure.opened)%4]:t.kind;
+  if(t.kind===0)t.el.querySelector('.treasure-art').style.backgroundPosition='50% 0%';
+  treasure.opened++;shells+=prize===5?3:1;if(prize===2)treasure.pearls++;else if(prize===4)treasure.gems++;else if(prize===3)treasure.gold++;save();counters();actionFX(t.x-camera,t.y-.14,'treasure');
+  const label=names[prize-2]||'A treasure';hint('You found '+label.toLowerCase()+'!');underwater('treasure');speak('You found a treasure!');later(()=>{t.el.classList.remove('treasure-opening');t.el.classList.add('treasure-rest')},900);
+  updateTreasureProgress();if(treasures.every(x=>x.open)){reward(2);toast('Treasure explorer! ⭐');hint('You found all three treasures! Find more when you’re ready.')}
+ }
+ function collection(){
+  const m=document.createElement('div');m.className='modal ocean-book-modal';m.innerHTML='<div class="modal-card profile-card adventure-book-card"><h2>Ocean discoveries</h2><p>'+found.length+' of '+species.length+' friends · '+treasure.opened+' treasures found</p><div class="ocean-book-grid">'+species.map((name,i)=>'<div class="ocean-book-item '+(found.includes(i)?'':'undiscovered')+'">'+icon(i)+'<strong>'+(found.includes(i)?name:'Mystery friend')+'</strong><small>'+worlds.find(w=>w.ids.includes(i)).name+'</small></div>').join('')+'</div><div class="photo-actions"><button id="bookAquarium" class="primary">🏡 My aquarium</button><button id="closeOceanBook" class="secondary">Done</button></div></div>';document.body.append(m);m.querySelector('#closeOceanBook').onclick=()=>m.remove();m.querySelector('#bookAquarium').onclick=()=>{m.remove();go(world,true)}
+ }
+ $('friendBook').onclick=collection;
+ function renderTank(){
+  const host=$('aquariumControls');host.hidden=false;host.innerHTML='<div class="tank-tool-header"><button class="secondary '+(tankPanel==='friends'?'selected':'')+'" id="tankFriends">🐠 Add friends</button><button class="secondary '+(tankPanel==='decor'?'selected':'')+'" id="tankDecor">🪸 Decorate</button><span id="tankCount">'+tank.friends.length+'/6 friends · '+tank.decor.length+'/5 decorations</span></div><div class="tank-options">'+(tankPanel==='friends'?species.map((name,i)=>'<button class="tank-choice '+(tank.friends.includes(i)?'selected':'')+'" data-tank-friend="'+i+'" '+(!found.includes(i)?'disabled':'')+'>'+icon(i)+'<small>'+(found.includes(i)?name:'Discover first')+'</small>'+(tank.friends.includes(i)?'<b>✓</b>':'')+'</button>').join(''):decorNames.map((name,i)=>'<button class="tank-choice" data-tank-decor="'+i+'">'+atlasIcon('ocean-decor',i,'adventure-thumb')+'<small>'+name+'</small></button>').join('')+(tank.decor.length?'<button class="tank-choice" id="removeDecor"><span class="remove-decor">↶</span><small>Undo decoration</small></button>':''))+'</div>';
+  $('tankFriends').onclick=()=>{tankPanel='friends';renderTank()};$('tankDecor').onclick=()=>{tankPanel='decor';renderTank()};
+  p.querySelectorAll('[data-tank-friend]').forEach(b=>b.onclick=()=>{let id=+b.dataset.tankFriend;if(tank.friends.includes(id))tank.friends=tank.friends.filter(x=>x!==id);else if(tank.friends.length<6)tank.friends.push(id);else{toast('Your aquarium has six friends. Remove one to make room.');return}save();go(world,true)});
+  p.querySelectorAll('[data-tank-decor]').forEach(b=>b.onclick=()=>{let id=+b.dataset.tankDecor;if(tank.decor.length>=5){toast('Your aquarium is full. Tap undo to make room.');return}tank.decor.push(id);save();go(world,true);hint('Your aquarium looks wonderful!');sound('pop')});const remove=$('removeDecor');if(remove)remove.onclick=()=>{tank.decor.pop();save();go(world,true)};
+ }
+ function steer(dir){targetCam=clamp(targetCam+dir*.43,0,.78);sound('whoosh');hint('Look around the reef for more friends and treasures!')}
+ $('oceanLeft').onclick=()=>steer(-1);$('oceanRight').onclick=()=>steer(1);
+ stage.onpointerdown=e=>{if(e.target.closest('button'))return;gesture={px:e.clientX,py:e.clientY,cam:targetCam,id:e.pointerId};dragging=false;stage.setPointerCapture(e.pointerId)};
+ stage.onpointermove=e=>{if(!gesture||inTank)return;const dx=e.clientX-gesture.px;if(Math.abs(dx)>9){dragging=true;targetCam=clamp(gesture.cam-dx/Math.max(100,sceneW),0,.78)}};
+ stage.onpointerup=e=>{if(!gesture)return;if(!dragging){const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;actionFX(x,y,'tickle');underwater('splash')}gesture=null;dragging=false};
+ stage.onpointercancel=()=>{gesture=null;dragging=false};
+ const onKey=e=>{if(inTank)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();steer(e.key==='ArrowLeft'?-1:1)}};window.addEventListener('keydown',onKey);
+ function layout(el,x,y){el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';const visible=x>-.14&&x<1.14;el.style.visibility=visible?'visible':'hidden';if(el.tagName==='BUTTON')el.tabIndex=visible?0:-1}
+ function draw(now){
+  if(!alive)return;const dt=Math.min(.08,(now-last)/1000);last=now;const r=stage.getBoundingClientRect();sceneW=r.width||sceneW;sceneH=r.height||sceneH;camera+=(targetCam-camera)*(dragging?.38:.11);if(Math.abs(camera-targetCam)<.001)camera=targetCam;
+  $('panorama').style.transform='translateX('+(-camera*sceneW)+'px)';$('panorama').style.width=inTank?'100%':'178%';$('seaMapMarker').style.left=(camera/.78*44)+'%';$('oceanLeft').disabled=camera<.015;$('oceanRight').disabled=camera>.765;
+  for(const a of creatures){
+   const reacting=now<a.react,elapsed=1-(a.react-now)/1300,phase=now*.001*a.speed+a.phase;
+   const range=inTank?.055:.16,targetX=a.baseX+Math.sin(phase*1.5)*range;const targetY=a.baseY+Math.sin(phase*3)*.064;
+   const v=targetX-a.x;if(!reacting){a.x+=v*Math.min(1,dt*1.33);a.y+=(targetY-a.y)*Math.min(1,dt*1.8);if(Math.abs(v)>.006)a.face=v>0?1:-1}else if(a.behavior==='play'){a.y+=Math.sin(elapsed*Math.PI*2)*dt*.12}
+   const visible=a.x-camera>-.16&&a.x-camera<1.16;layout(a.el,a.x-camera,a.y);a.el.classList.toggle('reacting',reacting);const shake=reacting?(a.behavior==='tickle'?Math.sin(now/48)*7:a.behavior==='play'?Math.sin(now/105)*9:Math.sin(now/130)*3):0,scale=reacting?1+.085*Math.sin(Math.PI*clamp(elapsed,0,1)):1;
+   const facing=a.id===2||a.id===5||a.id===7||a.id===9?1:a.face;const swim=reduced?0:Math.sin(now*.004+a.phase)*3;const squash=reduced?1:1+Math.sin(now*.003+a.phase)*.025;
+   a.inner.style.transform='translateY('+(-Math.sin(now*.003+a.phase)*3)+'px) rotate('+(swim+shake)+'deg) scale('+(facing*scale*squash)+','+(scale/squash)+')';
+   if(visible&&prepareCreature(a)){const blink=blinkAmount(now,a.id+8)>.50;if(blink!==a.lastBlink){a.ctx.clearRect(0,0,320,320);a.ctx.drawImage(blink?closedEyes(a.source,a.eyes):a.source,0,0);a.lastBlink=blink}}
+  }
+  for(const t of treasures)layout(t.el,t.x-camera,t.y);
+  for(const d of decor){d.el.style.width=(d.size*100)+'%';layout(d.el,d.x-camera,d.y)}
+  if(ambience){if(!fxOn&&!ambience.paused)ambience.pause();else if(fxOn&&!document.hidden&&ambience.paused&&now-lastMove>2000){lastMove=now;ambience.play().catch(()=>{})}}
+  raf=requestAnimationFrame(draw)
+ }
+ go(0,false);raf=requestAnimationFrame(draw);cleanup=()=>{alive=false;cancelAnimationFrame(raf);timerList.forEach(clearTimeout);if(ambience)ambience.pause();document.removeEventListener('visibilitychange',syncAmbience);window.removeEventListener('keydown',onKey)}
 }
 
 home();
-const warmStudio=()=>['style-head-atlas','style-outfit-atlas','style-extra-atlas','style-accessory-atlas','style-hand','studio-props','dress-boutique','dress-runway','pet-room-0','pet-room-1','pet-room-2','pet-room-3'].forEach(studioArt);if('requestIdleCallback' in window)requestIdleCallback(warmStudio,{timeout:1800});else setTimeout(warmStudio,600);
+const warmStudio=()=>['style-head-atlas','style-outfit-atlas','style-extra-atlas','style-accessory-atlas','style-hand','studio-props','dress-boutique','dress-runway','gesture-body','gesture-extra','gesture-kiss-heads','gesture-kiss-body','gesture-kiss-extra','pet-room-0','pet-room-1','pet-room-2','pet-room-3'].forEach(studioArt);if('requestIdleCallback' in window)requestIdleCallback(warmStudio,{timeout:1800});else setTimeout(warmStudio,600);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
