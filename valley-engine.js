@@ -52,9 +52,9 @@ export function createRenderer(canvas){
  void main(){
  vec3 n=normalize(normal),l=normalize(vec3(-.45,1.0,.6)),v=normalize(eye-world);
  float lam=max(0.0,dot(n,l));float hemi=.12+.13*(n.y*.5+.5);
- float spec=pow(max(0.0,dot(n,normalize(l+v))),30.0)*.075;
+ float spec=pow(max(0.0,dot(n,normalize(l+v))),32.0)*.092;
  vec3 warm=mix(vec3(.71,.77,1.0),vec3(1.0,.97,.90),daylight);
- vec3 lit=color.rgb*(.50+hemi+lam*.36)*warm+spec*daylight;
+ float rim=pow(1.0-max(0.0,dot(n,v)),3.0)*.035; vec3 lit=color.rgb*(.49+hemi+lam*.39)*warm+(spec+rim)*daylight;
  if(faceMode>.5){
   vec2 co=faceUV.xy+vec2(local.x*.5+.5,.5-local.y*.5)*faceUV.zw;
   // Smooth eyelid closure on the original art, not a hard black line.

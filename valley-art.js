@@ -1,5 +1,5 @@
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=26';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=26';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=27';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=27';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -55,7 +55,7 @@ function hairStyle(b,h,hair,hs,accent,t,walk){
 }
 export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  const skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
- const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},cuddle=clamp(pose.crouch||0,0,1),stroke=pose.stroke||0;const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob,z,yaw,0,Math.sin(step)*walk*.020);
+ const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},cuddle=clamp(pose.crouch||0,0,1),stroke=pose.stroke||0;const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob+Math.sin(t*2.3)*.008,z,yaw,pose.swim?-.20:walk*.055,Math.sin(step)*walk*.020);
  shadow(b,x,z,.53,.39);
  const pants=[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle,-.05*cuddle);
  for(const side of [-1,1]){
@@ -81,7 +81,7 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  }
  H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);
  if([0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24),side,nail,t,walk,cuddle,stroke);
+ for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0),side,nail,t,walk,cuddle,stroke);
  const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+walk*.19+.39*cuddle,Math.sin(t*2.4)*(.015+walk*.025));
  hairStyle(b,h,hair,style.hair||0,accent,t,walk);
  const cyc=(t+.4)%4.6,blink=cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
@@ -148,12 +148,16 @@ export function cottage(b,x,z,opts={}){
  if(opts.emblem){const q=group(p,0,2.47,1.51);S(b,q,'#fff3d8',0,0,0,.31,.31,.055);star(b,q,opts.emblem,0,0,.07,.21)}
 }
 export const BUILD_ITEMS=[
- {id:'block',name:'Building block',icon:'🧱'},{id:'wall',name:'Wall',icon:'🪵'},{id:'roof',name:'Roof',icon:'🏠'},{id:'cottage',name:'Mini cottage',icon:'🏡'},{id:'fence',name:'Fence',icon:'🪧'},{id:'flower',name:'Flowers',icon:'🌷'},{id:'tree',name:'Tree',icon:'🌳'},{id:'bench',name:'Bench',icon:'🪑'},{id:'lamp',name:'Lantern',icon:'💡'},{id:'tile',name:'Path tile',icon:'🔶'},{id:'fountain',name:'Fountain',icon:'⛲',unlock:8},{id:'star',name:'Magic statue',icon:'⭐',unlock:15}
+ {id:'block',name:'Building block',icon:'🧱'},{id:'wall',name:'Wall',icon:'🪵'},{id:'door',name:'Doorway',icon:'🚪'},{id:'window',name:'Window wall',icon:'🪟'},{id:'floor',name:'Floor',icon:'🟫'},{id:'planter',name:'Planter',icon:'🪴'},{id:'roof',name:'Roof',icon:'🏠'},{id:'cottage',name:'Mini cottage',icon:'🏡'},{id:'fence',name:'Fence',icon:'🪧'},{id:'flower',name:'Flowers',icon:'🌷'},{id:'tree',name:'Tree',icon:'🌳'},{id:'bench',name:'Bench',icon:'🪑'},{id:'lamp',name:'Lantern',icon:'💡'},{id:'tile',name:'Path tile',icon:'🔶'},{id:'fountain',name:'Fountain',icon:'⛲',unlock:8},{id:'star',name:'Magic statue',icon:'⭐',unlock:15}
 ];
 export const BUILD_COLORS=['#efb6ce','#b9a4e8','#9bd8cb','#f7d38e','#a3cce9','#f6e1c9'];
 export function buildItem(b,item){const {type,x,z,y=0,rotation=0}=item,col=BUILD_COLORS[item.color]||BUILD_COLORS[0],p=group(null,x,y,z,rotation);
  if(type==='block')B(b,p,col,0,.46,0,.48,.46,.48);
  if(type==='wall'){B(b,p,col,0,.59,0,.48,.59,.14);B(b,p,shade(col,1.12),0,1.21,0,.50,.04,.17)}
+ if(type==='door'){for(const side of [-1,1])B(b,p,col,side*.455,.63,0,.045,.63,.12);B(b,p,col,0,1.23,0,.50,.13,.12);B(b,p,'#f2d7a8',0,.03,0,.43,.03,.15)}
+ if(type==='window'){B(b,p,col,0,.32,0,.48,.32,.13);B(b,p,col,0,1.10,0,.48,.14,.13);for(const side of [-1,1])B(b,p,col,side*.42,.81,0,.065,.30,.13);B(b,p,'#a5d3e7',0,.81,0,.34,.26,.055);B(b,p,'#f9e8ca',0,.81,.075,.03,.26,.02);B(b,p,'#f9e8ca',0,.81,.075,.34,.03,.02)}
+ if(type==='floor')B(b,p,col,0,.06,0,.49,.06,.49);
+ if(type==='planter'){C(b,p,col,0,.17,0,.38,.17,.38);flowers(b,x,z,.75,item.color||0)}
  if(type==='roof')part(b,'roof',col,0,.52,0,.58,.52,.57,0,0,0,p);
  if(type==='cottage')cottage(b,x,z,{s:.44,wall:'#fff0dd',roof:col,yaw:rotation});
  if(type==='fence')fence(b,p,0,0,0,col);
@@ -219,6 +223,13 @@ export function buildWorld(){
  add(25,16,1.35,.5,'trampoline');C(b,null,'#a797d6',25,.21,16,1.32,.21,1.32);C(b,null,'#6c9dc0',25,.44,16,1.13,.044,1.13);for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#d6c2ed',25+Math.cos(a)*1.22,.43,16+Math.sin(a)*1.22,.15,.075,.15)}
  box(20,15,1.47,.27,0,1.21,'seesaw');C(b,null,'#b3a1dc',20,.45,15,.22,.45,.22);B(b,null,'#efbc8b',20,.83,15,1.45,.08,.21,0,0,.18);for(let s of [-1,1])S(b,null,'#f2acd0',20+s*1.17,.90+s*.2,15,.29,.09,.24);
  cottage(b,29,16,{s:.75,roof:'#eac692',wall:'#f9e3e7',yaw:-.7});house(29,16,.75,-.7);
+ // A crystal cavern entrance and two original playground attractions.
+ const cave=group(null,0,0,-31.6);for(let i=0;i<9;i++){const a=Math.PI*i/8;S(b,cave,i%2?'#adaacc':'#c6bee1',Math.cos(a)*1.35,Math.sin(a)*1.65+.28,0,.48,.64,.57)}B(b,cave,'#77729b',0,.82,-.30,.91,.82,.12);for(let side of [-1,1]){K(b,cave,'#c7b4f0',side*1.75,.68,.22,.22,.68,.22);add(side*1.65,-31.6,.37,1.6,'cave crystal')}
+ for(const side of [-1,1]){C(b,null,'#bda6db',20+side*1.0,1.15,18,.085,1.15,.085);add(20+side*1,18,.10,2.3,'swing post')}
+ B(b,null,'#f4cc91',20,2.27,18,1.08,.085,.10);
+ for(const side of [-1,1]){C(b,null,'#c4b3db',23+side*.62,.84,21.4,.065,.84,.065);add(23+side*.62,21.4,.10,1.7,'slide post')}
+ B(b,null,'#a4d5c4',23,.90,20.8,.54,.085,1.08,0,-.55);B(b,null,'#f3b8c9',23,1.53,21.65,.60,.10,.40);
+ for(let i=0;i<4;i++)B(b,null,'#f0d1a0',23,.28+i*.34,22.1,.50,.065,.12);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
  for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  for(let i=0;i<18;i++){let a=i*TAU/18,x=Math.cos(a)*46,z=Math.sin(a)*46,rx=5.5+rand()*5,ry=3+rand()*4,rz=5+rand()*3;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
@@ -232,6 +243,9 @@ export function dynamicWorld(b,state,t,fish,particles){
  // Garden progression is visible even when no menu is open.
  GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(stage)for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55);C(b,null,'#6ebd75',x,.36+stage*.06,z,.035,.13+stage*.07,.035);S(b,null,'#87c984',x-.09,.49+stage*.12,z,.15,.05,.09,0,0,.5);S(b,null,'#8dd391',x+.10,.48+stage*.12,z,.15,.055,.09,0,0,-.5);if(stage>=2){S(b,null,'#efaa68',x,.38,z,.13,.18,.12);S(b,null,'#f8b4ca',x,.64,z,.09,.08,.09)}if(stage===3)flower(b,null,x,.68,z,'#f3bf76',.16)}});
  for(let i=0;i<TREASURES.length;i++){if(state.found.includes(i))continue;const [x,z]=TREASURES[i],y=.65+Math.sin(t*2.6+i)*.13;shadow(b,x,z,.30,.23);star(b,null,'#ffdd71',x,y,z,.32,t*1.8+i);S(b,null,'#fff2b1',x,y+.42,z,.045,.045,.045)}
+ const swing=group(null,20,2.2,18,0,Math.sin(t*1.4)*.13);
+ for(const side of [-1,1])C(b,swing,'#f5dfbd',side*.38,-.81,0,.025,.81,.025);
+ B(b,swing,'#efafd0',0,-1.65,0,.48,.075,.27);
  // Little fountain droplets, pond ripples and floating butterflies.
  for(let i=0;i<6;i++){const a=i*TAU/6,r=.40+.08*Math.sin(t*4+i);S(b,null,'#b0e6ee',Math.cos(a)*r,1.28+Math.abs(Math.sin(t*3+i))*.40,Math.sin(a)*r,.052,.085,.052)}
  for(let i=0;i<5;i++){const a=t*.27+i*2.2,x=20+Math.sin(a)*2.7,z=-12+Math.cos(a)*2.3;S(b,null,'#c2ecf0',x,.065,z,.20,.015,.065)}

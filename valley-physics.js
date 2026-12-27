@@ -15,6 +15,8 @@ export function buildCollider(item){
  // Building roofs remain solid at the child's head height, even stacked.
  if(y>2)return null;
  if(type==='block')return rect(x,z,.48,.48,rotation,y+.94,type);
+ if(type==='window')return rect(x,z,.48,.17,rotation,y+1.26,type);
+ if(type==='planter')return circle(x,z,.38,.65,type);
  if(type==='wall')return rect(x,z,.50,.17,rotation,y+1.26,type);
  if(type==='roof')return rect(x,z,.58,.57,rotation,y+1.04,type);
  if(type==='cottage')return rect(x,z,.75,.64,rotation,1.50,type);
@@ -93,4 +95,21 @@ export function safeCamera(origin,desired,cameraBlocked){
  const dx=desired[0]-origin[0],dy=desired[1]-origin[1],dz=desired[2]-origin[2],len=Math.hypot(dx,dy,dz),n=Math.max(1,Math.ceil(len/.20));
  let last=1;for(let i=1;i<=n;i++){const f=i/n;if(cameraBlocked(origin[0]+dx*f,origin[1]+dy*f,origin[2]+dz*f)){last=Math.max(.05,(i-2)/n);break}}
  return [origin[0]+dx*last,origin[1]+dy*last,origin[2]+dz*last];
+}
+
+// Never pull the camera into the child's head. Prefer an elevated third-person
+// camera to a short ray when a building or tree occludes the normal view.
+export function stableCamera(origin,desired,cameraBlocked){
+ const horizontal=Math.hypot(desired[0]-origin[0],desired[2]-origin[2]);
+ const dx=(desired[0]-origin[0])/(horizontal||1),dz=(desired[2]-origin[2])/(horizontal||1);
+ const valid=q=>{
+  if(Math.hypot(q[0]-origin[0],q[1]-origin[1],q[2]-origin[2])<5.8||cameraBlocked(q[0],q[1],q[2],.35))return false;
+  const safe=safeCamera(origin,q,cameraBlocked);
+  return Math.hypot(safe[0]-q[0],safe[1]-q[1],safe[2]-q[2])<.05
+ };
+ if(valid(desired))return desired;
+ for(const [rise,range] of [[2.2,1],[4.4,1],[6,1],[8,.8],[10,.65],[12,.50],[15,.36],[18,.24]]){const q=[origin[0]+dx*Math.max(2.2,horizontal*range),desired[1]+rise,origin[2]+dz*Math.max(2.2,horizontal*range)];if(valid(q))return q}
+ // If the child is in an awkward corner, look down from well above rather
+ // than allowing a near-zero camera distance. This is outside all village roofs.
+ return [origin[0]+dx*2.2,Math.max(24,origin[1]+18),origin[2]+dz*2.2];
 }

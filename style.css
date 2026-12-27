@@ -317,3 +317,29 @@ body.valley-viewport-lock{min-height:0}
 @media(max-height:520px) and (orientation:landscape){.valley-hud-main{grid-template-columns:auto minmax(0,1fr) auto}.valley-top{gap:4px}.valley-location{padding:4px 8px}.valley-menu-button,.valley-map-control{min-height:44px;flex-direction:row;gap:5px}.valley-map-control .valley-minimap{width:40px}.valley-hud-bottom .valley-pet-badge button{height:36px;width:36px}.valley-menu-sheet{width:min(560px,100%)}.valley-menu-grid,.valley-toolbar.valley-menu-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.valley-menu-grid .valley-tool{min-height:51px}.valley-menu-grid .valley-tool span{font-size:19px}.valley-menu-divider{margin:9px 0}.valley-menu-title{margin-bottom:7px}.valley-immersive .valley-build-panel{max-height:44dvh}.valley-build-items{grid-template-columns:repeat(8,minmax(0,1fr))}.valley-piece{min-height:47px}.valley-piece span{font-size:20px}.valley-build-options{margin-top:8px}}
 @media(max-width:340px){.valley-pet-badge>span{display:none}.valley-hud-bottom .valley-stats>span{font-size:11px}.valley-menu-grid .valley-tool b{font-size:11px}}
 .valley-stage{touch-action:auto}
+
+/* Wonder Valley expansion: accessible, compact iPad-first activity panels. */
+.valley-wall-art{position:absolute;z-index:3;transform:translate(-50%,-50%);object-fit:contain;background:#fff9ef;border:2px solid #edc98d;border-radius:4px;pointer-events:none;box-shadow:0 2px 3px #775e8130}
+.valley-wall-art[hidden]{display:none}
+.expansion-lead{font-size:14px;color:#776887;margin:0 0 12px}
+.expansion-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.expansion-choice{min-height:105px;transition:transform .14s,box-shadow .14s}
+.expansion-choice:active{transform:translateY(3px);box-shadow:none}
+.expansion-choice strong{font-size:13px;line-height:1.2}.expansion-choice small{font-size:11px;line-height:1.2}
+.expansion-choice>span{font-size:32px}
+.expansion-decor{text-align:left}.expansion-decor h3{margin:15px 0 8px}
+.expansion-swatches{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px}
+.expansion-swatches button{width:48px;height:48px;border:3px solid white;border-radius:17px;background:var(--swatch);box-shadow:0 3px 0 #c6b5d7,0 4px 10px #79618c24}
+.expansion-swatches button.selected,.expansion-segments button.selected,.expansion-art button.selected{outline:3px solid #9574d1;outline-offset:2px}
+.expansion-segments{display:flex;justify-content:center;flex-wrap:wrap;gap:9px}
+.expansion-segments>button{min-height:44px;padding:8px 14px}
+.expansion-art{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.expansion-art button{padding:3px;background:#f4eafa;border:2px solid #fff;border-radius:12px;overflow:hidden}.expansion-art img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:8px;display:block}.expansion-art p{grid-column:1/-1;color:#807092;font-size:13px}
+.expansion-activity{padding:10px;background:linear-gradient(150deg,#fff8ee,#f3e7fc);border-radius:21px}
+.activity-counter{display:inline-flex;gap:8px;background:white;padding:7px 16px;border-radius:14px;color:#795da6;font-size:17px}
+.activity-target{display:grid;place-items:center;margin:17px auto 10px;width:116px;aspect-ratio:1;border-radius:32px;border:5px solid white;font-size:55px;box-shadow:0 5px 0 #c9b5e3,0 10px 20px #7f66932b}
+.expansion-activity p{font-weight:900;color:#675382}
+.activity-swatches button{width:clamp(44px,10vw,65px);height:clamp(44px,10vw,65px)}
+.expansion-quests{display:grid;gap:8px}.expansion-quest{display:flex;align-items:center;text-align:left;gap:12px;padding:10px 12px;border-radius:17px;background:linear-gradient(130deg,#fff8ec,#eee4fa);border:2px solid #fff;box-shadow:0 3px 0 #dbcae8;color:#6b547f}
+.expansion-quest>span{font-size:31px}.expansion-quest>div{flex:1;min-width:0}.expansion-quest strong{font-size:15px;display:block}.expansion-quest small{font-size:11px;color:#88759a}.expansion-quest progress{display:block;accent-color:#9ebd9f;width:100%;height:9px;margin:5px 0}.expansion-quest>b{font-size:14px;white-space:nowrap}
+@media(max-width:480px){.expansion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.expansion-choice{min-height:87px}.expansion-choice>span{font-size:27px}.valley-modal-card{padding:15px}.valley-modal-title h2{font-size:20px}.expansion-art{grid-template-columns:repeat(3,minmax(0,1fr))}.valley-menu-sheet{padding:12px}}
+@media(max-height:520px) and (orientation:landscape){.expansion-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.expansion-choice{min-height:72px;padding:6px}.expansion-choice>span{font-size:24px}.activity-target{width:82px;font-size:38px;margin:8px auto}.expansion-activity{padding:6px}.expansion-swatches{padding:5px}}
