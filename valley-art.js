@@ -53,15 +53,26 @@ function hairStyle(b,h,hair,hs,accent,t,walk){
  if(hs===1){H(b,h,hair,.10,.24,-.43,.24,.21,.24);const q=group(h,.14,.20,-.48,0,Math.sin(t*4)*walk*.13,.14);L(b,q,shade(hair,1.04),0,-.23,0,.41,.38,.33);L(b,q,hair,.10,-.28,-.04,.32,.35,.27);bow(b,h,accent,.13,.32,-.38,.115)}
  if(hs===2){H(b,h,hair,0,.55,-.10,.285,.246,.29);for(let i=0;i<6;i++){let a=i*TAU/6;H(b,h,shade(hair,1.02+i%2*.055),Math.sin(a)*.13,.59+Math.cos(a)*.025,-.10+Math.cos(a)*.10,.17,.20,.12,a,.20,.38)}H(b,h,accent,0,.46,-.10,.29,.036,.28)}
 }
+function boyHair(b,h,hair,hs){
+ // Sculpted short hairstyle volume and continuous, tapered locks above the ears.
+ H(b,h,hair,0,.18,-.13,.455,.40,.385);
+ H(b,h,shade(hair,1.04),0,.35,-.035,.432,.245,.355);
+ for(const side of [-1,1])H(b,h,hair,side*.375,.19,-.075,.13,.23,.19,0,0,side*.17);
+ if(hs===2){for(let i=0;i<8;i++){const a=i*TAU/8;L(b,h,shade(hair,1.04+(i%2)*.07),Math.sin(a)*.22,.44+Math.cos(a)*.06,Math.cos(a)*.19,.19,.175,.18,a,0,.34)}}
+ else if(hs===3){for(let i=0;i<5;i++){let u=i-2;L(b,h,shade(hair,1.06),u*.145,.43-Math.abs(u)*.035,.13,.135,.22,.16,0,.22,u*.16)}}
+ else if(hs===4){H(b,h,shade(hair,1.05),0,.34,.05,.417,.18,.35);for(let i=0;i<5;i++)H(b,h,shade(hair,1.015),i*.13-.26,.32,.25,.105,.08,.098)}
+ else{for(let i=0;i<5;i++){let u=(i-2)/2;L(b,h,shade(hair,1.04+i%2*.055),u*.15,.37+u*(hs===1?.095:.04),.215,.19,hs===5?.185:.125,.165,0,.1,hs===1?-.63:-.32)}
+ if(hs===0||hs===5)L(b,h,shade(hair,1.12),-.08,.53,.04,.20,.13,.22,0,.17,-.30)}
+}
 export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
- const skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
+ const boy=style.boy===true,skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
  const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},cuddle=clamp(pose.crouch||0,0,1),stroke=pose.stroke||0;const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob+Math.sin(t*2.3)*.008,z,yaw,pose.sleep?-Math.PI/2:pose.swim?-.20:walk*.055,Math.sin(step)*walk*.020);
  shadow(b,x,z,.53,.39);
- const pants=[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle,-.05*cuddle);
+ const pants=boy||[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle,-.05*cuddle);
  for(const side of [-1,1]){
   const q=group(hip,side*.133,0,0,0,Math.sin(step)*walk*.42*side-.79*cuddle),knee=group(q,0,-.24,0,0,Math.max(0,Math.sin(step)*side)*walk*.25+1.34*cuddle);
-  H(b,q,pants?cloth:skin,0,-.10,0,.103,.17,.10);H(b,knee,pants?cloth:skin,0,-.095,0,.088,.16,.09);
-  if(pants)H(b,knee,shade(cloth,1.10),0,-.22,0,.103,.039,.106);
+  const shorts=boy&&[0,1,2,9,10,11].includes(style.outfit),trouser=boy?([4,8].includes(style.outfit)?cloth:'#7696b8'):cloth;H(b,q,pants?trouser:skin,0,-.10,0,.103,.17,.10);H(b,knee,pants&&!shorts?trouser:skin,0,-.095,0,.088,.16,.09);
+  if(pants&&!shorts)H(b,knee,shade(trouser,1.10),0,-.22,0,.103,.039,.106);
   H(b,knee,'#fff6ed',0,-.232,0,.100,.053,.105);H(b,knee,shoe,0,-.32,.055,.135,.105,.18);
   H(b,knee,'#fff5ef',0,-.365,.061,.137,.04,.186);H(b,knee,accent,0,-.28,.162,.084,.033,.035);H(b,knee,shade(shoe,1.13),0,-.25,.024,.116,.025,.10);
  }
@@ -77,19 +88,19 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
   for(let i=0;i<12;i++){let a=i*TAU/12;H(b,body,shade(accent,1.04),Math.cos(a)*dressWidth*.98,.34,Math.sin(a)*.345,.092,.039,.047,a,0,Math.cos(a)*.20);if(i%2===0)star(b,body,accent,Math.sin(a)*dressWidth*.75,.58,Math.cos(a)*.30,.043,a)}
  }else{
   H(b,body,cloth,0,.70,0,.29,.21,.193);
-  if(style.outfit===4){for(const side of [-1,1]){H(b,body,accent,side*.132,1.085,.155,.034,.153,.032,0,0,side*.10);H(b,body,'#f5d37c',side*.128,.97,.182,.030,.030,.018)}star(b,body,accent,0,.89,.209,.08)}
+  if(style.outfit===4||boy&&style.outfit===8){for(const side of [-1,1]){H(b,body,accent,side*.132,1.085,.155,.034,.153,.032,0,0,side*.10);H(b,body,'#f5d37c',side*.128,.97,.182,.030,.030,.018)}star(b,body,accent,0,.89,.209,.08)}
  }
- H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);
- if([0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0),side,nail,t,walk,cuddle,stroke);
+ if(boy){H(b,body,accent,0,.83,0,.277,.034,.20);if([0,6,7,11].includes(style.outfit)){H(b,body,'#fff2d7',0,.98,.19,.148,.215,.029);for(const side of [-1,1])H(b,body,shade(cloth,.87),side*.137,.98,.197,.045,.20,.023);star(b,body,accent,0,1.01,.23,.076)}else if(style.outfit===3){H(b,body,shade(cloth,.9),0,1.2,-.06,.20,.09,.16);H(b,body,accent,0,.9,.199,.118,.072,.027)}else if(![4,8].includes(style.outfit)){star(b,body,accent,0,1.0,.203,.09);if(style.outfit===2)for(let j=0;j<3;j++)H(b,body,'#fff5e6',0,.87+j*.07,.19,.20,.018,.026)}}else{H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);}
+ if(!boy&&[0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
+ for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0),side,boy?skin:nail,t,walk,cuddle,stroke);
  const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+walk*.19+.39*cuddle,Math.sin(t*2.4)*(.015+walk*.025));
- hairStyle(b,h,hair,style.hair||0,accent,t,walk);
+ if(boy)boyHair(b,h,hair,style.hair||0);else hairStyle(b,h,hair,style.hair||0,accent,t,walk);
  const cyc=(t+.4)%4.6,blink=pose.sleep?.10:cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
  // Actual facial art is curved over a sculpted 3D mesh. Skin tone is still chosen live.
  part(b,'face'+clamp(style.skin|0,0,5),faceColor,0,-.025,.055,.449,.469,.373,0,0,0,h);
  for(const side of [-1,1]){H(b,h,skin,side*.436,-.070,.044,.064,.092,.072);H(b,h,shade(skin,.88),side*.456,-.072,.095,.025,.042,.025)}
  if(style.makeup===2||style.makeup===4)for(const side of [-1,1])star(b,h,'#fff1b7',side*.29,-.18,.35,.032);
- if(style.accessory===1)bow(b,h,'#efa9cf',-.31,.38,.285,.11);if(style.accessory===2)crown(b,h,0,.63,.05,.21);if(style.accessory===3)flower(b,h,.35,.37,.27,'#f5abc7',.12);if(style.accessory===4){bow(b,h,'#ac89e7',.35,.36,.28,.11);H(b,h,'#ffe7ac',.35,.36,.33,.022,.087,.022)}
+ if(boy&&style.accessory===1){H(b,h,'#8fb8e3',0,.44,-.04,.47,.22,.38);H(b,h,'#6c98c7',0,.36,.36,.32,.045,.24);star(b,h,'#ffe5aa',0,.47,.329,.075)}else if(boy&&style.accessory===3){H(b,h,'#95c6bb',0,.36,.12,.45,.055,.35)}else if(boy&&style.accessory===4){for(const side of [-1,1]){const q=group(h,side*.18,-.065,.366);for(let j=0;j<14;j++){let a=j*TAU/14;S(b,q,'#78608a',Math.cos(a)*.14,Math.sin(a)*.13,0,.027,.027,.025)}}H(b,h,'#78608a',0,-.048,.4,.045,.018,.02)}else if(style.accessory===1)bow(b,h,'#efa9cf',-.31,.38,.285,.11);if(style.accessory===2)crown(b,h,0,.63,.05,.21);if(!boy&&style.accessory===3)flower(b,h,.35,.37,.27,'#f5abc7',.12);if(!boy&&style.accessory===4){bow(b,h,'#ac89e7',.35,.36,.28,.11);H(b,h,'#ffe7ac',.35,.36,.33,.022,.087,.022)}
  if(style.accessory===5){const q=group(body,.47,.62,.17,0,0,-.32);C(b,q,'#e3b26d',0,.22,0,.025,.24,.025);star(b,q,'#ffdf76',0,.49,0,.14)}
 }
 export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose=''){

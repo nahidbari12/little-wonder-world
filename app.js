@@ -1,7 +1,10 @@
+import {AVATAR_KEY,BOY_KEY,BOY_CHOICES,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
+import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=34';
+import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=37';
 import {installInteractionGuard} from './interaction-guard.js?v=36';
 import {tankPosition,tankHome,AQUARIUM_SCALE} from './aquarium-layout.js?v=35';
 import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,freshBake,bakeStep} from './bakery-flow.js?v=35';
-import {mountValley} from './valley.js?v=34';
+import {mountValley} from './valley.js?v=37';
 import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');
@@ -420,6 +423,24 @@ function pet(p){
  renderControls();frame=requestAnimationFrame(draw);cleanup=()=>{alive=false;cancelAnimationFrame(frame)}
 }
 function dress(p){
+ const person=selectedAvatar(get(AVATAR_KEY,'girl'));if(person==='boy')boyDress(p);else girlDress(p);
+ const switcher=document.createElement('div');switcher.className='avatar-switch';switcher.innerHTML='<button data-avatar-kind="girl" aria-pressed="'+(person==='girl')+'"><img src="assets/dress.webp" alt=""> <span>Girl</span></button><button data-avatar-kind="boy" aria-pressed="'+(person==='boy')+'"><img src="assets/boy-portrait.webp" alt=""> <span>Boy</span></button>';
+ p.prepend(switcher);switcher.querySelectorAll('[data-avatar-kind]').forEach(b=>b.onclick=()=>{const kind=b.dataset.avatarKind;if(kind===person)return;put(AVATAR_KEY,kind);cleanup();cleanup=()=>{};p.classList.remove('premium-boy');p.replaceChildren();dress(p);sound('pop')});
+}
+function boyDress(p){
+ let style=normalizeBoy(get(BOY_KEY,{})),cat='outfit',spin=0,targetSpin=0,animation=0,alive=true,raf,renderer;let drag=null;
+ const tabs=[['hair','💇','Hair'],['hairColor','🎨','Hair color'],['skin','🧸','Skin tone'],['outfit','👕','Outfit'],['shoes','👟','Shoes'],['accessory','🧢','Accessories']];
+ const palette={hairColor:BOY_HAIRS,skin:BOY_SKINS,outfit:BOY_COLORS,shoes:BOY_SHOES},symbols={hair:['🌟','〰️','🌀','⚡','✂️','☁️'],outfit:['🧥','☀️','⚓','🧢','⭐','🌙','🧥','🚀','🌊','🌞','⚽','🌈'],accessory:['✨','🧢','👑','🎵','👓','⭐']};
+ p.classList.add('premium-studio','premium-dress','premium-boy');p.innerHTML='<div class="creative-grid"><div class="studio-main"><div class="studio-scene-label"><span>Explorer boutique</span><span class="studio-scene-note">12 outfits</span></div><div class="boy-stage"><canvas class="creative-stage" aria-label="3D boy character preview"></canvas><img id="boyFallback" src="assets/boy-portrait.webp" alt="Boy explorer" hidden></div><p class="creative-hint" id="boyHint">Swipe to turn your character around!</p><div class="photo-actions"><button id="boySpin" class="secondary">↻ Spin</button><button id="boyDance" class="secondary">🎵 Dance</button></div></div><aside class="creative-side"><h2 class="creative-title">Explorer closet</h2><div class="creative-tabs" id="boyTabs"></div><div class="creative-options" id="boyChoices"></div><div class="pet-actions"><button id="boyRandom" class="secondary">🎲 Surprise</button><button id="boySave" class="primary">💖 Save look</button><button id="boyReset" class="secondary">↺ Reset</button></div></aside></div>';
+ const $=id=>p.querySelector('#'+id),cv=p.querySelector('canvas'),save=()=>put(BOY_KEY,style);
+ function render(){ $('boyTabs').innerHTML=tabs.map(([id,ic,name])=>'<button class="creative-tab '+(cat===id?'selected':'')+'" data-boy-cat="'+id+'"><span>'+ic+'</span>'+name+'</button>').join('');$('boyChoices').innerHTML=BOY_CHOICES[cat].map((name,i)=>'<button class="creative-choice '+(style[cat]===i?'selected':'')+'" data-boy-option="'+i+'">'+(palette[cat]?'<span class="boy-swatch" style="--swatch:'+palette[cat][i]+'">'+(symbols[cat]?.[i]||'')+'</span>':'<span class="boy-symbol">'+symbols[cat][i]+'</span>')+name+'</button>').join('');p.querySelectorAll('[data-boy-cat]').forEach(b=>b.onclick=()=>{cat=b.dataset.boyCat;render()});p.querySelectorAll('[data-boy-option]').forEach(b=>b.onclick=()=>{style[cat]=+b.dataset.boyOption;save();$('boyHint').textContent=BOY_CHOICES[cat][style[cat]]+' — lovely choice!';sound('pop');render()})}
+ try{renderer=createAvatarRenderer(cv)}catch{cv.hidden=true;$('boyFallback').hidden=false;$('boyHint').textContent='3D preview unavailable; you can still save your look.'}
+ const stage=avatarBatch();avatarPart(stage,'ground','#e5edf4',0,-.15,0,12,.14,12);avatarPart(stage,'cylinder','#cbdadf',0,.02,0,1.35,.04,1.35);avatarPart(stage,'disc','#f6f1df',0,.07,0,1.2,.02,1.2);for(let i=0;i<8;i++){let x=Math.cos(i*Math.PI/4)*2.4,z=Math.sin(i*Math.PI/4)*2.4;avatarPart(stage,'star',['#f6d991','#b5d9d6','#b6b1e9'][i%3],x,1.7+Math.sin(i)*.5,z,.18,.18,.18,i)}
+ cv.onpointerdown=e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(drag===null)return;targetSpin+=(e.clientX-drag)*.012;drag=e.clientX};cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+ $('boySpin').onclick=()=>{targetSpin+=Math.PI*2;sound('whoosh')};$('boyDance').onclick=()=>{animation=performance.now()+4200;sound('giggle')};$('boyRandom').onclick=()=>{for(const [k,v] of Object.entries(BOY_CHOICES))style[k]=Math.floor(Math.random()*v.length);save();render();sound('pop')};$('boyReset').onclick=()=>{style=normalizeBoy();save();render()};$('boySave').onclick=()=>{save();put(AVATAR_KEY,'boy');toast('Your explorer look is saved!');sound('win')};
+ function draw(now){if(!alive||!renderer)return;spin+=(targetSpin-spin)*.10;const t=now/1000,b=avatarBatch(),dancing=now<animation;drawAvatar(b,0,dancing?Math.abs(Math.sin(t*5))*.07:0,0,spin+(dancing?Math.sin(t*2)*.14:0),style,t,0,{dance:dancing});renderer.render(stage,b,{eye:[0,2.06,5.05],target:[0,1.15,0],indoor:true,fov:.62},0);raf=requestAnimationFrame(draw)}render();if(renderer)raf=requestAnimationFrame(draw);cleanup=()=>{alive=false;cancelAnimationFrame(raf);renderer?.dispose()}
+}
+function girlDress(p){
  const cats=[['hair','💇','Hairstyle'],['hairColor','🎨','Hair color'],['skin','🧸','Skin tone'],['makeup','💄','Makeup'],['nails','💅','Nail polish'],['outfit','👗','Outfit'],['shoes','👟','Shoes'],['accessory','🎀','Accessories'],['scene','🌈','Room']];
  const choices={
  hair:[['✨','Bouncy curls'],['🎀','Ponytail'],['🌸','Flower bun'],['💫','Long waves'],['🧸','Cute bob'],['🌈','Twin braids']],
