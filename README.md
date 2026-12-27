@@ -1,6 +1,6 @@
 # Little Wonder World
 
-A touch-first, ad-free family arcade for preschoolers, built with original art and music. Eight games: Sweetie Splash, Magic Art Studio, Feed the Dragon, Rainbow Racers, Little Pet Paradise, Rainbow Dress-Up, Little Wonder Bakery, and Little Ocean Adventure. The pet and dress-up studios are original, local-only creative playrooms. Up to six local player profiles keep stars, artwork, pets, outfits, bakery treats and ocean discoveries separate. The original profile retains existing saves. All progress stays on the device; no accounts, analytics or server.
+A touch-first, ad-free family arcade for preschoolers, built with original art and music. Nine games: Little Wonder Valley, Sweetie Splash, Magic Art Studio, Feed the Dragon, Rainbow Racers, Little Pet Paradise, Rainbow Dress-Up, Little Wonder Bakery, and Little Ocean Adventure. The pet and dress-up studios are original, local-only creative playrooms. Up to six local player profiles keep stars, artwork, pets, outfits, bakery treats and ocean discoveries separate. The original profile retains existing saves. All progress stays on the device; no accounts, analytics or server.
 
 ## Play / deploy
 
@@ -17,3 +17,7 @@ Explore three panoramic underwater habitats, discover twelve animated ocean frie
 ### Boutique motion (v20)
 
 The wave, kiss and dance now use an articulated textured body mesh with independent wrist, arm, lifted leg, head and garment movement. Eased pose transitions, a planted neutral dance beat, and independent expression animation replace abrupt pose switching. A WebGL mesh uses a single draw call with a Canvas 2D fallback.
+
+## Little Wonder Valley (v21)
+
+Original locally saved 3D village sandbox. Visit six locations, explore with the saved dress-up customization and chosen pet, collect 18 hidden stars, fish, plant and harvest flowers, jump on the trampoline, and build on a 14×13 home plot. Twelve construction pieces, six colors, rotation, supported stacking, removal and undo. Eight mini-game destinations have a return-to-Valley control. Touch joystick, look swipe, tap-to-walk and keyboard controls; local player profiles isolate builds and discoveries. WebGL instanced rendering, no external libraries or backend, and offline service-worker caching. The original 3D models are stylized interpretations of the existing illustrated characters.
