@@ -375,3 +375,35 @@ html.valley-viewport-lock .valley-modal-card{max-height:100%;max-width:100%;min-
 .life-balloon.popped{transform:scale(.18);opacity:.15;box-shadow:none}
 .life-balloon-grid{padding-bottom:19px}
 @media(max-height:520px) and (orientation:landscape){.life-activity{padding:10px}.life-balloon-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.life-egg{width:100px;font-size:65px}.life-snack-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.life-picnic-board{min-height:70px}}
+
+/* Hands-on bakery: large ingredient cards, animated worktop, preschool-friendly progression. */
+.hands-on-bakery .bake-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.hands-on-bakery .bake-steps span{font-size:clamp(11px,1.3vw,14px);padding:9px 3px}
+.hands-on-bakery .bake-steps .complete{color:#427b64;background:#e3f5e8}
+.hands-on-bakery .creative-side{background:linear-gradient(155deg,#fffdf7,#faedf9);border:2px solid #fff;min-width:0}
+.hands-on-bakery .bake-options{align-items:stretch;gap:9px}
+.hands-on-bakery .ingredient-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:112px;padding:7px 3px;border-radius:19px;border:2px solid #fff;background:linear-gradient(150deg,#fffdf8,#f8e7f3);color:#735187;box-shadow:0 4px 0 #e5cce9,0 6px 14px #82569913;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.hands-on-bakery .ingredient-card:active{cursor:grabbing;transform:translateY(2px)}
+.ingredient-card strong{font-size:clamp(12px,1.5vw,16px)}.ingredient-card small{font-size:10px;font-weight:700;color:#8e729e}
+.ingredient-card.added{background:linear-gradient(#f4fff5,#dff3e5);color:#507d61;box-shadow:0 3px 0 #c8e4d1;opacity:1;cursor:default}
+.ingredient-card.added .ingredient-art{opacity:.58}.ingredient-card.added small{color:#44795a}
+.ingredient-art{display:grid;place-items:center;width:clamp(54px,8vw,86px);aspect-ratio:1;background-image:url(assets/bakery-ingredients.webp);background-repeat:no-repeat;background-size:300% 200%;background-position:var(--ix) var(--iy);filter:drop-shadow(0 3px 3px #71476625);position:relative}
+.ingredient-art span{font-size:40px;visibility:hidden}
+.ingredient-ghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%) rotate(-10deg);width:100px;height:100px;filter:drop-shadow(0 10px 10px #35224450)}.ingredient-ghost .ingredient-art{width:100%}
+.hands-on-bakery .creative-stage{touch-action:none;transition:box-shadow .2s}
+.hands-on-bakery .bowl-target{box-shadow:0 0 0 5px #f7deb0,0 0 20px #ffdb78}
+.bake-meter{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:min(85%,420px);padding:10px 12px;background:#fff9f2ef;border:2px solid #fff;border-radius:22px;box-shadow:0 3px 0 #c6a8cb88;pointer-events:none}
+.bake-meter[hidden]{display:none}.bake-meter>div{flex:1;height:12px;background:#eadfee;border-radius:12px;overflow:hidden}.bake-meter i{display:block;height:100%;background:linear-gradient(90deg,#f7c6a6,#ef9cc8,#ba9be8);border-radius:12px;transition:width .15s}.bake-meter span{font-size:clamp(11px,1.5vw,14px);font-weight:900;color:#74538b;white-space:nowrap}
+.bake-instruction{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:16px 9px;background:linear-gradient(145deg,#fffdf5,#fff1f7);border:2px solid white;border-radius:20px;color:#75568c;box-shadow:0 3px 0 #e7d4e9}
+.bake-instruction>span{font-size:44px}.bake-instruction strong{font-size:20px}.bake-instruction p{font-size:14px;margin:0;line-height:1.35}.bake-instruction button{min-height:52px;width:100%;margin-top:5px}
+.hands-on-bakery #bakeAction{min-height:54px;width:100%}.hands-on-bakery #bakeAction:disabled{opacity:.5;box-shadow:none;cursor:default}
+.hands-on-bakery #undoBake[hidden]{display:none}
+@media(max-width:800px){.hands-on-bakery .ingredient-art{width:clamp(58px,11vw,88px)}.hands-on-bakery .ingredient-card{min-height:100px}.hands-on-bakery .bake-steps{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.hands-on-bakery .bake-steps span{font-size:10px}.hands-on-bakery .bake-meter{bottom:3%;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.hands-on-bakery *, .ingredient-ghost{transition:none!important}}
+/* Fit the illustrated bowl without cropping, and keep optical effects under its glass. */
+.adventure-seascape.aquarium-mode{aspect-ratio:16/9;cursor:default}
+.aquarium-mode .adventure-panorama{background-size:100% 100%}
+.aquarium-mode .adventure-creature{width:calc(var(--creature-size)*.79)}
+.aquarium-mode .adventure-ambient,.aquarium-mode #adventureAnimals,.aquarium-mode #adventureDecor,.aquarium-mode #adventureFX,.aquarium-mode .adventure-light{clip-path:polygon(16% 3.5%,84% 3.5%,87% 8%,91% 15%,93.2% 25%,94.3% 40%,94% 55%,91% 70%,87% 82%,82% 91%,77% 96.5%,23% 96.5%,18% 91%,13% 82%,9% 70%,6% 55%,5.7% 40%,6.8% 25%,9% 15%,13% 8%)}
+.aquarium-mode .adventure-light{animation:none;opacity:.65}
+.aquarium-mode .adventure-swimmer{filter:drop-shadow(0 3px 4px #20658525)}
