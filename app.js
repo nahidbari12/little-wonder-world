@@ -163,10 +163,69 @@ function dress(p){
  let cat='hair',alive=true,frame,spark=[],last=performance.now(),changed=false;
  p.classList.add('creative-panel');p.innerHTML='<div class="tip">Mix, match, and make your own magical look!</div><div class="creative-grid"><div><canvas width="720" height="540" class="creative-stage" aria-label="Dress-up doll and nail preview"></canvas><p class="creative-hint" id="dressHint">Pick a style to try it on!</p></div><aside class="creative-side"><h2 class="creative-title">Style closet</h2><div class="creative-tabs" id="dressTabs"></div><div class="creative-options" id="dressOptions"></div><div class="pet-actions">'+btn('🎲 Surprise','random')+btn('💖 Save look','saveLook','primary')+btn('↺ Reset','resetLook')+'</div></aside></div>';
  const cv=p.querySelector('canvas'),{c,gradient,ellipse,rounded,shape,line,text,star}=studioPainter(cv);
+ const makeSprite=(kind,n)=>{const img=new Image();img.src='assets/style-'+kind+'-atlas.webp';return Array(n).fill(img)};
+ const rendered={head:makeSprite('head',6),outfit:makeSprite('outfit',6),accessory:makeSprite('accessory',5)};
+ const spriteCache=new Map();
  function save(){put('rainbow-dress',style)}
- function renderControls(){p.querySelector('#dressTabs').innerHTML=cats.map(([k,icon,name])=>'<button class="secondary '+(k===cat?'selected':'')+'" data-dress-tab="'+k+'"><span>'+icon+'</span>'+name+'</button>').join('');p.querySelector('#dressOptions').innerHTML=choices[cat].map(([icon,name],i)=>'<button class="creative-choice '+(i===style[cat]?'selected':'')+'" data-dress-option="'+i+'">'+(icon.startsWith('#')?'<span class="color-dot" style="background:'+icon+'"></span>':'<span>'+icon+'</span>')+name+'</button>').join('');p.querySelectorAll('[data-dress-tab]').forEach(b=>b.onclick=()=>{cat=b.dataset.dressTab;renderControls();sound()});p.querySelectorAll('[data-dress-option]').forEach(b=>b.onclick=()=>{style[cat]=+b.dataset.dressOption;changed=true;save();sound('pop');burst(cat==='nails'?565:360,cat==='nails'?336:175);p.querySelector('#dressHint').textContent=choices[cat][style[cat]][1]+' — lovely choice!';renderControls()})}
+ function optionArt(category,i,icon){
+  if(category==='hair'||category==='outfit'||(category==='accessory'&&i>0)){const slot=category==='accessory'?i-1:i;const atlas=category==='hair'?'head':category;return '<span class="style-thumb style-atlas" style="background-image:url(assets/style-'+atlas+'-atlas.webp);background-position:'+(slot%3*50)+'% '+(Math.floor(slot/3)*100)+'%"></span>'}
+  return icon.startsWith('#')?'<span class="color-dot" style="background:'+icon+'"></span>':'<span>'+icon+'</span>';
+ }
+ // Recolor the rendered art only when a choice changes, preserving the fabric and skin texture.
+ function tintSprite(img,kind){
+  const key=kind+'|'+(kind==='head'?style.hair+'|'+style.hairColor:style.outfit+'|'+style.shoes)+'|'+style.skin;
+  if(spriteCache.has(key))return spriteCache.get(key);
+  const canvas=document.createElement('canvas');canvas.width=img.naturalWidth/3;canvas.height=img.naturalHeight/2;const g=canvas.getContext('2d',{willReadFrequently:true});const slot=kind==='head'?style.hair:style.outfit;g.drawImage(img,slot%3*canvas.width,Math.floor(slot/3)*canvas.height,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
+  const im=g.getImageData(0,0,canvas.width,canvas.height),d=im.data,w=canvas.width,h=canvas.height;
+  const targetSkin=[[248,204,173],[237,181,142],[216,145,96],[174,111,78],[133,80,60],[95,58,47]][style.skin];
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+  const hairRGB=rgb(choices.hairColor[style.hairColor][0]),shoeRGB=rgb(choices.shoes[style.shoes][0]),clamp=v=>Math.max(0,Math.min(255,v));
+  for(let i=0;i<d.length;i+=4){
+   if(d[i+3]<12)continue;
+   const idx=i/4,x=(idx%w)/w,y=Math.floor(idx/w)/h,r=d[i],gg=d[i+1],b=d[i+2],lum=.299*r+.587*gg+.114*b;
+   const fx=[.56,.48,.50,.55,.48,.50][style.hair],fy=[.59,.58,.58,.57,.55,.58][style.hair];
+   const facial=Math.pow((x-fx)/.28,2)+Math.pow((y-fy)/.30,2)<1.13;
+   const bodyRegion=(y<.16&&x>.37&&x<.63)||(y>.15&&y<.49&&(x<.34||x>.66))||(y>.56&&y<.84&&x>.28&&x<.72);
+   const isSkin=r>105&&r-gg>26&&gg-b>10&&r-b>48&&r>gg*1.10;
+   if(style.skin!==2&&isSkin&&((kind==='head'&&facial)||(kind==='body'&&bodyRegion))){
+    const base=[216,145,96];for(let j=0;j<3;j++)d[i+j]=clamp(targetSkin[j]+(d[i+j]-base[j])*.8);
+   }else if(kind==='head'&&style.hairColor!==0&&!facial&&r>gg*1.05&&gg>=b&&lum<150){
+    for(let j=0;j<3;j++)d[i+j]=clamp(hairRGB[j]+(lum-83)*.95);
+   }else if(kind==='body'&&y>.815&&!(style.outfit===0&&style.shoes===1)&&Math.max(r,gg,b)-Math.min(r,gg,b)>27&&!(isSkin&&y<.855)){
+    for(let j=0;j<3;j++)d[i+j]=clamp(shoeRGB[j]+(lum-168)*.83);
+   }
+  }
+  g.putImageData(im,0,0);spriteCache.set(key,canvas);if(spriteCache.size>18)spriteCache.delete(spriteCache.keys().next().value);return canvas;
+ }
+ function drawRenderedDoll(t){
+  const head=rendered.head[style.hair],outfit=rendered.outfit[style.outfit];if(!head.complete||!head.naturalWidth||!outfit.complete||!outfit.naturalWidth)return false;
+  const headArt=tintSprite(head,'head'),bodyArt=tintSprite(outfit,'body');
+  const sway=Math.sin(t/680)*1.5;ellipse(335,505,125,17,'#8e639b32');
+  c.save();c.translate(335,sway);
+  // Body and hair are fully illustrated independent assets. Overlap the neck with the face.
+  c.drawImage(bodyArt,-158,208,316,304);
+  const offX=[-15,6,0,-12,6,0][style.hair],offY=[0,0,0,12,13,8][style.hair];
+  c.drawImage(headArt,-139+offX,5+offY,278,278);
+  const makeup=choices.makeup[style.makeup][0];
+  if(makeup.startsWith('#')){
+   c.globalAlpha=.30;ellipse(-46,194,15,7,makeup);ellipse(47,194,15,7,makeup);c.globalAlpha=1;
+   if(style.makeup===2||style.makeup===4){star(-50,198,6,'#fff2a1');star(51,198,6,'#fff2a1')}
+   if(style.makeup===3)line('#e86b9988',3,q=>{q.moveTo(-12,218);q.quadraticCurveTo(0,225,11,218)})
+  }
+  if(style.accessory>0){const a=rendered.accessory[style.accessory-1];if(a.complete&&a.naturalWidth){
+   const slot=style.accessory-1,aw=a.naturalWidth/3,ah=a.naturalHeight/2,drawAcc=(x,y,w,h)=>c.drawImage(a,slot%3*aw,Math.floor(slot/3)*ah,aw,ah,x,y,w,h);
+   if(style.accessory===1)drawAcc(-116,29,99,99);
+   else if(style.accessory===2)drawAcc(-54,0,108,108);
+   else if(style.accessory===3||style.accessory===4)drawAcc(42,52,73,73);
+   else{c.save();c.translate(117,320);c.rotate(.32);drawAcc(-40,-86,80,122);c.restore()}
+  }}
+  c.restore();return true;
+ }
+
+ function renderControls(){p.querySelector('#dressTabs').innerHTML=cats.map(([k,icon,name])=>'<button class="secondary '+(k===cat?'selected':'')+'" data-dress-tab="'+k+'"><span>'+icon+'</span>'+name+'</button>').join('');p.querySelector('#dressOptions').innerHTML=choices[cat].map(([icon,name],i)=>'<button class="creative-choice '+(i===style[cat]?'selected':'')+'" data-dress-option="'+i+'">'+optionArt(cat,i,icon)+name+'</button>').join('');p.querySelectorAll('[data-dress-tab]').forEach(b=>b.onclick=()=>{cat=b.dataset.dressTab;renderControls();sound()});p.querySelectorAll('[data-dress-option]').forEach(b=>b.onclick=()=>{style[cat]=+b.dataset.dressOption;changed=true;save();sound('pop');burst(cat==='nails'?565:360,cat==='nails'?336:175);p.querySelector('#dressHint').textContent=choices[cat][style[cat]][1]+' — lovely choice!';renderControls()})}
  function burst(x,y){for(let i=0;i<12;i++)spark.push({x,y,vx:(Math.random()-.5)*230,vy:-50-Math.random()*170,age:0,life:.8+Math.random()*.6})}
  function doll(t){
+  if(drawRenderedDoll(t))return;
   const hair=choices.hairColor[style.hairColor][0],skin=choices.skin[style.skin][0],dressColor=choices.outfit[style.outfit][2],shoe=choices.shoes[style.shoes][0],nail=choices.nails[style.nails][0],makeup=choices.makeup[style.makeup][0],eye='#4d3648';
   c.save();c.translate(335,Math.sin(t/620)*1.8);
   const hairInk=gradient(-92,45,99,260,hair+'e8',hair),skinInk=gradient(-80,210,85,505,skin,skin+'ce'),dressInk=gradient(-78,240,70,430,dressColor+'cc',dressColor);
@@ -225,8 +284,8 @@ function dress(p){
   c.fillStyle='#efd9c8';c.fillRect(175,460,545,80);ellipse(335,491,174,38,'#f9e7f2');
   doll(t);
   // Visible manicure close-up, so every color choice is easy to see.
-  rounded(510,255,188,215,26,'#fffaf5');text('Nails',604,280,20,'#8c6fa9');
-  const skin=choices.skin[style.skin][0],nail=choices.nails[style.nails][0];rounded(557,348,93,95,36,skin);for(let i=0;i<4;i++){let x=558+i*25,y=[332,309,315,333][i];rounded(x,y,22,72,11,skin);rounded(x+4,y+3,14,23,7,nail.startsWith('#')?nail:['#ed88ad','#f7ce64','#83c6ed','#b69aea'][i]);ellipse(x+9,y+8,2,5,'#ffffff90')}c.save();c.translate(557,374);c.rotate(-.55);rounded(-18,-5,25,54,12,skin);rounded(-14,-2,16,21,8,nail.startsWith('#')?nail:'#83c9aa');c.restore();star(672,426,13,'#f5cb65');
+  rounded(510,255,188,215,26,gradient(510,255,698,470,'#fffdf7','#f9eaf9'),'#fff');text('Nails',604,280,20,'#8c6fa9');
+  const skin=choices.skin[style.skin][0],nail=choices.nails[style.nails][0];const handPaint=gradient(557,325,650,443,skin,skin+'c7');rounded(557,348,93,95,36,handPaint);for(let i=0;i<4;i++){let x=558+i*25,y=[332,309,315,333][i];rounded(x,y,22,72,11,handPaint);const nc=nail.startsWith('#')?nail:['#ed88ad','#f7ce64','#83c6ed','#b69aea'][i];rounded(x+4,y+3,14,23,7,gradient(x+4,y+3,x+18,y+26,nc+'ba',nc));ellipse(x+9,y+8,2,5,'#ffffffa9')}c.save();c.translate(557,374);c.rotate(-.55);rounded(-18,-5,25,54,12,skin);rounded(-14,-2,16,21,8,nail.startsWith('#')?nail:'#83c9aa');c.restore();star(672,426,13,'#f5cb65');
   for(let q of spark){q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;c.globalAlpha=Math.max(0,1-q.age/q.life);star(q.x,q.y,9,'#ffda65');c.globalAlpha=1}spark=spark.filter(q=>q.age<q.life);frame=requestAnimationFrame(draw)
  }
  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*540/r.height;if(x>510&&y>255){cat='nails'}else if(y<220){cat=y<100?'hair':'makeup'}else if(y>450){cat='shoes'}else cat='outfit';renderControls();burst(x,y);sound()};
@@ -290,4 +349,4 @@ function race(p){
 }
 
 home();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
