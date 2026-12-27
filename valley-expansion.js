@@ -1,3 +1,4 @@
+import {makeBarnRoom} from './valley-farm.js?v=42';
 import {makeCloudGarden} from './wonder-story.js?v=37';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
 import {batch,part,group,clamp,shade} from './valley-engine.js?v=34';
@@ -12,6 +13,7 @@ const disc=(b,c,x,z,a,d=a,y=.025)=>part(b,'disc',c,x,y,z,a,.01,d);
 const star=(b,c,x,y,z,a,yaw=0)=>part(b,'star',c,x,y,z,a,a,a,yaw);
 const shadow=(b,x,z,a,d=a)=>part(b,'shadow',[.27,.23,.38,.17],x,.015,z,a,.01,d);
 export const ROOMS={
+ barn:{name:'Sunnybrook Red Barn',icon:'🏠',color:'#c95852',floor:'#e1b889',activity:'Feed hay',prop:'barn'},
  sweet:{name:'Sugarbell Candy Shop',icon:'🍬',color:'#f0a7c9',floor:'#f9e2d9',activity:'Mix a candy jar',prop:'candy'},
  art:{name:'Little Atelier',icon:'🎨',color:'#b6addf',floor:'#f4e5d8',activity:'Paint a rainbow',prop:'art'},
  dragon:{name:'Dragon Nursery',icon:'🐉',color:'#a2d4b7',floor:'#e5eacb',activity:'Hatch a surprise',prop:'dragon'},
@@ -49,7 +51,7 @@ export function normalizeExpansion(raw={}){
  const decor={};for(const [id,q] of Object.entries(ROOMS))if(q.home){const d=obj.decor?.[id]||{};decor[id]={color:n(d.color,5),layout:n(d.layout,2),art:n(d.art,11),style:n(d.style,2)}}
  return {rooms:ids(obj.rooms,Object.keys(ROOMS)),finds:ids(obj.finds,FINDS.map(q=>q.id)),claimed:ids(obj.claimed,QUESTS.map(q=>q.id)),decor,decorated:n(obj.decorated),care:n(obj.care),rides:n(obj.rides),activities:n(obj.activities),tricks:n(obj.tricks,5),weather:n(obj.weather,2),season:n(obj.season,3),slot:n(obj.slot,2),plots:Array.from({length:3},(_,i)=>Array.isArray(obj.plots?.[i])?obj.plots[i].slice(0,140):null)};
 }
-export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'&&id!=='island'&&id!=='cloud'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
+export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'&&id!=='island'&&id!=='cloud'&&id!=='barn'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
 export function roomCollision(scene){const c=makeCollision(scene.colliders,null);return {...c,blocked:(x,z,r=.36)=>Math.abs(x)>5.65-r||z<-4.45+r||z>4.8-r||scene.island&&((x/(5.25-r))**2+(z/(4.53-r))**2>1)||c.blocked(x,z,r),cameraBlocked:()=>false}}
 function table(b,x,z,c,rx=1.1,rz=.66){shadow(b,x,z,rx+.1,rz+.1);box(b,'#e7c4a0',x,.67,z,rx,.075,rz);box(b,c,x,.77,z,rx+.06,.055,rz+.04);for(const dx of [-rx+.16,rx-.16])for(const dz of [-rz+.14,rz-.14])cyl(b,'#e4bd8f',x+dx,.32,z+dz,.07,.32)}
 function shelf(b,x,z,c){shadow(b,x,z,1.2,.40);box(b,'#fff1df',x,1.13,z,1.15,1.12,.28);box(b,c,x,1.13,z+.29,1.06,1.02,.04);for(let h of [.2,.72,1.25,1.79,2.25])box(b,'#e4c69e',x,h,z+.27,1.16,.045,.39);for(let dx of [-1.12,1.12])box(b,'#f8e8d1',x+dx,1.23,z+.26,.055,1.17,.39)}
@@ -71,7 +73,7 @@ function shopObject(b,prop,x,y,z,i=0,col='#e8aed0'){
  else star(b,c,x,y+.28,z,.23);
 }
 export function makeRoom(id,decor={}){
- if(id==='island')return makeIsland(decor);if(id==='cloud')return makeCloudGarden(decor);
+ if(id==='barn')return makeBarnRoom();if(id==='island')return makeIsland(decor);if(id==='cloud')return makeCloudGarden(decor);
  const q=ROOMS[id];if(!q)throw Error('Unknown room');const b=batch(),colliders=[],acts=[];
  const col=q.home?COLORS[decor.color||0]:q.color,layout=decor.layout||0,style=decor.style||0;
  const solid=(x,z,rx,rz,h=1)=>colliders.push(rect(x,z,rx,rz,0,h,'furniture'));

@@ -1,4 +1,4 @@
-import {FARM,farmScenery} from './valley-farm.js?v=41';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=42';
 import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=34';
 import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
@@ -243,9 +243,9 @@ export function buildWorld(){
  B(b,null,'#a4d5c4',23,.90,20.8,.54,.085,1.08,0,-.55);B(b,null,'#f3b8c9',23,1.53,21.65,.60,.10,.40);
  for(let i=0;i<4;i++)B(b,null,'#f0d1a0',23,.28+i*.34,22.1,.50,.065,.12);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(x>-7&&x<15&&z>23||Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(farmContains(x,z)||Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  for(let i=0;i<18;i++){let a=i*TAU/18,x=Math.cos(a)*46,z=Math.sin(a)*46,rx=5.5+rand()*5,ry=3+rand()*4,rz=5+rand()*3;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
- for(let i=0;i<64;i++){let x=rand()*66-33,z=rand()*66-33;if(Math.hypot(x,z)<8||x<-15&&z>=11&&z<=25||x>16&&z<-5&&z>-18)continue;flowers(b,x,z,.70+rand()*.45,i)}
+ for(let i=0;i<64;i++){let x=rand()*66-33,z=rand()*66-33;if(farmContains(x,z)||Math.hypot(x,z)<8||x<-15&&z>=11&&z<=25||x>16&&z<-5&&z>-18)continue;flowers(b,x,z,.70+rand()*.45,i)}
  // Hillside rocks, toadstools and magical woodland lanterns.
  for(let i=0;i<9;i++){let x=-12+i*3,z=-28-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
  for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*32,9+Math.sin(i)*1.5,Math.sin(a)*32,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*32+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*32,.12+2,.86,1.40)}
