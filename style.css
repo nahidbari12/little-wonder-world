@@ -10,3 +10,58 @@
 .dragon-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 auto 12px;max-width:900px;padding:5px 4px}.dragon-top strong{display:block;font-size:1.32rem;color:#594278}.dragon-top span{display:block;font-size:.95rem;color:#736785;margin-top:4px}.dragon-level-label{display:flex;align-items:center;gap:7px;font-weight:800;white-space:nowrap;color:#675589}.dragon-level-label select{border:2px solid #ded6ef;border-radius:12px;padding:10px;color:#544377;background:#fff;font:inherit;min-width:60px}.dragon-stage{max-width:900px;display:block;margin:auto;touch-action:none}.dragon-controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:15px auto 5px}.dragon-controls button{min-height:52px}.dragon-controls [hidden]{display:none!important}.dragon-controls button:disabled{opacity:.45}.dragon-controls .pill{min-width:115px;text-align:center}.dragon-controls .primary{min-width:130px}.pet-name-row{display:flex;align-items:center;gap:10px;justify-content:center;margin:8px 0 12px}.pet-name-row input{font:inherit;font-weight:750;border:2px solid #ded5f1;border-radius:12px;padding:9px;max-width:185px;width:52%;color:#544478;background:#fff}.photo-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px}.photo-actions button{font-size:.9rem}.sticker-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}.sticker-card{background:#f3e9ff;border:2px solid #e3d7f7;padding:12px 6px;border-radius:15px;font-weight:800;font-size:.85rem;color:#5c4b78}.sticker-card span{display:block;font-size:40px}.sticker-card.locked{opacity:.47;filter:grayscale(1)}.sticker-card small{display:block;font-size:.75rem;margin-top:5px}.modal-card .sticker-grid{max-height:48vh;overflow:auto}.pet-portrait{touch-action:manipulation}
 .photo-download{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:white;background:#7656ce;padding:12px 16px;border-radius:15px;font-weight:800}.dragon-stage{background:#cff4e9}
 @media(max-width:560px){.dragon-top{align-items:flex-start}.dragon-top strong{font-size:1rem}.dragon-top span{font-size:.82rem}.dragon-controls{gap:6px}.dragon-controls button{padding:8px 12px;min-height:44px}.dragon-controls .primary{min-width:0}.game-header .iconbtn,.top .iconbtn{min-width:39px;width:39px;height:39px;font-size:1.1rem;padding:4px}}
+
+/* Sweetie Splash: illustrated orchard, jewel-like fruit and a tactile glass board. */
+.sweet-panel{max-width:1130px;padding:0;overflow:hidden;border:3px solid #fff5ff;background:#efdafa;box-shadow:0 7px 0 #c7b3e5,0 22px 50px #4c368c25}
+.sweet-stage{isolation:isolate;position:relative;padding:clamp(16px,3vw,34px);background:#f3d9e9 url(assets/sweet-orchard.webp) center/cover no-repeat;min-height:550px}
+.sweet-stage::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#f9e6ff29,#c9bbf136 45%,#fff1e525);pointer-events:none;z-index:-1}
+.sweet-layout{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);align-items:center;gap:clamp(18px,3vw,38px);max-width:900px;margin:auto}
+.sweet-quest{display:flex;flex-direction:column;gap:16px;justify-content:center;align-self:center}
+.sweet-level{position:relative;text-align:center;color:#65428b;background:linear-gradient(180deg,#fffdf5,#f9e0ff);border:3px solid #fff;box-shadow:0 5px 0 #bc94d1,0 8px 21px #6f468333;border-radius:24px;padding:10px 8px}
+.sweet-level span{display:block;font-size:clamp(13px,1.5vw,16px);font-weight:850;line-height:1.25}
+.sweet-level strong{display:block;font-size:clamp(32px,4vw,53px);line-height:1.05;color:#8350ae;font-weight:1000;text-shadow:0 2px #fff}
+.sweet-goal{text-align:center;background:linear-gradient(160deg,#fffdf7,#fff3fa);border:3px solid #fff;border-radius:24px;padding:14px 12px 11px;box-shadow:0 5px 0 #bc94d1,0 10px 24px #6f468333}
+.sweet-fruit-row{display:flex;justify-content:center;height:50px;margin:0 0 3px;align-items:center}
+.sweet-fruit-row img{width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 3px 2px #62407722)}
+.sweet-fruit-row img:nth-child(2){transform:translateY(-6px) rotate(9deg);z-index:1;margin:0 -9px}
+.sweet-goal h2{font-size:clamp(16px,2vw,21px);font-weight:1000;color:#664281;margin:3px 0 7px}
+.sweet-count{display:flex;align-items:baseline;justify-content:center;color:#977aa7;font-size:18px;gap:3px}
+.sweet-count strong{color:#8451bd;font-weight:1000;font-size:36px;line-height:1}
+.sweet-meter{height:15px;margin:10px 1px 0;border:2px solid #e0c9ed;border-radius:20px;background:#f0e4f6;overflow:hidden;box-shadow:inset 0 2px 3px #7b4b9d12}
+.sweet-meter i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(180deg,#fff0a1,#fac66c 45%,#eda64e);box-shadow:inset 0 2px 0 #fff9;transition:width .28s ease-out}
+.sweet-goal-stars{display:flex;justify-content:space-between;padding:0 0 0 22%;color:#dfcde8;font-size:23px;line-height:1.2}
+.sweet-goal-stars span.earned{color:#efb848;text-shadow:0 2px #d78a42,0 0 10px #ffe99a}
+.sweet-actions{display:grid;gap:10px}
+.sweet-actions button{border:2px solid #fff;border-radius:16px;min-height:50px;font-weight:900;background:linear-gradient(180deg,#fff9fb,#f7e8ff);box-shadow:0 4px 0 #b995d3;color:#684791;white-space:nowrap}
+.sweet-actions button:disabled{opacity:.65}
+.sweet-play{display:flex;flex-direction:column;align-items:center;min-width:0;gap:10px}
+.sweet-instruction,.sweet-status{background:#fff9f6ed;color:#65438b;border:2px solid #fff;border-radius:18px;padding:9px 18px;text-align:center;font-weight:850;box-shadow:0 3px 0 #c6a6de70}
+.sweet-instruction{font-size:clamp(15px,2.2vw,22px);padding:8px 21px;font-weight:1000}
+.sweet-status{font-size:clamp(13px,1.65vw,17px);min-height:41px;min-width:min(100%,250px)}
+.sweet-board-wrap{position:relative;width:min(100%,570px,69dvh);aspect-ratio:1;padding:5px;border:3px solid #fff0b9;border-radius:30px;background:linear-gradient(135deg,#e7b2f1,#8f65d1 48%,#714cae);box-shadow:0 7px 0 #6946a3,0 13px 24px #59378752,inset 0 2px 0 #fff8}
+.sweet-board{width:100%;height:100%;aspect-ratio:1;border:2px solid #d9b8ef;border-radius:23px;background:linear-gradient(150deg,#ae83d9,#8b63ca 55%,#7953b3);padding:6px;gap:5px;overflow:visible;box-shadow:inset 0 4px 9px #50328355;touch-action:none}
+.sweet-tile{position:relative;isolation:isolate;overflow:visible;min-width:0;min-height:0;padding:4%;border:1px solid #fffc;border-radius:15px;background:linear-gradient(155deg,#fff8fc,#f0e1ff 64%,#e5cff4);box-shadow:inset 0 2px 1px #fff,inset 0 -3px 1px #b58ed94f,0 2px 1px #5b38864d;touch-action:none;user-select:none;transition:none;transform:none}
+.sweet-tile:nth-child(12n+2),.sweet-tile:nth-child(12n+4),.sweet-tile:nth-child(12n+6),.sweet-tile:nth-child(12n+7),.sweet-tile:nth-child(12n+9),.sweet-tile:nth-child(12n+11){background:linear-gradient(155deg,#fff4fb,#e8d2f9)}
+.sweet-piece{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 2px #68457c35);will-change:transform}
+.sweet-tile:active{transform:none}
+.sweet-tile.pick{outline:3px solid #ffe079;outline-offset:-3px;z-index:2;transform:none;background:#fff8d0;box-shadow:0 0 0 2px #ffecab,0 0 15px #ffee8eaa}
+.sweet-tile.pick img{transform:scale(1.08)}
+.sweet-tile.moving{z-index:4}
+.sweet-tile.hint{animation:sweet-hint 1.1s ease-in-out 3;outline:3px solid #ffdb7c;outline-offset:-3px;z-index:1}
+.sweet-tile.hint img{animation:sweet-wiggle .8s ease-in-out 3}
+.sweet-tile.pop{animation:none;opacity:1;transform:none}
+.sweet-tile.pop img{animation:sweet-pop .28s cubic-bezier(.22,.65,.3,1) forwards}
+.sweet-drop{animation:sweet-fall var(--drop-time) cubic-bezier(.18,.72,.28,1.19) both}
+.sweet-effects{position:absolute;inset:6px;pointer-events:none;z-index:8}
+.sweet-particle{position:absolute;font-style:normal;font-size:24px;line-height:1;color:var(--spark);text-shadow:0 0 5px #fff,0 0 2px #fff;animation:sweet-particle .55s ease-out forwards;pointer-events:none}
+.sweet-win{animation:sweet-win .7s ease-in-out}
+@keyframes sweet-hint{50%{box-shadow:0 0 0 3px #fff1a0,0 0 18px #fff0b0;background:#fff7cf}}
+@keyframes sweet-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
+@keyframes sweet-pop{0%{transform:scale(1);opacity:1}30%{transform:scale(1.22) rotate(-6deg);filter:brightness(1.2)}100%{transform:scale(.08) rotate(18deg);opacity:0}}
+@keyframes sweet-fall{0%{transform:translateY(var(--fall));opacity:.45}85%{transform:translateY(4px);opacity:1}100%{transform:translateY(0);opacity:1}}
+@keyframes sweet-particle{0%{transform:translate(-50%,-50%) scale(.45);opacity:1}45%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.2);opacity:0}}
+@keyframes sweet-win{40%{transform:scale(1.07);box-shadow:0 0 22px #ffe299,0 5px 0 #bc94d1}}
+@media(max-width:700px){.sweet-stage{padding:13px;min-height:0}.sweet-layout{display:flex;flex-direction:column;gap:12px}.sweet-quest{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;width:min(100%,540px)}.sweet-level{align-self:stretch;display:grid;place-content:center;padding:8px}.sweet-goal{padding:8px 12px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;text-align:left}.sweet-fruit-row{display:none}.sweet-goal h2{margin:0;font-size:17px}.sweet-count{font-size:14px}.sweet-count strong{font-size:27px}.sweet-meter{grid-column:1/-1;margin-top:5px;height:12px}.sweet-goal-stars{grid-column:1/-1;font-size:17px}.sweet-actions{grid-column:1/-1;display:flex;justify-content:center;gap:10px;order:2}.sweet-actions button{min-height:43px;padding:8px 16px}.sweet-play{width:100%;gap:8px}.sweet-board-wrap{width:min(100%,540px,69dvh);border-radius:24px;padding:4px}.sweet-board{gap:4px;border-radius:18px;padding:5px}.sweet-tile{border-radius:11px}.sweet-status{min-height:35px;padding:7px 14px}.sweet-instruction{padding:6px 16px}}
+@media(max-height:580px) and (min-width:701px){.sweet-stage{min-height:0;padding:12px}.sweet-board-wrap{width:min(100%,64dvh)}.sweet-layout{gap:20px}.sweet-quest{gap:7px}.sweet-level strong{font-size:32px}.sweet-goal{padding:6px}.sweet-fruit-row{height:30px}.sweet-fruit-row img{height:30px;width:30px}.sweet-actions{gap:5px}.sweet-actions button{min-height:37px;padding:5px 12px}.sweet-instruction,.sweet-status{padding:5px 12px}}
+@media(prefers-reduced-motion:reduce){.sweet-drop,.sweet-tile.hint img,.sweet-tile.pop img,.sweet-particle{animation:none!important}}
+.sweet-board{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));overflow:hidden}.sweet-tile{width:100%;height:100%}
