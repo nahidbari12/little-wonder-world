@@ -41,7 +41,7 @@ export function makeCollision(colliders,pond){
  }
  function cameraBlocked(x,y,z,r=.15){
   for(const shapes of [staticShapes,dynamicShapes])for(const c of shapes){
-   if(y<-.1||y>c.h+r)continue;
+   if(y<-.1||y>c.h+r||/^farm (chicken|duck|sheep|cow|pig|pony)-/.test(c.name||''))continue;
    if(c.ry){if(((x-c.x)/(c.rx+r))**2+((z-c.z)/(c.rz+r))**2+((y-c.cy)/(c.ry+r))**2<1)return true}
    else if(overlaps(c,x,z,r))return true;
   }return false;

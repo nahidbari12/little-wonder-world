@@ -14,3 +14,10 @@ assert.deepEqual(normalizeFishing(JSON.parse(JSON.stringify(book))),book);
 assert.equal(normalizeFishing({counts:{sun:-1,cherry:Infinity,moon:3.9}}).counts.moon,3);
 let cast=fishStep(freshCast(),'cast',book,()=>.99);assert.equal(cast.fish.id,'rainbow');
 console.log('PASS: all six discoveries, three-step reeling, no early or duplicate rewards, and persistent book.');
+import {drawFishing,fishingRig,FISH_DOCK} from '../valley-fishing.js';
+import {batch} from '../valley-engine.js';
+import {buildWorld,POND} from '../valley-art.js';
+import {makeCollision} from '../valley-physics.js';
+assert(!makeCollision(buildWorld().colliders,POND).blocked(FISH_DOCK.x,FISH_DOCK.z));
+for(const q of FISH)for(const phase of ['cast','bite','reel','recorded']){const session={phase,fish:q,reels:phase==='recorded'?3:1};const rig=fishingRig(1,session);assert(Object.values(rig).flat().every(Number.isFinite));const b=batch();drawFishing(b,2,session);for(const entries of Object.values(b))for(const part of entries)assert(part.m.every(Number.isFinite))}
+console.log('PASS: accessible fishing dock and all in-world fishing poses and fish models.');
