@@ -215,6 +215,49 @@ function pet(p){
  };
  cv.onpointerup=cv.onpointercancel=()=>drag=null;
  p.querySelector('#cuddle').onclick=()=>{action='happy';actionUntil=performance.now()+1100;burst('♡',360,215,12);hint='Big cuddles!';p.querySelector('#petHint').textContent=hint;speak('Big cuddles!');careReward()};
+ // Coordinates are on the 350px reference sprite, calibrated to each pet's head.
+ // The accessory is drawn within the pet's own transform so it follows every hop and sway.
+ const petFit=[
+  {head:[182,65,150],bow:[226,65,120,-.16],clip:[239,91,99,-.18],neck:[184,221,136]},
+  {head:[183,55,156],bow:[225,66,123,-.14],clip:[240,88,99,-.15],neck:[184,213,139]},
+  {head:[178,59,143],bow:[217,59,114,-.13],clip:[230,84,94,-.17],neck:[178,216,126]},
+  {head:[175,59,156],bow:[222,59,120,-.12],clip:[238,88,98,-.18],neck:[176,223,140]},
+  {head:[185,74,150],bow:[233,73,121,-.14],clip:[245,96,98,-.16],neck:[184,211,135]}
+ ];
+ function drawPetWear(animal,style,side){
+  if(style===5)return;
+  const fit=petFit[animal],isCrown=style===1||style===8,headwear=isCrown||style===2;
+  const [x,y,w,angle=0]=headwear?fit.head:style===4?fit.neck:style===0||style===6?fit.bow:fit.clip;
+  c.save();c.translate((x-175)*side/350,(y-335)*side/350);c.scale(side/350,side/350);c.rotate(angle);
+  // A broad, curved base makes the crown sit against the fur, not hover above it.
+  if(isCrown){
+   const size=w*(style===8?1.08:1);
+   c.save();c.shadowColor='#50302455';c.shadowBlur=5;c.shadowOffsetY=3;
+   paintAccessory(c,1,0,-size*.245,size,size);c.restore();
+  }else if(style===2){
+   // Soft baseball cap with a curved fitted band and dimensional visor.
+   const k=w/140;c.scale(k,k);
+   ellipse(0,-2,61,11,'#55336c48');
+   shape(gradient(-45,-65,45,4,'#bda0ff','#7353bf'),q=>{q.moveTo(-66,-4);q.bezierCurveTo(-67,-44,-43,-77,1,-77);q.bezierCurveTo(44,-77,67,-47,65,-4);q.quadraticCurveTo(0,12,-66,-4)});
+   line('#e8ddff90',2.8,q=>{q.moveTo(1,-72);q.quadraticCurveTo(-24,-49,-21,-8)});
+   line('#6849ae70',2.4,q=>{q.moveTo(1,-72);q.quadraticCurveTo(28,-50,28,-8)});
+   ellipse(0,-76,7,4.5,'#7556c5');
+   shape(gradient(0,-8,0,24,'#a48aef','#5d40a8'),q=>{q.moveTo(-66,-5);q.quadraticCurveTo(1,-19,65,-5);q.quadraticCurveTo(88,9,69,19);q.quadraticCurveTo(7,30,-64,11);q.quadraticCurveTo(-80,4,-66,-5)});
+   line('#dacbff',2.4,q=>{q.moveTo(-60,5);q.quadraticCurveTo(0,20,65,12)});
+   star(0,-40,13,'#ffe393');
+  }else if(style===4){
+   const k=w/140;c.scale(k,k);
+   shape(gradient(-60,-13,60,32,'#fcb9d8','#d95c9f'),q=>{q.moveTo(-69,-6);q.quadraticCurveTo(0,23,69,-6);q.lineTo(64,16);q.quadraticCurveTo(0,43,-64,16);q.closePath()});
+   shape(gradient(0,17,12,80,'#eca0cf','#b94f91'),q=>{q.moveTo(26,19);q.lineTo(52,16);q.quadraticCurveTo(72,44,57,75);q.lineTo(41,65);q.lineTo(30,75);q.quadraticCurveTo(41,45,26,19)});
+   rounded(20,15,31,25,10,gradient(20,15,51,40,'#ffc5dd','#d16c9f'));
+   line('#ffdef0',3,q=>{q.moveTo(-58,7);q.quadraticCurveTo(-15,27,17,24)});
+  }else{
+   const slot=styleSlots[style],size=w*(style===6?1.13:1);
+   c.save();c.shadowColor='#50302444';c.shadowBlur=4;c.shadowOffsetY=2;
+   paintAccessory(c,slot,0,0,size,size);c.restore();
+  }
+  c.restore();
+ }
  function drawPet(t){
   const sprite=characterSprites.pets[state.animal];
   if(sprite?.complete&&sprite.naturalWidth){
@@ -224,7 +267,7 @@ function pet(p){
    c.save();c.translate(360,469+bob);c.rotate(state.sleep?-.11:Math.sin(t/850)*(happy?.045:.012));const breathe=1+Math.sin(t/450)*.012;
    c.scale(breathe,1/breathe);const side=350;drawBlinking(c,sprite,petEyes[state.animal],state.sleep?1:blinkAmount(t,state.animal),-side/2,-side+15,side,side,state.sleep?null:{t,amount:happy?11:3});
    if(soap){for(let i=0;i<21;i++){let x=Math.sin(i*2.68)*120,y=-60+Math.cos(i*3.1)*78;let r=10+(i%4)*5;ellipse(x,y,r,r,'#eaf9ffd4','#a8dce6',1.8);ellipse(x-r*.32,y-r*.38,r*.22,r*.22,'#fff');ellipse(x+r*.32,y+r*.27,r*.12,r*.12,'#f5cfff')}}
-   if(state.style!==5){const v=opts.style[state.style]?.[0];if(v){const accessoryY=state.style===4?-109:(state.animal===2?-245:-252);const slot=styleSlots[state.style],size=state.style>=6?100:82;if(slot>=0)paintAccessory(c,slot,state.style===1||state.style===8?0:54,accessoryY,size);else text(v,state.style===4?0:54,accessoryY,state.style===4?58:60)}}
+   drawPetWear(state.animal,state.style,side);
    if(reacting&&action==='yum'){text('♥',95,-208,30,'#f3a3c3')}
    if(state.sleep){rounded(-114,-110,228,112,36,gradient(0,-110,0,2,'#d8c4ff','#a88cdf'));for(let i=0;i<6;i++)star(-85+i*34,-54,10,'#fff2b6');for(let j=0;j<3;j++)text('Z',103+j*18,-245-j*22-Math.sin(t/500+j)*10,20+j*5,'#8871c0')}
    c.restore();return;
