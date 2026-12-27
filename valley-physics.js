@@ -1,6 +1,6 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-import {WORLD_LIMIT} from './valley-layout.js?v=45';
+import {WORLD_LIMIT,coastX} from './valley-layout.js?v=46';
 export {WORLD_LIMIT};
 export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});
@@ -8,6 +8,7 @@ export const rect=(x,z,rx,rz,yaw=0,h=2,name='object')=>({kind:'box',x,z,rx,rz,ya
 export const ellipse=(x,z,rx,rz,h,name='object',cy=0,ry=0)=>({kind:'ellipse',x,z,rx,rz,h,name,cy,ry});
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export function overlaps(c,x,z,r=0){
+ if(c.kind==='coast')return x-r<coastX(z);
  let dx=x-c.x,dz=z-c.z;
  if(c.kind==='box'){const co=Math.cos(c.yaw||0),si=Math.sin(c.yaw||0),u=Math.abs(dx*co-dz*si),v=Math.abs(dx*si+dz*co);return Math.hypot(Math.max(0,u-c.rx),Math.max(0,v-c.rz))<r||u<c.rx&&v<c.rz}
  return (dx/(c.rx+r))**2+(dz/(c.rz+r))**2<1;
@@ -31,19 +32,21 @@ export function buildCollider(item){
  return null;
 }
 export function makeCollision(colliders,pond){
- const staticShapes=colliders.slice();let dynamicShapes=[];
+ const staticShapes=colliders.slice();let dynamicShapes=[];const cell=5,buckets=new Map(),moving=[];
+ for(const c of staticShapes){if(c.kind==='coast'||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name||'')){moving.push(c);continue}const r=Math.hypot(c.rx,c.rz)+2;for(let i=Math.floor((c.x-r)/cell);i<=Math.floor((c.x+r)/cell);i++)for(let j=Math.floor((c.z-r)/cell);j<=Math.floor((c.z+r)/cell);j++){const k=i+','+j;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(c)}}
+ const nearby=(x,z)=>buckets.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[];
  function setBuilds(items){dynamicShapes=items.map(buildCollider).filter(Boolean)}
  function blocked(x,z,r=PLAYER_RADIUS){
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>WORLD_LIMIT-r||Math.abs(z)>WORLD_LIMIT-r)return true;
   // Dock is a deliberately walkable exception to the water boundary.
   if(pond&&((x-pond.x)/(pond.rx+r))**2+((z-pond.z)/(pond.rz+r))**2<1&&!(Math.abs(x-21)<.75-r*.6&&z>=-10.30))return true;
-  for(const c of staticShapes)if(overlaps(c,x,z,r))return true;
+  for(const c of nearby(x,z))if(overlaps(c,x,z,r))return true;for(const c of moving)if(overlaps(c,x,z,r))return true;
   for(const c of dynamicShapes)if(overlaps(c,x,z,r))return true;
   return false;
  }
  function cameraBlocked(x,y,z,r=.15){
-  for(const shapes of [staticShapes,dynamicShapes])for(const c of shapes){
-   if(y<-.1||y>c.h+r||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland )/.test(c.name||''))continue;
+  for(const shapes of [nearby(x,z),moving,dynamicShapes])for(const c of shapes){
+   if(c.kind==='coast'||y<-.1||y>c.h+r||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland )/.test(c.name||''))continue;
    if(c.ry){if(((x-c.x)/(c.rx+r))**2+((z-c.z)/(c.rz+r))**2+((y-c.cy)/(c.ry+r))**2<1)return true}
    else if(overlaps(c,x,z,r))return true;
   }return false;
@@ -82,7 +85,7 @@ export function routeTo(start,end,blocked,r=PLAYER_RADIUS){
  function pop(){const root=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let a=i*2+1;if(a+1<heap.length&&heap[a+1].f<heap[a].f)a++;if(heap[a].f>=last.f)break;heap[i]=heap[a];i=a}heap[i]=last}return root.k}
  const target=point(to),heuristic=k=>distance(point(k),target);push(from,heuristic(from));
  let count=0;
- while(heap.length&&count++<18000){const k=pop();if(closed.has(k))continue;if(k===to){let path=[dest],cur=to;while(cur!==from){path.unshift(point(cur));cur=prev.get(cur)}path.unshift(point(from));let out=[],pos=start;while(path.length){let index=0;for(let j=path.length-1;j>=0;j--)if(clearLine(pos,path[j],blocked,r)){index=j;break}const q=path[index];out.push(q);pos=q;path=path.slice(index+1)}return out}
+ while(heap.length&&count++<48000){const k=pop();if(closed.has(k))continue;if(k===to){let path=[dest],cur=to;while(cur!==from){path.unshift(point(cur));cur=prev.get(cur)}path.unshift(point(from));let out=[],pos=start;while(path.length){let index=0;for(let j=path.length-1;j>=0;j--)if(clearLine(pos,path[j],blocked,r)){index=j;break}const q=path[index];out.push(q);pos=q;path=path.slice(index+1)}return out}
   closed.add(k);const {i,j}=decode(k),p=point(k),g=scores.get(k);
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const u=i+a,v=j+b;if(u<0||v<0||u>hi||v>hi)continue;const n=encode(u,v);if(closed.has(n))continue;const q=point(n);if(blocked(q.x,q.z,r)||!clearLine(p,q,blocked,r))continue;const cost=g+Math.hypot(a,b)*step;if(cost<(scores.get(n)??Infinity)){scores.set(n,cost);prev.set(n,k);push(n,cost+heuristic(n))}}
  }return [];

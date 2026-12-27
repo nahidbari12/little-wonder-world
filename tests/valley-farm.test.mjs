@@ -14,7 +14,7 @@ console.log('PASS: all fourteen farm animal paths, collision bodies, rewards, sa
 // and avoid each other and the player. Seeded simulation is repeatable.
 import {makeFarmHerd,updateFarmHerd,animalBounds,BARN,PIG_PEN,FARM_CROPS,harvestFarmCrop,FARM_REGROW} from '../valley-farm.js';
 const shapes=buildWorld().colliders,herd=makeFarmHerd(shapes),start=herd.map(a=>({x:a.x,z:a.z}));const maxDistance=herd.map(()=>0);let seed=1287;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
-for(let i=0;i<1000;i++){updateFarmHerd(herd,shapes,{x:5,z:43.5},{x:5.8,z:43.5},.1,false,rng);for(const [j,a] of herd.entries()){maxDistance[j]=Math.max(maxDistance[j],Math.hypot(a.x-start[j].x,a.z-start[j].z));assert(animalBounds(a,a.x,a.z),a.member+" bounds");assert.equal(a.shape.x,a.x);assert.equal(a.shape.z,a.z);assert(Math.hypot(a.x-5,a.z-43.5)>=a.r+.55-.001)}}
+for(let i=0;i<1000;i++){updateFarmHerd(herd,shapes,{x:5,z:76.5},{x:5.8,z:76.5},.1,false,rng);for(const [j,a] of herd.entries()){maxDistance[j]=Math.max(maxDistance[j],Math.hypot(a.x-start[j].x,a.z-start[j].z));assert(animalBounds(a,a.x,a.z),a.member+" bounds");assert.equal(a.shape.x,a.x);assert.equal(a.shape.z,a.z);assert(Math.hypot(a.x-5,a.z-43.5)>=a.r+.55-.001)}}
 assert(maxDistance.every(d=>d>1),'every animal wanders');
 console.log('PASS: 100 simulated seconds of independent farm roaming and synchronized colliders.');
 

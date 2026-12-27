@@ -1,10 +1,11 @@
-import {makeBarnRoom} from './valley-farm.js?v=45';
-import {makeCloudGarden} from './wonder-story.js?v=45';
+import {FOREST_SHIFT} from './valley-layout.js?v=46';
+import {makeBarnRoom} from './valley-farm.js?v=46';
+import {makeCloudGarden} from './wonder-story.js?v=46';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=34';
-import {rect,circle,makeCollision} from './valley-physics.js?v=45';
-import {flower,petModel,avatar} from './valley-art.js?v=45';
-import {makeIsland,drawIsland} from './valley-life.js?v=45';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=46';
+import {rect,circle,makeCollision} from './valley-physics.js?v=46';
+import {flower,petModel,avatar} from './valley-art.js?v=46';
+import {makeIsland,drawIsland} from './valley-life.js?v=46';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -33,10 +34,10 @@ export const ROOMS={
 export const COLORS=['#e9a8c8','#b6a3df','#9dd6c3','#f3cd88','#95c9e5','#f6e6d2'];
 export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'train',name:'Mini train',icon:'🚂',speed:6.8},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
 export const FINDS=[
- {id:'butterfly',icon:'🦋',name:'Rainbow butterfly',x:-6,z:-35,col:'#eaa8d6'},
+ {id:'butterfly',icon:'🦋',name:'Rainbow butterfly',x:-6,z:-35+FOREST_SHIFT,col:'#eaa8d6'},
  {id:'shell',icon:'🐚',name:'Pearl shell',x:28,z:-5,col:'#f5dbc9'},
  {id:'chest',icon:'🎁',name:'Golden treasure',x:-10,z:26,col:'#f4cd77'},
- {id:'crystal',icon:'💎',name:'Moon crystal',x:0,z:-40,col:'#bbacee'}
+ {id:'crystal',icon:'💎',name:'Moon crystal',x:0,z:-40+FOREST_SHIFT,col:'#bbacee'}
 ];
 export const QUESTS=[
  {id:'shop',icon:'🏪',name:'Visit a shop',target:1,key:'rooms',hint:'Let’s visit a village shop!'},

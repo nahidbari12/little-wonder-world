@@ -1,9 +1,9 @@
-import {beachScenery,beachContains} from './valley-beach.js?v=45';
-import {forestScenery} from './valley-forest.js?v=45';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,layoutMark,shiftLayout} from './valley-layout.js?v=45';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=45';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=45';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
+import {beachScenery,beachContains} from './valley-beach.js?v=46';
+import {forestScenery} from './valley-forest.js?v=46';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=46';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=46';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=46';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=46';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -201,7 +201,7 @@ export const LOCATIONS=[
  {id:'garden',name:'Sunny garden',icon:'🌻',x:-22+GARDEN_DX,z:-12,color:'#f7d487'},
  {id:'pond',name:'Sparkle pond',icon:'🎣',x:21,z:-7,color:'#a6dce8'},
  FOREST,
- {id:'play',name:'Rainbow playground',icon:'🌈',x:23+PLAY_DX,z:12,color:'#b8a3e8'},FARM,TRACK,BEACH
+ {id:'play',name:'Rainbow playground',icon:'🌈',x:23+PLAY_DX,z:12,color:'#b8a3e8'},FARM,TRACK,BEACH,...SCENIC
 ];
 export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}].map(q=>({...q,x:q.x+GARDEN_DX}));
 export const HOME={minX:-29,maxX:-16,minZ:12,maxZ:24};
@@ -210,8 +210,8 @@ export const TREASURES=[[-2,0],[4,-5],[-10,-3],[12,5],[-18,6],[-27,22.5],[-27,-1
 export function buildWorld(){
  const b=batch(),colliders=[];const add=(x,z,r,h=2,name='object')=>colliders.push(circle(x,z,r,h,name));const box=(x,z,rx,rz,yaw=0,h=2,name='object')=>colliders.push(rect(x,z,rx,rz,yaw,h,name));const house=(x,z,s=1,yaw=0)=>box(x,z,1.68*s,1.43*s,yaw,3.5*s,'cottage');let seed=221;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  // Rich watercolor-like pastel grass, with a wide navigable, gently curved plaza.
- part(b,'ground',palettes.grass,0,-.14,0,WORLD_LIMIT+7,.14,WORLD_LIMIT+7);
- for(let i=0;i<54;i++){const x=rand()*104-52,z=rand()*104-52;D(b,null,i%2?'#a6dba1':'#93d099',x,.006,z,1.3+rand()*2.7,.7+rand()*1.8)}
+ part(b,'terrain',palettes.grass,0,-.14,0,230,.14,230);
+ for(let i=0;i<170;i++){const x=rand()*208-104,z=rand()*208-104;if(x<coastX(z)+20)continue;D(b,null,i%2?'#a6dba1':'#93d099',x,.006,z,1.3+rand()*2.7,.7+rand()*1.8)}
  const path=(x1,z1,x2,z2,w=1.4)=>{const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz);part(b,'ground',palettes.path,(x1+x2)/2,.009,(z1+z2)/2,w,.014,l/2,Math.atan2(dx,dz));D(b,null,palettes.path,x1,.026,z1,w);D(b,null,palettes.path,x2,.026,z2,w)};
  D(b,null,'#f5d9b1',0,.025,0,7.3);for(let i=0;i<24;i++){const a=i*TAU/24;D(b,null,'#edd1a5',Math.cos(a)*6.68,.038,Math.sin(a)*6.68,.26)}
  for(const p of PORTALS){path(0,0,p.tx,p.tz,1.06);cottage(b,p.x,p.z,{roof:p.roof,wall:p.wall,yaw:p.yaw,emblem:p.roof});house(p.x,p.z,1,p.yaw)}
@@ -255,15 +255,23 @@ export function buildWorld(){
  for(let j=0;j<4;j++)flowers(b,26.7+(j-1.5)*.9,28.3,.85,j);
  shiftLayout(b,colliders,trackMark,TRACK_DX,TRACK_DZ);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- const inDistrict=(x,z)=>beachContains(x,z)||farmContains(x,z)||x>28&&z>5&&z<46||x<-28&&z>-24&&z<-9||x<-15&&z>6&&z<27||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<16&&z<-28||Math.hypot(x,z)<19;
- const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<2.5});
- for(let i=0;i<105;i++){let x=rand()*102-51,z=rand()*102-51;if(inDistrict(x,z)||onPath(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<1.8))continue;const size=.77+rand()*.8;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
- for(let i=0;i<24;i++){let a=i*TAU/24,x=Math.cos(a)*72,z=Math.sin(a)*72,rx=9+rand()*6,ry=6+rand()*5,rz=8+rand()*5;if(x<-25&&z>15)continue;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
- for(let i=0;i<100;i++){let x=rand()*104-52,z=rand()*104-52;if(inDistrict(x,z)||onPath(x,z))continue;flowers(b,x,z,.70+rand()*.45,i)}
+ const inDistrict=(x,z)=>x<coastX(z)+20||beachContains(x,z)||farmContains(x,z)||Math.abs(x-(23+PLAY_DX))<12&&z>5&&z<25||Math.abs(x-TRACK.x)<13&&Math.abs(z-TRACK.z)<13||Math.abs(x-(-22+GARDEN_DX))<12&&z>-27&&z<-8||x<-15&&x>-30&&z>6&&z<27||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<17&&Math.abs(z-FOREST.z)<16||Math.hypot(x,z)<22||SCENIC.some(q=>Math.hypot(x-q.x,z-q.z)<10);
+ const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<3.1});
+ for(let i=0;i<270;i++){let x=rand()*208-104,z=rand()*208-104;if(inDistrict(x,z)||onPath(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<2.6))continue;const size=.85+rand()*.80;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ // Scenic resting spots and flower fields, connected by the larger trail network.
+ for(const [j,q] of SCENIC.entries()){
+  D(b,null,['#d9e7ad','#efdfb5','#c4e0c1'][j],q.x,.025,q.z,7.8,6.4);
+  for(let i=0;i<24;i++){const a=i*TAU/24,r=5.3+(i%3)*.85;flowers(b,q.x+Math.cos(a)*r,q.z+Math.sin(a)*r,1.1,(i+j)%4)}
+  for(let i=0;i<5;i++){const a=(i+.4)*TAU/5,x=q.x+Math.cos(a)*9,z=q.z+Math.sin(a)*9;tree(b,x,z,1.25,i%2);add(x,z,.95,3.5,'tree trunk')}
+  bench(b,null,q.x-3,0,q.z+3,'#ddb58d',.5);box(q.x-3,q.z+3,.66,.30,.5,.95,'bench');lamp(b,null,q.x+3,0,q.z+3);add(q.x+3,q.z+3,.23,1.92,'lamppost');
+  if(j===1)for(let i=0;i<3;i++){const x=q.x-4+i*4,z=q.z-12;S(b,null,'#a2ceb0',x,0,z,4.5,3.0,3.3);colliders.push(colliderEllipse(x,z,4.5,3.3,3,'hill',0,3))}
+ }
+ for(let i=0;i<32;i++){let a=i*TAU/32,x=Math.cos(a)*129,z=Math.sin(a)*129,rx=13+rand()*10,ry=8+rand()*8,rz=12+rand()*10;if(x<-65)continue;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
+ for(let i=0;i<240;i++){let x=rand()*208-104,z=rand()*208-104;if(inDistrict(x,z)||onPath(x,z))continue;flowers(b,x,z,.70+rand()*.45,i)}
  // Hillside rocks, toadstools and magical woodland lanterns.
  for(let i=0;i<9;i++){let x=-12+i*3,z=-28+WOODS_DZ-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
- for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*51,9+Math.sin(i)*1.5,Math.sin(a)*51,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*51+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*51,.12+2,.86,1.40)}
- const farm=farmScenery(),forest=forestScenery(),beach=beachScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k],...beach.b[k]);colliders.push(...farm.colliders,...forest.colliders,...beach.colliders);
+ for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*102,9+Math.sin(i)*1.5,Math.sin(a)*102,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*102+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*102,.12+2,.86,1.40)}
+ colliders.push({kind:"coast",name:"ocean water",x:0,z:0,rx:0,rz:0,h:0});const farm=farmScenery(),forest=forestScenery(),beach=beachScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k],...beach.b[k]);colliders.push(...farm.colliders,...forest.colliders,...beach.colliders);
  return {b,colliders};
 }
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){
