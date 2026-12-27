@@ -1,5 +1,5 @@
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=27';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=27';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=28';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=28';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -92,8 +92,8 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  if(style.accessory===1)bow(b,h,'#efa9cf',-.31,.38,.285,.11);if(style.accessory===2)crown(b,h,0,.63,.05,.21);if(style.accessory===3)flower(b,h,.35,.37,.27,'#f5abc7',.12);if(style.accessory===4){bow(b,h,'#ac89e7',.35,.36,.28,.11);H(b,h,'#ffe7ac',.35,.36,.33,.022,.087,.022)}
  if(style.accessory===5){const q=group(body,.47,.62,.17,0,0,-.32);C(b,q,'#e3b26d',0,.22,0,.025,.24,.025);star(b,q,'#ffdf76',0,.49,0,.14)}
 }
-export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0){
- const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=Math.abs(Math.sin(t*9))*walk*.058+(happy&&!beingPet?Math.abs(Math.sin(t*8))*.13:0),p=group(null,x,y+hop,z,yaw);
+export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose=''){
+ const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=Math.abs(Math.sin(t*9))*walk*.058+(happy&&!beingPet?Math.abs(Math.sin(t*8))*.13:0),p=group(null,x,y+hop+(pose==='sleep'?-.14:0),z,yaw+(pose==='trick'?Math.sin(t*4)*.38:0),pose==='sleep'?.14:0,pose==='sleep'?.19:0);
  shadow(b,x,z,.43,.31);H(b,p,col,0,.30,-.12,.28,.28,.36);H(b,p,pale,0,.35,.16,.209,.233,.155);
  for(const side of [-1,1])for(const d of [-1,1]){
   const q=group(p,side*.17,.19,d*.20-.08,0,Math.sin(t*8+side*d*PI/2)*walk*.40);

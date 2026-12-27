@@ -1,7 +1,7 @@
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=27';
-import {rect,circle,makeCollision} from './valley-physics.js?v=27';
-import {flower,petModel,avatar} from './valley-art.js?v=27';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=28';
+import {rect,circle,makeCollision} from './valley-physics.js?v=28';
+import {flower,petModel,avatar} from './valley-art.js?v=28';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -44,7 +44,7 @@ export function normalizeExpansion(raw={}){
  const decor={};for(const [id,q] of Object.entries(ROOMS))if(q.home){const d=obj.decor?.[id]||{};decor[id]={color:n(d.color,5),layout:n(d.layout,2),art:n(d.art,11),style:n(d.style,2)}}
  return {rooms:ids(obj.rooms,Object.keys(ROOMS)),finds:ids(obj.finds,FINDS.map(q=>q.id)),claimed:ids(obj.claimed,QUESTS.map(q=>q.id)),decor,decorated:n(obj.decorated),care:n(obj.care),rides:n(obj.rides),activities:n(obj.activities),tricks:n(obj.tricks,5),weather:n(obj.weather,2),season:n(obj.season,3),slot:n(obj.slot,2),plots:Array.from({length:3},(_,i)=>Array.isArray(obj.plots?.[i])?obj.plots[i].slice(0,140):null)};
 }
-export function questProgress(state,q){const v=state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
+export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
 export function roomCollision(scene){const c=makeCollision(scene.colliders,null);return {...c,blocked:(x,z,r=.36)=>Math.abs(x)>5.65-r||z<-4.45+r||z>4.8-r||c.blocked(x,z,r),cameraBlocked:()=>false}}
 function table(b,x,z,c,rx=1.1,rz=.66){shadow(b,x,z,rx+.1,rz+.1);box(b,'#e7c4a0',x,.67,z,rx,.075,rz);box(b,c,x,.77,z,rx+.06,.055,rz+.04);for(const dx of [-rx+.16,rx-.16])for(const dz of [-rz+.14,rz-.14])cyl(b,'#e4bd8f',x+dx,.32,z+dz,.07,.32)}
 function shelf(b,x,z,c){shadow(b,x,z,1.2,.40);box(b,'#fff1df',x,1.13,z,1.15,1.12,.28);box(b,c,x,1.13,z+.29,1.06,1.02,.04);for(let h of [.2,.72,1.25,1.79,2.25])box(b,'#e4c69e',x,h,z+.27,1.16,.045,.39);for(let dx of [-1.12,1.12])box(b,'#f8e8d1',x+dx,1.23,z+.26,.055,1.17,.39)}
@@ -78,7 +78,7 @@ export function makeRoom(id,decor={}){
  box(b,'#fff1df',0,.12,-4.57,5.7,.11,.06);box(b,'#fff1df',-5.68,.12,-.25,.07,.11,4.3);
  for(let i=-5;i<=5;i++){box(b,shade(col,1.08),i,.81,-4.56,.43,.52,.04);box(b,'#fdf0dc',i,.27,-4.50,.43,.035,.04)}
  for(let x of [-3.6,3.6]){box(b,'#e2c39c',x,2.08,-4.52,1.02,.84,.05);box(b,'#b5ddeb',x,2.08,-4.45,.92,.74,.04);box(b,'#fff5e4',x,2.08,-4.37,.04,.74,.04);box(b,'#fff5e4',x,2.08,-4.37,.92,.04,.04);for(let s of [-1,1])ball(b,shade(col,1.12),x+s*.96,2.03,-4.28,.24,.81,.11,0,0,s*.08)}
- for(let x of [-2.35,0,2.35])star(b,'#f9dc95',x,2.89,-4.53,.17);
+ box(b,'#fff0d6',0,3.22,-4.54,5.92,.055,.09);box(b,'#fff0d6',-5.70,3.22,-.25,.09,.055,4.45);for(let x of [-2.35,0,2.35])star(b,'#f9dc95',x,2.89,-4.53,.17);
  disc(b,shade(col,.93),0,.25,2.65,2.05);disc(b,shade(col,1.14),0,.25,2.46,1.87,.031);for(let i=0;i<18;i++){const a=i*TAU/18;disc(b,'#fff2d7',Math.cos(a)*2.23,.25+Math.sin(a)*1.67,.063,.063,.039)}
  for(const x of [-5,5])plant(b,x,-3.95);
  // Front threshold is always accessible.
@@ -97,6 +97,35 @@ export function makeRoom(id,decor={}){
    star(b,'#e9d4ff',0,1.25,-2.7,.72);cyl(b,col,0,.32,-2.7,.64,.32);solid(0,-2.7,.65,.65);action(0,-1.7,q.activity,'💎');
  }else{
    for(let side of [-1,1]){shelf(b,side*3.35,-3.83,col);solid(side*3.35,-3.83,1.18,.60);for(let i=0;i<12;i++)shopObject(b,q.prop,side*3.35+((i%3)-1)*.68,.26+Math.floor(i/3)*.53,-3.51,i,col)}
+   // Each shop has its own signature display, set into the wall behind the counter.
+   const wallZ=-4.28;
+   if(id==='bakery'){
+     box(b,'#f7e6cf',0,1.16,wallZ,1.07,1.10,.12);box(b,'#e8c49a',0,1.35,wallZ+.16,.86,.69,.06);
+     ball(b,'#ab8977',0,1.40,wallZ+.23,.73,.73,.06);box(b,'#806b75',0,1.22,wallZ+.27,.60,.43,.035);
+     box(b,'#eac68d',0,1.0,wallZ+.32,.72,.055,.045);for(let i=0;i<3;i++)cupcake(b,(i-1)*.38,1.03,wallZ+.36,COLORS[i]);
+     for(let i=-3;i<=3;i++)box(b,i%2?'#f6c3bd':'#fff1d8',i*.32,2.68,wallZ+.18,.161,.13,.47);
+   }else if(id==='sweet'){
+     for(let i=-3;i<=3;i++){const x=i*.31;box(b,i%2?'#f5a9c6':'#fff1dc',x,2.69,wallZ+.20,.156,.22,.43);ball(b,'#fff2db',x,2.45,wallZ+.60,.16,.12,.07)}
+     for(let i=-1;i<=1;i++){cyl(b,'#f8e8d2',i*.70,1.37,wallZ+.14,.22,.43);for(let j=0;j<6;j++)ball(b,COLORS[(j+i+6)%6],i*.70+Math.sin(j)*.11,1.1+j*.10,wallZ+.35,.105,.08,.07);cyl(b,'#e6b8d6',i*.70,1.83,wallZ+.14,.26,.055)}
+   }else if(id==='art'){
+     box(b,'#e0ba87',0,1.71,wallZ,.96,.79,.07);box(b,'#fff9e9',0,1.71,wallZ+.08,.88,.71,.04);
+     for(let j=0;j<5;j++){const r=.58-j*.095;for(let i=0;i<=14;i++){const a=i*PI/14;ball(b,COLORS[j],Math.cos(a)*r,1.50+Math.sin(a)*r,wallZ+.15,.064,.064,.026)}}
+     for(let x of [-.62,.62])ball(b,'#fff0de',x,1.49,wallZ+.19,.22,.12,.06);
+   }else if(id==='dragon'){
+     ball(b,'#d7b48d',0,.87,wallZ+.43,.88,.19,.43);for(let i=0;i<3;i++){ball(b,COLORS[i+2],(i-1)*.48,1.16,wallZ+.36,.25,.35,.22);for(let j=0;j<3;j++)ball(b,'#fff5c9',(i-1)*.48+(j-1)*.09,1.1+j*.09,wallZ+.57,.045,.045,.03)}
+     for(let i=0;i<7;i++)ball(b,'#b2d8b6',Math.sin(i*2.4)*.91,2.0+Math.cos(i*2.4)*.42,wallZ+.16,.24,.13,.06,0,0,i*.3)
+   }else if(id==='race'){
+     box(b,'#c0d6df',0,1.70,wallZ,1.03,.77,.10);for(let i=0;i<5;i++)for(let j=0;j<3;j++)box(b,(i+j)%2?'#f7f3e6':'#89b7c9',(i-2)*.38,1.32+j*.28,wallZ+.12,.19,.14,.035);
+     for(let i=-1;i<=1;i++){ball(b,COLORS[i+2],i*.65,2.18,wallZ+.19,.25,.24,.11);star(b,'#fff7de',i*.65,2.18,wallZ+.31,.11)}
+   }else if(id==='pet'){
+     ball(b,'#f7e5cc',0,1.56,wallZ,.87,.73,.14);for(let i=0;i<4;i++)ball(b,'#d29eb2',(i-1.5)*.26,1.83+(i===1||i===2?.09:0),wallZ+.18,.125,.15,.06);ball(b,'#d29eb2',0,1.36,wallZ+.18,.30,.23,.055);
+     for(let i=0;i<3;i++)shopObject(b,'pet',(i-1)*.56,.54,wallZ+.30,i)
+   }else if(id==='dress'){
+     box(b,'#e5c38f',0,2.36,wallZ,.99,.055,.10);for(let i=0;i<3;i++){const x=(i-1)*.61;part(b,'dress',COLORS[i],x,1.56,wallZ+.19,.32,.37,.21);ball(b,COLORS[i],x,1.94,wallZ+.20,.21,.26,.10);ball(b,'#f8e8ce',x,1.63,wallZ+.37,.15,.055,.04)}
+   }else if(id==='ocean'){
+     box(b,'#e1c9a6',0,1.62,wallZ,1.1,.85,.13);box(b,'#80c9d9',0,1.62,wallZ+.15,.98,.73,.08);box(b,'#e3dcb7',0,.99,wallZ+.22,.94,.10,.04);
+     for(let i=0;i<6;i++){ball(b,i%2?'#9fd8b7':'#f1bad5',Math.sin(i*2)*.78,1.13+Math.cos(i)*.08,wallZ+.25,.10,.21,.045,0,0,i*.2)}
+   }
    table(b,0,-2.15,col,1.45,.62);solid(0,-2.15,1.52,.67);for(let i=0;i<5;i++)shopObject(b,q.prop,(i-2)*.54,.82,-2.13,i,col);action(0,-1.10,q.activity,q.icon);
    table(b,3.5,1.5,col,.75,.60);solid(3.5,1.5,.83,.66);shopObject(b,q.prop,3.5,.82,1.5,2,col);action(3.5,.40,'Play game','▶️','game');
    sofa(b,-3.6,1.65,shade(col,1.06));solid(-3.6,1.65,1.34,.66);action(-3.6,.56,'Sit','🛋️','sit');
@@ -122,4 +151,8 @@ export function atmosphere(b,t,state,player,indoor=false){
  // Birds and fireflies are decorative, not colliders.
  for(let i=0;i<5;i++){const a=t*.19+i*1.26,x=Math.sin(a)*13,z=Math.cos(a)*13,y=4+Math.sin(a*3)*.5;ball(b,'#fff3dd',x,y,z,.13,.07,.22,a);for(let s of [-1,1])ball(b,'#f6d7e1',x+s*.20,y+.03,z,.23,.042,.11,a,0,s*Math.sin(t*7+i)*.3)}
 }
-export function roomAnimation(b,id,t,completed=0){if(!ROOMS[id])return;const c=ROOMS[id].color;for(let i=0;i<5;i++){const a=t*.5+i*TAU/5;star(b,shade(c,1.13),Math.cos(a)*.64,1.33+Math.sin(t*1.5+i)*.13,-2.15+Math.sin(a)*.32,.045+i*.004,a)}if(completed>0){for(let i=0;i<6;i++)star(b,'#fbe2a0',Math.cos(t*2+i)*.7,1.3+i*.13,-2.1+Math.sin(t*2+i)*.7,.065,t)}}
+export function roomAnimation(b,id,t,completed=0){if(!ROOMS[id])return;const c=ROOMS[id].color;
+ if(id==='ocean')for(let i=0;i<4;i++){const x=Math.sin(t*.6+i*1.6)*.73,y=1.39+i*.15+.09*Math.cos(t+i);shopObject(b,'ocean',x,y-.21,-4.00,i)}
+ if(id==='dragon')for(let i=0;i<3;i++){star(b,'#fff2b4',(i-1)*.48,1.56+.1*Math.sin(t*2+i),-3.7,.055,t)}
+ if(id==='bakery')for(let i=0;i<3;i++)ball(b,'#fff4de',.15*Math.sin(t*2+i),2.05+((t*.35+i*.24)%0.50),-3.92,.055,.055,.03);
+for(let i=0;i<5;i++){const a=t*.5+i*TAU/5;star(b,shade(c,1.13),Math.cos(a)*.64,1.33+Math.sin(t*1.5+i)*.13,-2.15+Math.sin(a)*.32,.045+i*.004,a)}if(completed>0){for(let i=0;i<6;i++)star(b,'#fbe2a0',Math.cos(t*2+i)*.7,1.3+i*.13,-2.1+Math.sin(t*2+i)*.7,.065,t)}}
