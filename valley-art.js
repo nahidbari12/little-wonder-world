@@ -1,3 +1,4 @@
+import {FARM,farmScenery} from './valley-farm.js?v=39';
 import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=34';
 import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
@@ -196,7 +197,7 @@ export const LOCATIONS=[
  {id:'garden',name:'Sunny garden',icon:'🌻',x:-22,z:-12,color:'#f7d487'},
  {id:'pond',name:'Sparkle pond',icon:'🎣',x:21,z:-7,color:'#a6dce8'},
  {id:'forest',name:'Magic woods',icon:'🌳',x:0,z:-25,color:'#a9d9ae'},
- {id:'play',name:'Rainbow playground',icon:'🌈',x:23,z:12,color:'#b8a3e8'}
+ {id:'play',name:'Rainbow playground',icon:'🌈',x:23,z:12,color:'#b8a3e8'},FARM
 ];
 export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}];
 export const HOME={minX:-29,maxX:-16,minZ:12,maxZ:24};
@@ -210,7 +211,7 @@ export function buildWorld(){
  const path=(x1,z1,x2,z2,w=1.4)=>{const dx=x2-x1,dz=z2-z1,l=Math.hypot(dx,dz);part(b,'ground',palettes.path,(x1+x2)/2,.009,(z1+z2)/2,w,.014,l/2,Math.atan2(dx,dz));D(b,null,palettes.path,x1,.026,z1,w);D(b,null,palettes.path,x2,.026,z2,w)};
  D(b,null,'#f5d9b1',0,.025,0,7.3);for(let i=0;i<24;i++){const a=i*TAU/24;D(b,null,'#edd1a5',Math.cos(a)*6.68,.038,Math.sin(a)*6.68,.26)}
  for(const p of PORTALS){path(0,0,p.tx,p.tz,1.06);cottage(b,p.x,p.z,{roof:p.roof,wall:p.wall,yaw:p.yaw,emblem:p.roof});house(p.x,p.z,1,p.yaw)}
- for(const [x,z] of [[-22,9],[-22,-12],[21,-7],[0,-25],[23,12],[0,24]])path(0,0,x,z,1.3);
+ for(const [x,z] of [[-22,9],[-22,-12],[21,-7],[0,-25],[23,12],[0,24]])path(0,0,x,z,1.3);path(0,24,5,24.3,1.0);
  // Central fountain, colorful paving, picnic benches and ornate lampposts.
  C(b,null,'#d8bdaf',0,.19,0,1.55,.19,1.55);C(b,null,'#8ed2e5',0,.41,0,1.34,.045,1.34);C(b,null,'#ead3bf',0,.66,0,.29,.45,.29);C(b,null,'#ead3bf',0,1.12,0,.62,.12,.62);S(b,null,'#b4ebf2',0,1.28,0,.29,.16,.29);add(0,0,1.55,1.28,"fountain");
  for(let i=0;i<4;i++){const a=i*TAU/4+.55,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;lamp(b,null,x,0,z);add(x,z,.23,1.92,'lamppost');const bx=x+Math.cos(a+.7)*1.2,bz=z+Math.sin(a+.7)*1.2;bench(b,null,bx,0,bz,'#ddb58d',-a);box(bx,bz,.66,.30,-a,.95,'bench');flowers(b,x-.4,z+.5,1, i)}
@@ -242,12 +243,13 @@ export function buildWorld(){
  B(b,null,'#a4d5c4',23,.90,20.8,.54,.085,1.08,0,-.55);B(b,null,'#f3b8c9',23,1.53,21.65,.60,.10,.40);
  for(let i=0;i<4;i++)B(b,null,'#f0d1a0',23,.28+i*.34,22.1,.50,.065,.12);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(x>-7&&x<15&&z>23||Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  for(let i=0;i<18;i++){let a=i*TAU/18,x=Math.cos(a)*46,z=Math.sin(a)*46,rx=5.5+rand()*5,ry=3+rand()*4,rz=5+rand()*3;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
  for(let i=0;i<64;i++){let x=rand()*66-33,z=rand()*66-33;if(Math.hypot(x,z)<8||x<-15&&z>=11&&z<=25||x>16&&z<-5&&z>-18)continue;flowers(b,x,z,.70+rand()*.45,i)}
  // Hillside rocks, toadstools and magical woodland lanterns.
  for(let i=0;i<9;i++){let x=-12+i*3,z=-28-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
  for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*32,9+Math.sin(i)*1.5,Math.sin(a)*32,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*32+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*32,.12+2,.86,1.40)}
+ const farm=farmScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k]);colliders.push(...farm.colliders);
  return {b,colliders};
 }
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){
