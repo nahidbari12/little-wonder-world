@@ -1,7 +1,7 @@
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=29';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=29';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=29';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,roomAnimation} from './valley-expansion.js?v=29';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=30';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=30';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=30';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=30';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
 const finite=(n,d)=>Number.isFinite(+n)?+n:d;
@@ -244,7 +244,7 @@ export function mountValley(p,api){
  for(let i=0;i<3;i++){eye[i]=lerp(eye[i],nextEye[i],Math.min(1,dt*(i===1?3.5:5)));target[i]=lerp(target[i],nextTarget[i],Math.min(1,dt*5))}
  if(!build&&!roomId){const d=Math.hypot(eye[0]-origin[0],eye[1]-origin[1],eye[2]-origin[2]);const clear=safeCamera(origin,eye,collision.cameraBlocked);if(d<5.8||Math.hypot(clear[0]-eye[0],clear[1]-eye[1],clear[2]-eye[2])>.09)eye=nextEye}
 
-  if(!roomId&&constructionDirty)buildGeometry();const dyn=batch();if(!roomId){for(const k of Object.keys(dyn))dyn[k].push(...construction[k]);dynamicWorld(dyn,state,t,fish,particles);for(const item of state.builds){if(item.type!=='door'||dist(item.x,item.z,player.x,player.z)>15)continue;const a=item.rotation||0,open=dist(item.x,item.z,player.x,player.z)<2.1?Math.PI*.47:0;const hingeX=item.x-Math.cos(a)*.43,hingeZ=item.z+Math.sin(a)*.43;part(dyn,'box','#c29b71',hingeX+Math.cos(a+open)*.42,item.y+.60,hingeZ-Math.sin(a+open)*.42,.42,.58,.035,a+open);part(dyn,'silk','#f4d18b',hingeX+Math.cos(a+open)*.70,item.y+.64,hingeZ-Math.sin(a+open)*.70,.04,.04,.05)}atmosphere(dyn,t,expansion,player);
+  if(!roomId&&constructionDirty)buildGeometry();const dyn=batch();if(!roomId){for(const k of Object.keys(dyn))dyn[k].push(...construction[k]);dynamicWorld(dyn,state,t,fish,particles);for(const item of state.builds){if(item.type!=='door'||dist(item.x,item.z,player.x,player.z)>15)continue;const a=item.rotation||0,open=dist(item.x,item.z,player.x,player.z)<2.1?Math.PI*.47:0;const hingeX=item.x-Math.cos(a)*.43,hingeZ=item.z+Math.sin(a)*.43;part(dyn,'box','#c29b71',hingeX+Math.cos(a+open)*.42,item.y+.60,hingeZ-Math.sin(a+open)*.42,.42,.58,.035,a+open);part(dyn,'silk','#f4d18b',hingeX+Math.cos(a+open)*.70,item.y+.64,hingeZ-Math.sin(a+open)*.70,.04,.04,.05)}atmosphere(dyn,t,expansion,player);drawBow(dyn,t,eye,target);
  if(dist(player.x,player.z,2.4,5.2)<18)avatar(dyn,2.4,0,5.2,Math.atan2(player.x-2.4,player.z-5.2),{skin:1,hair:3,hairColor:1,outfit:4,shoes:2,accessory:3},t*.78,0);
  }else{roomAnimation(dyn,roomId,t,Math.max(0,roomDone-now));for(const a of particles)part(dyn,'star',a.col,a.x,a.y,a.z,a.size,a.size,a.size,a.spin+t*2)}
  drawPetProps(dyn,t);

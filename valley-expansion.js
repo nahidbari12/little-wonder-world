@@ -1,7 +1,7 @@
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=29';
-import {rect,circle,makeCollision} from './valley-physics.js?v=29';
-import {flower,petModel,avatar} from './valley-art.js?v=29';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=30';
+import {rect,circle,makeCollision} from './valley-physics.js?v=30';
+import {flower,petModel,avatar} from './valley-art.js?v=30';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -148,8 +148,17 @@ export function atmosphere(b,t,state,player,indoor=false){
  for(let i=0;i<10;i++){const a=t*.28+i*2.4,x=player.x+Math.cos(a)*((i%4)+2.4),z=player.z+Math.sin(a)*((i%3)+2.5),y=.55+.26*Math.sin(t*2+i)+i%3*.25;for(let side of [-1,1])ball(b,colors[i%2],x+side*.10,y,z,.11,.045,.075,a,0,side*Math.sin(t*12+i)*.75);ball(b,'#81718b',x,y,z,.025,.025,.11,a)}
  if(state.weather)for(let i=0;i<30;i++){let x=player.x+Math.sin(i*139.1)*7,z=player.z+Math.cos(i*73.2)*7,y=(((i*.71-t*(state.weather===1?2.6:.6))%5)+5)%5;ball(b,state.weather===1?'#b4d9eb':'#fff8f2',x,y,z,state.weather===1?.014:.035,state.weather===1?.10:.035,.025)}
  for(const q of FINDS)if(!state.finds.includes(q.id)){shadow(b,q.x,q.z,.33,.26);star(b,q.col,q.x,.7+.13*Math.sin(t*2),q.z,.26,t*.9);ball(b,'#fff9df',q.x,.98,q.z,.06,.06,.06)}
- // Birds and fireflies are decorative, not colliders.
- for(let i=0;i<5;i++){const a=t*.19+i*1.26,x=Math.sin(a)*13,z=Math.cos(a)*13,y=4+Math.sin(a*3)*.5;ball(b,'#fff3dd',x,y,z,.13,.07,.22,a);for(let s of [-1,1])ball(b,'#f6d7e1',x+s*.20,y+.03,z,.23,.042,.11,a,0,s*Math.sin(t*7+i)*.3)}
+
+}
+// Bow's original four-frame sprite is a depth-tested billboard in the scene.
+const BOW_PATHS=[[0,-4,6,3.8],[0,5,7,3.6],[21,-9,6,4],[-22,-11,6,4],[-21,13,6,3.8],[0,-24,7,4.8],[23,13,6,4.2],[8,-10,8,4.6]];
+export function bowFlights(t){
+ return BOW_PATHS.map(([cx,cz,r,h],i)=>{const speed=.23+i%3*.025,a=t*speed+i*2.13,w=.8;return {x:cx+Math.sin(a)*r,z:cz+Math.cos(a)*r*w,y:h+Math.sin(a*2+i)*.44+Math.sin(t*5+i)*.045,vx:Math.cos(a)*r*speed,vz:-Math.sin(a)*r*w*speed,frame:Math.floor(t*8+i*1.7)%4,size:.62+i%3*.045}});
+}
+export function drawBow(b,t,eye,target){
+ const yaw=Math.atan2(eye[0]-target[0],eye[2]-target[2]);
+ const pitch=-Math.atan2(eye[1]-target[1],Math.hypot(eye[0]-target[0],eye[2]-target[2]));
+ for(const q of bowFlights(t)){const horizontal=q.vx*Math.cos(yaw)-q.vz*Math.sin(yaw),flip=horizontal<0?-1:1;part(b,'bow'+q.frame,'#ffffff',q.x,q.y,q.z,flip*q.size*.75,q.size,1,yaw,pitch,Math.sin(t*2+q.x)*.07)}
 }
 export function roomAnimation(b,id,t,completed=0){if(!ROOMS[id])return;const c=ROOMS[id].color;
  if(id==='ocean')for(let i=0;i<4;i++){const x=Math.sin(t*.6+i*1.6)*.73,y=1.39+i*.15+.09*Math.cos(t+i);shopObject(b,'ocean',x,y-.21,-4.00,i)}
