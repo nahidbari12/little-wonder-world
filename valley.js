@@ -1,7 +1,7 @@
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=30';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=30';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=30';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=30';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=31';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=31';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=31';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=31';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
 const finite=(n,d)=>Number.isFinite(+n)?+n:d;

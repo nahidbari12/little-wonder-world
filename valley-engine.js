@@ -59,9 +59,9 @@ export function createRenderer(canvas){
  float rim=pow(1.0-max(0.0,dot(n,v)),3.0)*.035; vec3 lit=color.rgb*(.49+hemi+lam*.39)*warm+(spec+rim)*daylight;
  if(faceMode>1.5){
   vec2 co=faceUV.xy+vec2(local.x*.5+.5,.5-local.y*.5)*faceUV.zw;
-  vec4 art=texture2D(faceTexture,co);if(art.a<.06)discard;
+  vec4 art=texture2D(faceTexture,co);if(art.a*color.a<.06)discard;
   float mist=smoothstep(25.0,82.0,length(eye-world));
-  gl_FragColor=vec4(mix(art.rgb*mix(vec3(.70,.76,.92),vec3(1.0),daylight),fog,mist),art.a);return;
+  gl_FragColor=vec4(mix(art.rgb*mix(vec3(.70,.76,.92),vec3(1.0),daylight),fog,mist),art.a*color.a);return;
  }
  if(faceMode>.5){
   vec2 co=faceUV.xy+vec2(local.x*.5+.5,.5-local.y*.5)*faceUV.zw;
