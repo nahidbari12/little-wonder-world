@@ -89,23 +89,56 @@ function sweet(p){
  el.addEventListener('keydown',e=>{if(!busy&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+e.target.dataset.i;if(pick>=0&&adjacent(pick,i))move(pick,i);else select(i)}});
  p.querySelector('#hint').onclick=showHint;p.querySelector('#shuffle').onclick=()=>{if(!busy){init();pick=-1;render();status.textContent='A fresh board for you!';sound('pop')}};init();render();
 }
-function art(p){p.innerHTML='<div class="tip">Choose a picture, then make it yours!</div><div class="game-tools" id="pictures"></div><canvas id="paper" class="artwork" width="720" height="540" aria-label="Coloring canvas"></canvas><div class="colors" id="colors"></div><div class="game-tools" id="tools"></div><div class="game-tools"><label>Size <input id="size" type="range" min="3" max="45" value="14"></label>'+btn('↩ Undo','undo')+btn('🗑 Clear','clear')+btn('💾 Save','save','primary')+btn('🖼 Gallery','gallery')+'</div><div class="gallery" id="saved"></div>';
-const cv=p.querySelector('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true}),colors=['#ed4c83','#ff785c','#ffcd40','#74d4a1','#48bee9','#8c73ed','#b655bc','#684632','#22233b','#ffffff'];let color=colors[0],tool='fill',pic=0,history=[],drawing=false,last,changed=false,sticker=0;
-const pics=['🦄 Unicorn','🐱 Kitty','🚀 Rocket','🐢 Turtle','🌈 Rainbow','🦋 Butterfly','🚗 Car','🦕 Dino','📄 Blank'];p.querySelector('#pictures').innerHTML=pics.map((s,i)=>'<button class="secondary" data-pic="'+i+'">'+s+'</button>').join('');p.querySelector('#colors').innerHTML=colors.map(c=>'<button class="swatch" aria-label="Color '+c+'" style="background:'+c+'" data-color="'+c+'"></button>').join('');
-const tools=[['fill','🪣 Fill'],['pencil','✏️ Pencil'],['paint','🖌 Paint'],['marker','🖍 Crayon'],['rainbow','🌈 Rainbow'],['glitter','✨ Glitter'],['sticker','🌟 Sticker'],['eraser','🧽 Eraser']];p.querySelector('#tools').innerHTML=tools.map(([v,s])=>'<button class="secondary" data-tool="'+v+'">'+s+'</button>').join('');
-function select(){p.querySelectorAll('[data-pic]').forEach(b=>b.classList.toggle('selected',+b.dataset.pic===pic));p.querySelectorAll('[data-color]').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));p.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('selected',b.dataset.tool===tool))}
-function shape(fn){ctx.beginPath();fn();ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#34334b';ctx.lineWidth=5;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
-function ell(x,y,rx,ry){shape(()=>ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2))}
-function path(points){shape(()=>{ctx.moveTo(...points[0]);points.slice(1).forEach(q=>ctx.lineTo(...q));ctx.closePath()})}
-function line(fn){ctx.beginPath();fn();ctx.strokeStyle='#34334b';ctx.lineWidth=5;ctx.lineCap='round';ctx.stroke()}
-function face(x,y){for(const dx of [-32,32]){ctx.fillStyle='#34334b';ctx.beginPath();ctx.arc(x+dx,y,7,0,7);ctx.fill()}line(()=>{ctx.moveTo(x-15,y+25);ctx.quadraticCurveTo(x,y+39,x+15,y+25)})}
-let loadingPage=false;const pageArt=Array.from({length:8},(_,i)=>{const im=new Image();im.src='assets/color-'+i+'.webp';return im});function drawPic(){loadingPage=false;ctx.fillStyle='white';ctx.fillRect(0,0,720,540);if(pic<8){const im=pageArt[pic];if(im.complete&&im.naturalWidth){ctx.drawImage(im,0,0,720,540);return}if(!im.complete){const chosen=pic;loadingPage=true;im.addEventListener('load',()=>{if(current==='art'&&pic===chosen){loadingPage=false;drawPic()}},{once:true});return}}loadingPage=false;if(pic===0){ell(390,340,145,95);ell(255,250,92,100);path([[195,181],[176,110],[240,160]]);path([[270,159],[298,92],[307,192]]);path([[219,151],[250,56],[268,154]]);ell(205,285,48,32);face(260,237);for(let x of [320,390,450])ell(x,423,25,48);shape(()=>{ctx.moveTo(510,313);ctx.bezierCurveTo(610,240,630,360,544,397);ctx.closePath()})}else if(pic===1){path([[220,218],[205,95],[307,163]]);path([[410,163],[505,95],[499,235]]);ell(360,350,112,128);ell(360,230,150,115);ell(300,447,53,28);ell(420,447,53,28);face(360,222);for(let sign of [-1,1])for(let j=0;j<3;j++)line(()=>{ctx.moveTo(360+sign*67,252+j*12);ctx.lineTo(360+sign*138,242+j*18)});ell(360,336,35,36)}else if(pic===2){path([[310,352],[250,403],[248,310],[314,250]]);path([[410,352],[470,403],[473,310],[406,250]]);shape(()=>{ctx.moveTo(360,65);ctx.bezierCurveTo(465,158,445,302,411,390);ctx.lineTo(309,390);ctx.bezierCurveTo(275,302,255,158,360,65);ctx.closePath()});ell(360,213,50,50);path([[335,392],[360,495],[385,392]]);for(let [x,y] of [[130,100],[570,160],[170,365],[550,410]])ell(x,y,20,20)}else if(pic===3){for(let [x,y] of [[230,365],[430,365],[250,265],[440,265]])ell(x,y,43,31);ell(340,298,160,113);ell(515,250,62,57);ell(335,293,95,78);line(()=>{ctx.moveTo(335,215);ctx.lineTo(335,371);ctx.moveTo(245,293);ctx.lineTo(430,293)});face(515,243)}else if(pic===4){for(let r=210;r>=80;r-=26){shape(()=>{ctx.arc(360,365,r,Math.PI,Math.PI*2);ctx.lineTo(360+r-26,365);ctx.arc(360,365,r-26,Math.PI*2,Math.PI,true);ctx.closePath()})}for(let [x,y] of [[155,367],[565,367]]){ell(x,y,65,37);ell(x-40,y+15,42,28);ell(x+40,y+15,43,28)}face(360,420)}else if(pic===5){for(const s of [-1,1]){ell(360+s*120,200,117,100);ell(360+s*92,360,90,85);ell(360+s*120,200,42,42);ell(360+s*92,360,29,29)}ell(360,280,35,140);face(360,210);for(const s of [-1,1])line(()=>{ctx.moveTo(360+s*15,144);ctx.quadraticCurveTo(360+s*35,65,360+s*75,90)})}else if(pic===6){shape(()=>{ctx.moveTo(145,320);ctx.lineTo(185,270);ctx.lineTo(250,190);ctx.lineTo(440,190);ctx.lineTo(505,270);ctx.lineTo(570,290);ctx.lineTo(585,365);ctx.lineTo(135,365);ctx.closePath()});path([[225,270],[270,210],[340,210],[340,270]]);path([[360,210],[430,210],[480,270],[360,270]]);ell(220,365,49,49);ell(500,365,49,49);ell(220,365,22,22);ell(500,365,22,22)}else if(pic===7){path([[265,305],[105,175],[160,330],[240,380]]);ell(340,335,149,90);ell(460,240,80,115);ell(510,175,83,65);for(let x of [260,330,410])ell(x,425,32,40);for(let x of [240,290,340])path([[x,260],[x+25,206],[x+49,260]]);face(522,168);ell(340,330,37,33)}}
+function art(p){
+ const categories=[
+  {id:'animals',name:'Cute animals',icon:'🐾',color:'#ffdfd6',old:[[1,'Kitty']],names:['Playful puppy','Little bunny','Baby panda','Baby elephant','Baby giraffe','Sleepy koala','Baby lion','Little fox','Penguin']},
+  {id:'magic',name:'Magic & fairytales',icon:'🪄',color:'#e8d9ff',old:[[0,'Unicorn'],[4,'Rainbow']],names:['Little fairy','Fairytale castle','Baby dragon','Princess','Mermaid','Magic potion','Flying horse','Fairy house','Moon and stars']},
+  {id:'travel',name:'Things that go',icon:'🚗',color:'#d7eaff',old:[[2,'Rocket'],[6,'Car']],names:['Airplane','Steam train','Sailboat','School bus','Tractor','Hot air balloon','Helicopter','Fire truck','Submarine']},
+  {id:'nature',name:'Nature & ocean',icon:'🌼',color:'#d6f3e0',old:[[3,'Turtle'],[5,'Butterfly']],names:['Dolphin','Octopus','Seahorse','Bumblebee','Ladybug','Frog','Owl','Snail','Tropical fish']},
+  {id:'dinos',name:'Dinosaur world',icon:'🦕',color:'#f1e4bc',old:[[7,'Dinosaur']],names:['Triceratops','Stegosaurus','Baby T. rex','Long-neck dinosaur','Flying dinosaur','Ankylosaurus','Hatching dinosaur','Parasaurolophus','Spinosaurus']},
+  {id:'treats',name:'Sweet treats',icon:'🧁',color:'#ffdaec',old:[],names:['Cupcake','Ice cream','Donut','Strawberry','Birthday cake','Popsicle','Waffle','Cookie','Watermelon']}
+ ];
+ const pages=categories.flatMap(cat=>[...cat.old.map(([i,name])=>({id:'classic-'+i,name,category:cat.id,src:'assets/color-'+i+'.webp'})),...cat.names.map((name,i)=>({id:cat.id+'-'+i,name,category:cat.id,src:'assets/art-book-'+cat.id+'.webp',slot:i}))]);
+ const blank={id:'blank',name:'Blank canvas',category:'blank'};
+ const palette=['#f46999','#e94372','#ff885f','#ffd550','#fff0a1','#97d36d','#3dbb88','#62d8d6','#4eb4ef','#467bdc','#9376f4','#c784e4','#a463bf','#dcac75','#8c5a42','#5f456e','#323340','#ffffff'];
+ const drawingTools=[['fill','🪣','Fill'],['pencil','✏️','Pencil'],['paint','🖌️','Paint'],['marker','🖍️','Crayon'],['rainbow','🌈','Rainbow'],['glitter','✨','Glitter'],['sticker','🌟','Stickers'],['eraser','🧽','Eraser']];
+ const stickers=['🌟','💖','🦋','🌈','🌸','🍓','🎀','🐾','🍄','💎','🧁','☀️'];
+ p.classList.add('premium-art');
+ p.innerHTML='<div class="art-library" id="artLibrary"><div class="art-library-top"><div><h2>Pick a picture</h2><p>'+pages.length+' coloring pages to discover</p></div><div class="art-top-actions"><button class="secondary" id="myArt">🖼 My creations</button><button class="secondary" id="resumeArt" hidden>↩ Keep coloring</button></div></div><div id="artCategories" class="art-categories" aria-label="Picture categories"></div><div class="art-book-heading"><div><h3 id="artCategoryName"></h3><span id="artCount"></span></div><button id="surpriseArt" class="secondary">🎲 Surprise me</button></div><div id="pictures" class="art-books"></div><button class="art-blank secondary" id="blankArt"><span>＋</span> Draw your own picture</button></div><div class="art-editor" id="artEditor" hidden><header class="art-editor-top"><button id="chooseArt" class="secondary">‹ Pictures</button><div><strong id="artTitle"></strong><span id="artStatus" aria-live="polite"></span></div><button id="save" class="primary">💾 Save</button></header><div class="art-workspace"><div class="art-paper-wrap"><canvas id="paper" class="artwork" width="720" height="540" aria-label="Coloring canvas"></canvas><div class="art-paper-actions"><button id="undo" class="secondary">↩ Undo</button><button id="clear" class="secondary">↻ Start over</button></div></div><aside class="art-supplies"><h3>Art supplies</h3><div id="tools" class="art-tools"></div><h3>Colors</h3><div id="colors" class="art-palette"></div><div id="stickerTray" class="art-sticker-tray" hidden><h3>Pick a sticker</h3><div id="stickerChoices"></div></div><label class="art-size">Brush size <input id="size" type="range" min="3" max="45" value="14" aria-label="Brush size"><span id="brushSize"></span></label></aside></div></div><div class="art-own" id="artOwn" hidden><div class="art-library-top"><div><h2>My creations</h2><p>Your saved masterpieces</p></div><button id="backToArt" class="secondary">‹ Pictures</button></div><div class="gallery art-saved" id="saved"></div><p id="emptyArt" class="art-empty">Your masterpieces will appear here when you save a picture!</p></div>';
+ const cv=p.querySelector('canvas'),ctx=cv.getContext('2d',{willReadFrequently:true});
+ let color=palette[0],tool='fill',pic=null,cat=categories[0].id,history=[],drawing=false,last,changed=false,sticker=0,loadingPage=false,loadToken=0,alive=true,savedSource=null;
+ const $=id=>p.querySelector('#'+id),pageArt=new Map();
+ function imageFor(src){if(!pageArt.has(src)){const im=new Image();im.src=src;pageArt.set(src,im)}return pageArt.get(src)}
+ function show(view){$('artLibrary').hidden=view!=='library';$('artEditor').hidden=view!=='editor';$('artOwn').hidden=view!=='own';$('resumeArt').hidden=!pic;window.scrollTo({top:0,behavior:'instant'})}
+ function select(){p.querySelectorAll('[data-color]').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));p.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('selected',b.dataset.tool===tool));p.querySelectorAll('[data-sticker]').forEach(b=>b.classList.toggle('selected',+b.dataset.sticker===sticker));$('stickerTray').hidden=tool!=='sticker';$('brushSize').style.setProperty('--brush',Math.min(32,+$('size').value)+'px')}
+ function thumb(page){if(page.slot===undefined)return '<img loading="lazy" src="'+page.src+'" alt="">';return '<span class="art-book-thumb" aria-hidden="true" style="background-image:url('+page.src+');background-position:'+(page.slot%3*50)+'% '+(Math.floor(page.slot/3)*50)+'%"></span>'}
+ function renderLibrary(){const category=categories.find(x=>x.id===cat),list=pages.filter(x=>x.category===cat);$('artCategories').innerHTML=categories.map(item=>'<button class="art-category '+(item.id===cat?'active':'')+'" style="--category:'+item.color+'" data-category="'+item.id+'" aria-pressed="'+(cat===item.id)+'"><span>'+item.icon+'</span><strong>'+item.name+'</strong><small>'+pages.filter(x=>x.category===item.id).length+' pictures</small></button>').join('');$('artCategoryName').textContent=category.name;$('artCount').textContent=list.length+' pictures';$('pictures').style.setProperty('--category',category.color);$('pictures').innerHTML=list.map(page=>'<button class="art-book" data-page="'+page.id+'">'+thumb(page)+'<strong>'+page.name+'</strong><span class="art-book-play">Color it ›</span></button>').join('');p.querySelectorAll('[data-category]').forEach(b=>b.onclick=()=>{cat=b.dataset.category;renderLibrary();sound()});p.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>openPicture(pages.find(x=>x.id===b.dataset.page)))}
+ function saveArt(announce=true){if(loadingPage||!pic)return false;const list=get('gallery',[]),src=cv.toDataURL('image/jpeg',.84);if(!Array.isArray(list))return false;if(list[0]!==src)list.unshift(src);if(put('gallery',list.slice(0,12))){if(changed&&announce)reward(1);changed=false;if(announce){$('artStatus').textContent='Saved!';toast('Saved to your creations!');sound('pop')}return true}if(announce)toast('Gallery is full');return false}
+ function openPicture(page){if(pic?.id===page.id&&!savedSource){show('editor');return}if(changed&&!saveArt(false)){toast('Please save your picture before choosing another.');show('editor');return}pic=page;savedSource=null;history=[];changed=false;$('artTitle').textContent=pic.name;show('editor');drawPic();sound('pop')}
+ function drawPic(){const token=++loadToken;loadingPage=false;ctx.fillStyle='white';ctx.fillRect(0,0,720,540);$('artStatus').textContent='';if(!pic||pic.id==='blank'&&!savedSource)return;const source=savedSource||pic.src;if(!source)return;const im=imageFor(source);function paint(){if(!alive||token!==loadToken)return;loadingPage=false;ctx.fillStyle='white';ctx.fillRect(0,0,720,540);if(!im.naturalWidth){$('artStatus').textContent='Picture unavailable. Try another.';return}if(pic.slot===undefined||savedSource){ctx.drawImage(im,0,0,720,540)}else{const w=im.naturalWidth/3,h=im.naturalHeight/3,x=pic.slot%3*w,y=Math.floor(pic.slot/3)*h;const scale=Math.min(720/w,540/h),dw=w*scale,dh=h*scale;ctx.drawImage(im,x,y,w,h,(720-dw)/2,(540-dh)/2,dw,dh)}$('artStatus').textContent=''}if(im.complete)paint();else{loadingPage=true;$('artStatus').textContent='Getting your picture ready…';im.addEventListener('load',paint,{once:true});im.addEventListener('error',paint,{once:true})}}
+ function renderSaved(){const list=get('gallery',[]);$('saved').replaceChildren(...list.map((src,i)=>{const b=document.createElement('button');b.className='art-saved-card';const im=document.createElement('img');im.src=src;im.alt='Saved drawing '+(i+1);b.append(im);b.onclick=()=>{if(changed&&!saveArt(false)){toast('Please save your picture first.');return}pic={id:'saved-'+i,name:'My creation'};savedSource=src;history=[];changed=false;$('artTitle').textContent=pic.name;show('editor');drawPic()};return b}));$('emptyArt').hidden=list.length>0;show('own')}
+ $('colors').innerHTML=palette.map(c=>'<button class="swatch" aria-label="Color '+c+'" style="background:'+c+'" data-color="'+c+'"></button>').join('');
+ $('tools').innerHTML=drawingTools.map(([v,icon,name])=>'<button class="art-tool" data-tool="'+v+'"><span>'+icon+'</span>'+name+'</button>').join('');
+ $('stickerChoices').innerHTML=stickers.map((s,i)=>'<button class="secondary" data-sticker="'+i+'" aria-label="Sticker '+s+'">'+s+'</button>').join('');
+ $('size').oninput=select;
+ $('chooseArt').onclick=()=>{renderLibrary();show('library');sound()};
+ $('resumeArt').onclick=()=>show('editor');
+ $('myArt').onclick=renderSaved;$('backToArt').onclick=()=>show('library');
+ $('blankArt').onclick=()=>openPicture(blank);
+ $('surpriseArt').onclick=()=>{const list=pages.filter(x=>x.category===cat&&x.id!==pic?.id);openPicture(list[Math.floor(Math.random()*list.length)])};
+ p.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;select();sound()});
+ p.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;select();sound()});
+ p.querySelectorAll('[data-sticker]').forEach(b=>b.onclick=()=>{sticker=+b.dataset.sticker;select();sound()});
 function snapshot(){history.push(ctx.getImageData(0,0,720,540));if(history.length>10)history.shift()}
 function pos(e){const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(719,Math.floor((e.clientX-r.left)*720/r.width))),y:Math.max(0,Math.min(539,Math.floor((e.clientY-r.top)*540/r.height)))}}
 function fill(x,y){const im=ctx.getImageData(0,0,720,540),d=im.data,start=(y*720+x)*4,old=[d[start],d[start+1],d[start+2]],val=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));if(old.every((v,i)=>Math.abs(v-val[i])<5)||old.every(v=>v<85))return;let stack=[y*720+x],seen=new Uint8Array(720*540);seen[stack[0]]=1;while(stack.length){let i=stack.pop(),j=i*4;if(Math.max(...old.map((v,k)=>Math.abs(v-d[j+k])))>48)continue;d[j]=val[0];d[j+1]=val[1];d[j+2]=val[2];for(const n of [i%720?i-1:-1,i%720<719?i+1:-1,i-720,i+720])if(n>=0&&n<seen.length&&!seen[n]){seen[n]=1;stack.push(n)}}ctx.putImageData(im,0,0)}
 function stroke(a,b){const size=+p.querySelector('#size').value;ctx.lineCap='round';ctx.lineJoin='round';ctx.globalAlpha=tool==='paint'?.7:tool==='marker'?.65:1;ctx.strokeStyle=tool==='rainbow'?'hsl('+((Date.now()/8)%360)+' 90% 60%)':tool==='eraser'?'#fff':color;ctx.lineWidth=tool==='pencil'?Math.max(2,size/3):size;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.01,b.y+.01);ctx.stroke();ctx.globalAlpha=1;if(tool==='glitter'){for(let i=0;i<8;i++){ctx.fillStyle=['#ffd64d','#fff','#e7a1ff','#6edcff'][i%4];ctx.beginPath();ctx.arc(b.x+(Math.random()-.5)*size*1.8,b.y+(Math.random()-.5)*size*1.8,1+Math.random()*3,0,7);ctx.fill()}}}
-cv.onpointerdown=e=>{if(loadingPage)return;cv.setPointerCapture(e.pointerId);snapshot();const q=pos(e);changed=true;if(tool==='fill'){fill(q.x,q.y);sound('pop')}else if(tool==='sticker'){ctx.font='48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['🌟','💖','🦋','🌈','🌸','🍓'][sticker++%6],q.x,q.y);sound('pop')}else{drawing=true;last=q;stroke(q,q)}};cv.onpointermove=e=>{if(drawing){let q=pos(e);stroke(last,q);last=q}};cv.onpointerup=cv.onpointercancel=()=>drawing=false;
-p.querySelectorAll('[data-pic]').forEach(b=>b.onclick=()=>{pic=+b.dataset.pic;history=[];drawPic();select()});p.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>{color=b.dataset.color;select()});p.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;select()});p.querySelector('#undo').onclick=()=>{const im=history.pop();if(im)ctx.putImageData(im,0,0)};p.querySelector('#clear').onclick=()=>{snapshot();drawPic()};p.querySelector('#save').onclick=()=>{const list=get('gallery',[]);list.unshift(cv.toDataURL('image/jpeg',.78));if(put('gallery',list.slice(0,12))){if(changed){reward(1);changed=false}toast('Saved to your gallery!')}else toast('Gallery is full')};p.querySelector('#gallery').onclick=()=>{const list=get('gallery',[]);p.querySelector('#saved').replaceChildren(...list.map(src=>{let img=document.createElement('img');img.src=src;img.alt='Saved drawing';return img}));if(!list.length)toast('Save a picture first!')};drawPic();select()}
+cv.onpointerdown=e=>{if(loadingPage)return;cv.setPointerCapture(e.pointerId);snapshot();const q=pos(e);changed=true;$('artStatus').textContent='';if(tool==='fill'){fill(q.x,q.y);sound('pop')}else if(tool==='sticker'){ctx.font='48px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(stickers[sticker],q.x,q.y);sound('pop')}else{drawing=true;last=q;stroke(q,q)}};cv.onpointermove=e=>{if(drawing){let q=pos(e);stroke(last,q);last=q}};cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+ $('undo').onclick=()=>{if(loadingPage)return;const im=history.pop();if(im){ctx.putImageData(im,0,0);changed=true}};
+ $('clear').onclick=()=>{if(loadingPage)return;snapshot();changed=true;drawPic()};
+ $('save').onclick=()=>saveArt();
+ renderLibrary();select();show('library');cleanup=()=>{alive=false;loadToken++;if(changed)saveArt(false)};
+}
 function dragon(p){
  const W=900,H=506;let unlocked=Math.max(1,Math.min(999,+get('dragon-level',1)||1)),level=unlocked,config,state,solution,starsAt,got,frame,alive=true,last=performance.now(),acc=0,prev=null,guide=false,guideIndex=0,particles=[],result='',voiceDone=false;
  p.innerHTML='<div class="dragon-top"><div><strong id="dragonTitle"></strong><span id="dragonTip"></span></div><label class="dragon-level-label">Level <select id="levelPicker" aria-label="Choose unlocked level"></select></label></div><canvas class="canvas-game dragon-stage" width="'+W+'" height="'+H+'" aria-label="Cut the ribbons to feed the dragon. Tap or swipe a ribbon."></canvas><div class="dragon-controls"><span class="pill" id="dlevel">☆ ☆ ☆</span>'+btn('✂️ Cut ribbon','cut','primary')+btn('💡 Show me','guide')+btn('↻ Try again','reset')+btn('Next →','next','primary')+'</div><p class="creative-hint" id="dragonStatus" aria-live="polite"></p>';
@@ -329,7 +362,7 @@ function dress(p){
  const makeSprite=(kind,n)=>Array(n).fill(studioArt('style-'+kind+'-atlas'));
  const rendered={head:makeSprite('head',6),outfit:[...makeSprite('outfit',6),...makeSprite('extra',6)],accessory:makeSprite('accessory',5)};
  const boutique=studioArt('dress-boutique'),runwayArt=studioArt('dress-runway');studioArt('studio-props');
- const spriteCache=new Map();
+ const spriteCache=new Map(),hairMaskCache=new Map();
  const handSprite=studioArt('style-hand');
  const handCache=new Map();
  function save(){put('rainbow-dress',style)}
@@ -337,12 +370,44 @@ function dress(p){
   if(category==='hair'||category==='outfit'||(category==='accessory'&&i>0)){const slot=category==='accessory'?i-1:i%6;const atlas=category==='hair'?'head':category==='outfit'&&i>=6?'extra':category;return '<span class="style-thumb style-atlas" style="background-image:url(assets/style-'+atlas+'-atlas.webp);background-position:'+(slot%3*50)+'% '+(Math.floor(slot/3)*100)+'%"></span>'}
   if(category==='scene')return '<span class="studio-scene-swatch" style="--scene-color:'+icon+'"></span>';if(category==='shoes'||category==='nails'||category==='makeup'){const prop=category==='shoes'?14:category==='nails'?13:12;return '<span class="studio-option-icon">'+studioIcon(prop)+(icon.startsWith('#')?'<i style="background:'+icon+'"></i>':'<i class="rainbow-swatch"></i>')+'</span>'}return icon.startsWith('#')?'<span class="color-dot" style="background:'+icon+'"></span>':'<span>'+icon+'</span>';
  }
+ // Flood the original brunette pixels from the crown of the head. This reaches
+ // connected front locks and bangs without picking up isolated face details.
+ function connectedHairMask(data,w,h,styleIndex){
+  if(hairMaskCache.has(styleIndex))return hairMaskCache.get(styleIndex);
+  const n=w*h,valid=new Uint8Array(n),mask=new Uint8Array(n),queue=new Int32Array(n);let start=0,end=0;
+  const eyes=dollEyes[styleIndex];
+  // Three side-swept hairstyles have a brow touching the hairline. Separate
+  // those tiny details explicitly so the front curls change color, not brows.
+  const browPolygons={
+   1:[[115,210],[118,202],[130,196],[145,191],[158,190],[162,194],[157,200],[142,201],[129,207],[120,216]],
+   3:[[150,177],[154,167],[166,159],[181,153],[192,153],[197,157],[198,163],[192,166],[179,167],[165,171],[155,177]],
+   4:[[132,185],[136,175],[147,166],[160,160],[173,158],[180,162],[180,167],[174,171],[161,173],[147,178],[137,185]]
+  };
+  const brow=browPolygons[styleIndex];
+  function inBrow(x,y){
+   if(!brow)return false;let inside=false;
+   for(let i=0,j=brow.length-1;i<brow.length;j=i++){const [xi,yi]=brow[i],[xj,yj]=brow[j];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside}
+   return inside;
+  }
+  for(let k=0;k<n;k++){
+   const i=k*4,x=k%w,y=Math.floor(k/w),r=data[i],g=data[i+1],b=data[i+2],lum=.299*r+.587*g+.114*b;
+   if(data[i+3]<20||r<g*1.02||g<b-4||r-g>72||g-b>48||lum>182)continue;
+   // Restrict the pupil/lash zones, which have a similar brown color to the hair.
+   if(eyes.some(([ex,ey])=>((x-ex)/45)**2+((y-ey)/49)**2<1)||inBrow(x,y))continue;
+   valid[k]=1;if(y<h*.32){mask[k]=1;queue[end++]=k}
+  }
+  while(start<end){const k=queue[start++],x=k%w;for(const j of [x>0?k-1:-1,x<w-1?k+1:-1,k-w,k+w]){
+   if(j>=0&&j<n&&valid[j]&&!mask[j]){mask[j]=1;queue[end++]=j}
+  }}
+  hairMaskCache.set(styleIndex,mask);return mask;
+ }
  // Recolor the rendered art only when a choice changes, preserving the fabric and skin texture.
  function tintSprite(img,kind){
   const key=kind+'|'+(kind==='head'?style.hair+'|'+style.hairColor:style.outfit+'|'+style.shoes)+'|'+style.skin;
   if(spriteCache.has(key))return spriteCache.get(key);
   const canvas=document.createElement('canvas');canvas.width=img.naturalWidth/3;canvas.height=img.naturalHeight/2;const g=canvas.getContext('2d',{willReadFrequently:true});const slot=kind==='head'?style.hair:style.outfit%6;g.drawImage(img,slot%3*canvas.width,Math.floor(slot/3)*canvas.height,canvas.width,canvas.height,0,0,canvas.width,canvas.height);
   const im=g.getImageData(0,0,canvas.width,canvas.height),d=im.data,w=canvas.width,h=canvas.height;
+  const hairMask=kind==='head'?connectedHairMask(d,w,h,style.hair):null;
   const targetSkin=[[248,204,173],[237,181,142],[216,145,96],[174,111,78],[133,80,60],[95,58,47]][style.skin];
   const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
   const hairRGB=rgb(choices.hairColor[style.hairColor][0]),shoeRGB=rgb(choices.shoes[style.shoes][0]),clamp=v=>Math.max(0,Math.min(255,v));
@@ -353,10 +418,11 @@ function dress(p){
    const facial=Math.pow((x-fx)/.28,2)+Math.pow((y-fy)/.30,2)<1.13;
    const bodyRegion=(y<.16&&x>.37&&x<.63)||(y>.15&&y<.49&&(x<.34||x>.66))||(y>.56&&y<.84&&x>.28&&x<.72);
    const isSkin=r>105&&r-gg>26&&gg-b>10&&r-b>48&&r>gg*1.10;
-   if(style.skin!==2&&isSkin&&((kind==='head'&&facial)||(kind==='body'&&bodyRegion))){
+   const isHair=kind==='head'&&(hairMask[idx]||(!facial&&r>gg*1.05&&gg>=b&&lum<150));
+   if(isHair){
+    if(style.hairColor!==0){const strength=hairMask[idx]?Math.max(.38,Math.min(1,(78-(r-gg))/17)):1;for(let j=0;j<3;j++)d[i+j]=clamp(d[i+j]*(1-strength)+(hairRGB[j]+(lum-83)*.95)*strength)}
+   }else if(style.skin!==2&&isSkin&&((kind==='head'&&facial)||(kind==='body'&&bodyRegion))){
     const base=[216,145,96];for(let j=0;j<3;j++)d[i+j]=clamp(targetSkin[j]+(d[i+j]-base[j])*.8);
-   }else if(kind==='head'&&style.hairColor!==0&&!facial&&r>gg*1.05&&gg>=b&&lum<150){
-    for(let j=0;j<3;j++)d[i+j]=clamp(hairRGB[j]+(lum-83)*.95);
    }else if(kind==='body'&&y>.815&&!(style.outfit===0&&style.shoes===1)&&!(style.outfit>=6&&style.shoes===0)&&Math.max(r,gg,b)-Math.min(r,gg,b)>27&&!(isSkin&&y<.855)){
     for(let j=0;j<3;j++)d[i+j]=clamp(shoeRGB[j]+(lum-168)*.83);
    }

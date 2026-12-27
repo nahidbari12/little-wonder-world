@@ -110,3 +110,47 @@
 @media(max-width:800px){.premium-studio .creative-grid{grid-template-columns:minmax(0,1fr);gap:12px}.premium-studio .creative-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.premium-studio .creative-options{grid-template-columns:repeat(3,minmax(0,1fr))}.premium-studio .creative-options.studio-many{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none;overflow:visible}.premium-studio .creative-side{padding:11px}.premium-pet .pet-portrait img{width:52px;height:52px}.premium-pet .pet-picker{gap:5px}.premium-pet .pet-picker .pet-portrait{min-width:55px;font-size:11px;padding:4px}.studio-main{padding:6px}.studio-scene-label{padding:3px 7px 7px}}
 @media(max-width:430px){.premium-studio .creative-options.studio-many{grid-template-columns:repeat(3,minmax(0,1fr))}.premium-studio .creative-tabs .secondary{min-height:60px}.premium-studio .photo-actions button{font-size:12px;padding:9px 11px;min-height:40px}}
 .premium-studio .creative-tabs .studio-tab-outfit{display:block;background-size:300% 200%;background-repeat:no-repeat;flex:none;filter:drop-shadow(0 2px 2px #9a78a229)}
+
+/* Magic Art Studio — picture books and a premium touch-first art desk. */
+.premium-art{max-width:1150px;padding:clamp(13px,2.5vw,25px);background:linear-gradient(160deg,#fffdf9 0%,#fff7fb 47%,#f5edff 100%);border:3px solid white;box-shadow:0 7px 0 #dfd0f1,0 20px 50px #7856a31b}
+.premium-art [hidden]{display:none!important}
+.art-library-top,.art-book-heading,.art-editor-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.art-library-top h2{font-size:clamp(26px,3.9vw,39px);font-weight:1000;letter-spacing:-1.2px;margin:0;color:#503980}
+.art-library-top p{margin:4px 0 0;color:#8a739d;font-size:15px}
+.art-top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.art-categories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:21px 0 25px}
+.art-category{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 5px 10px;min-height:106px;border:2px solid white;border-radius:20px;background:linear-gradient(150deg,#fff,var(--category));box-shadow:0 4px 0 #e4d7eb,0 6px 10px #7758900c;gap:3px;position:relative;overflow:hidden}
+.art-category>span{font-size:34px;filter:drop-shadow(0 3px 2px #71468a19)}
+.art-category strong{font-size:clamp(11px,1.4vw,15px);line-height:1.15;color:#59466e}
+.art-category small{font-size:11px;color:#8b769a}
+.art-category.active{outline:3px solid #a46fdb;outline-offset:2px;box-shadow:0 4px 0 #c9a4e5}
+.art-book-heading{margin:0 0 12px}.art-book-heading h3{margin:0;font-size:24px;font-weight:1000;color:#654587}.art-book-heading #artCount{font-size:13px;color:#9b80a8}
+.premium-art .secondary{border:2px solid #ead6ef;background:linear-gradient(#fff,#fbf0fc);box-shadow:0 3px 0 #e2ccec;border-radius:16px;color:#71518e}
+.premium-art .primary{background:linear-gradient(150deg,#ad7fe4,#7959cf);box-shadow:0 4px 0 #6042a5;font-weight:900}
+.art-books{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.art-book{display:flex;flex-direction:column;gap:5px;align-items:stretch;min-width:0;padding:7px 7px 9px;border:2px solid #fff;border-radius:20px;background:linear-gradient(#fff,#fffbff);box-shadow:0 4px 0 #e3d2ed,0 7px 18px #785a9a0e;text-align:center;transition:transform .2s}
+.art-book:hover{transform:translateY(-3px)}.art-book>img,.art-book-thumb{width:100%;aspect-ratio:1;display:block;background-size:300% 300%;background-repeat:no-repeat;object-fit:contain;background-color:#fff;border:1px solid #e9e1f0;border-radius:13px;overflow:hidden}
+.art-book strong{color:#5b4777;font-size:clamp(12px,1.4vw,16px);line-height:1.2;min-height:2.4em;display:grid;place-items:center;padding:2px}
+.art-book-play{display:block;border-radius:11px;font-size:13px;font-weight:900;color:#62417c;padding:7px 3px;background:var(--category)}
+.art-blank{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px auto 4px}.art-blank span{font-size:23px}
+.art-editor-top{margin-bottom:15px}.art-editor-top>div{flex:1;text-align:center;min-width:100px}.art-editor-top strong{font-size:clamp(17px,2.4vw,27px);line-height:1.1;color:#604283;display:block}.art-editor-top #artStatus{color:#9b72a8;font-size:12px;display:block;min-height:1em;margin-top:3px}
+.art-workspace{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(245px,1fr);gap:15px;align-items:start}
+.art-paper-wrap{padding:10px;border:2px solid #fff;border-radius:26px;background:linear-gradient(145deg,#f3d8ee,#e2d7fa);box-shadow:0 4px 0 #e3cde8;min-width:0}
+.premium-art .artwork{width:100%;border:2px solid white;border-radius:18px;box-shadow:0 5px 14px #8a64a120;margin:0}
+.art-paper-actions{display:flex;gap:8px;justify-content:center;margin:11px 0 3px}
+.art-paper-actions button{min-height:45px;padding:8px 14px;font-size:13px}
+.art-supplies{border:2px solid #fff;border-radius:23px;background:linear-gradient(145deg,#fff,#ffeff9);padding:12px;box-shadow:0 4px 0 #e6d3eb}
+.art-supplies h3{color:#75528e;font-size:16px;font-weight:900;margin:2px 0 9px}.art-supplies h3:not(:first-child){margin-top:16px}
+.art-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.art-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid #e8d8f1;border-radius:13px;background:linear-gradient(#fff,#fbecfc);box-shadow:0 3px 0 #e6d2ec;min-height:62px;padding:5px 2px;font-size:10px;color:#684c82;line-height:1.2}
+.art-tool>span{font-size:24px}.art-tool.selected{background:linear-gradient(#fff2c6,#ead7ff);outline:2px solid #9b6fd5}
+.art-palette{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;justify-items:center;padding:3px 0}
+.art-palette .swatch{width:100%;max-width:42px;height:auto;aspect-ratio:1;border:3px solid white;box-shadow:0 3px 0 #dfc8e4,inset 0 2px 5px #ffffff60}
+.art-palette .swatch.selected{outline:2px solid #8f63c6;outline-offset:2px}
+.art-size{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:12px;color:#75528e;margin-top:17px;min-height:38px}
+.art-size input{width:100%;min-width:55px;accent-color:#9b74de}.art-size span{display:block;flex:0 0 32px;height:32px;border-radius:50%;background:radial-gradient(circle,#9876d7 0 calc(var(--brush,14px)/2),#f6e7fa calc(var(--brush,14px)/2 + 1px))}
+#stickerChoices{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}#stickerChoices button{font-size:20px;padding:5px 0;min-height:37px;border-radius:10px}
+.art-saved{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.art-saved-card{padding:6px;background:#fff;border-radius:18px;box-shadow:0 4px 0 #e1d2eb}.art-saved-card img{display:block;border-color:#eee2f3}.art-empty{text-align:center;color:#897398;padding:50px 15px}
+@media(max-width:900px){.art-books{grid-template-columns:repeat(4,minmax(0,1fr))}.art-categories{grid-template-columns:repeat(3,minmax(0,1fr))}.art-category{min-height:86px;padding:7px 4px}.art-category>span{font-size:27px}}
+@media(max-width:680px){.art-workspace{grid-template-columns:1fr}.art-books{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.art-library-top .secondary,.art-book-heading .secondary{font-size:12px;padding:8px;min-height:42px}.art-book-heading h3{font-size:20px}.art-supplies{padding:12px}.art-tools{grid-template-columns:repeat(4,1fr)}.art-tool{font-size:12px}.art-palette{grid-template-columns:repeat(9,1fr);gap:6px}.art-palette .swatch{max-width:40px}.art-editor-top .secondary,.art-editor-top .primary{padding:9px 12px;min-height:42px;font-size:12px}}
+@media(max-width:390px){.art-books{grid-template-columns:repeat(2,minmax(0,1fr))}.art-palette{grid-template-columns:repeat(6,1fr)}.art-category strong{font-size:11px}}
