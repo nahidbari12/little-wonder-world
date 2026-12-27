@@ -1,8 +1,9 @@
-import {FOREST_SHIFT,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=51';
-import {BEACH_ITEMS} from './valley-beach.js?v=51';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=51';
-import {circle,overlaps,moveBody} from './valley-physics.js?v=51';
-import {tree,flowers,petModel} from './valley-art.js?v=51';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=52';
+import {FOREST_SHIFT,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=52';
+import {BEACH_ITEMS} from './valley-beach.js?v=52';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=52';
+import {circle,overlaps,moveBody} from './valley-physics.js?v=52';
+import {tree,flowers} from './valley-art.js?v=52';
 export const FOREST_KEY='wonder-valley-forest-v1';
 export const FOREST_ITEMS=[
  {id:'wood1',kind:'wood',name:'Wood',icon:'🪵',x:-5,z:-34},
@@ -39,33 +40,16 @@ export function forestScenery(){
  shiftLayout(b,colliders,mark,0,FOREST_SHIFT);for(const q of critters)colliders.push(circle(q.x,q.z,q.r,1.4,q.id));
  return{b,colliders}
 }
-export const makeWoodland=shapes=>critters.map((q,i)=>({...q,face:i*.7,walk:0,wait:.6+i*.31,goal:null,shape:shapes.find(s=>s.name===q.id)}));
+export const makeWoodland=shapes=>critters.map((q,i)=>({...q,face:i*.7,walk:0,gaitPhase:0,wait:.6+i*.31,goal:null,shape:shapes.find(s=>s.name===q.id)}));
 export function updateWoodland(herd,shapes,player,pet,dt,random=Math.random){
  for(const a of herd){const blocked=(x,z,r)=>Math.abs(x)>14.8-r||z<-50+FOREST_SHIFT+r||z>-31+FOREST_SHIFT-r||Math.hypot(x-player.x,z-player.z)<r+.6||(pet&&Math.hypot(x-pet.x,z-pet.z)<r+.4)||shapes.some(s=>s!==a.shape&&overlaps(s,x,z,r+.02));
   if(a.wait>0){a.wait-=dt;a.walk=Math.max(0,a.walk-dt*3);continue}
   if(!a.goal){for(let i=0;i<15;i++){const x=a.x+(random()-.5)*10,z=a.z+(random()-.5)*7;if(!blocked(x,z,a.r)&&Math.hypot(x-a.x,z-a.z)>1){a.goal={x,z};break}}if(!a.goal){a.wait=.8;continue}}
-  const dx=a.goal.x-a.x,dz=a.goal.z-a.z,d=Math.hypot(dx,dz);if(d<.15){a.goal=null;a.wait=.8+random()*3;continue}
-  a.face=angleLerp(a.face,Math.atan2(dx,dz),Math.min(1,dt*4));const step=Math.min(d,dt*(a.kind==='deer'?.65:.85));const m=moveBody(a,dx/d*step,dz/d*step,blocked,a.r);if(a.shape){a.shape.x=a.x;a.shape.z=a.z}a.walk=Math.min(1,a.walk+dt*3);if(m.distance<step*.2){a.goal=null;a.wait=.5+random()*1.7}
+  const dx=a.goal.x-a.x,dz=a.goal.z-a.z,d=Math.hypot(dx,dz);if(d<.15){a.walk=0;a.goal=null;a.wait=.8+random()*3;continue}
+  a.face=angleLerp(a.face,Math.atan2(dx,dz),Math.min(1,dt*4));const step=Math.min(d,dt*(a.kind==='deer'?.65:.85));const m=moveBody(a,dx/d*step,dz/d*step,blocked,a.r);if(a.shape){a.shape.x=a.x;a.shape.z=a.z}advanceAnimalGait(a,m.distance,dt,a.kind==='deer'?.56:.40);if(m.distance<step*.2){a.goal=null;a.wait=.5+random()*1.7}
  }
 }
-function eyes(b,p,y,z,r){for(let s of [-1,1]){S(b,'#fff9e8',s*r,y,z,.095,.12,.06,p);S(b,'#4b3533',s*r,y,z+.05,.065,.085,.035,p);S(b,'#fff',s*r-.016,y+.035,z+.077,.023,.025,.012,p)}}
-function woodlandAnimal(b,a,t){
- const bounce=Math.abs(Math.sin(t*7))*a.walk*(a.kind==='rabbit'?.12:.045);D(b,[.25,.39,.24,.14],a.x,a.z,a.r,a.r*.7,.065);
- if(a.kind==='rabbit'){petModel(b,a.x,bounce,a.z,a.face,{animal:2,style:5},t,a.walk,0,0);return}
- const p=group(null,a.x,bounce,a.z,a.face),deer=a.kind==='deer',col=deer?'#c99d76':'#c68b63',cream='#f7e1bd';
- if(deer){
-  S(b,col,0,.65,-.14,.38,.33,.57,p);S(b,cream,0,.55,.15,.31,.22,.29,p);
-  for(const side of [-1,1])for(const z of [-.38,.29]){let k=Math.sin(t*7+side+z*5)*a.walk*.10;S(b,col,side*.23,.29,z+k,.10,.28,.10,p);S(b,'#90664f',side*.23,.083,z+k,.107,.075,.12,p)}
-  S(b,col,0,1.00,.31,.22,.36,.24,p);S(b,col,0,1.26,.47,.30,.30,.29,p);S(b,cream,0,1.12,.69,.20,.13,.12,p);
-  for(const s of [-1,1]){S(b,col,s*.29,1.49,.42,.16,.25,.10,p,-s*.65);S(b,'#efbcab',s*.29,1.50,.49,.08,.15,.04,p,-s*.65);for(let j=0;j<3;j++)S(b,'#f9e7ca',s*.31,.75+(j%2)*.09,-.35+j*.22,.055,.05,.035,p)}
-  eyes(b,p,1.32,.72,.13);S(b,'#704b40',0,1.16,.79,.065,.05,.046,p);S(b,cream,0,.74,-.65,.13,.17,.12,p);
- }else{
-  S(b,col,0,.43,-.05,.26,.34,.32,p);S(b,cream,0,.39,.19,.18,.24,.14,p);
-  const tail=group(p,0,.35,-.27,Math.sin(t*2)*.16,0,Math.sin(t*2)*.1);S(b,'#b57950',0,.28,-.14,.23,.40,.24,tail);S(b,'#d7a374',0,.48,-.20,.21,.32,.21,tail);
-  for(const s of [-1,1]){S(b,col,s*.17,.12,.1+Math.sin(t*7+s)*a.walk*.09,.11,.12,.15,p);S(b,col,s*.19,.47,.15,.10,.19,.10,p);S(b,col,s*.20,.99,.04,.10,.17,.085,p);S(b,'#efb8a9',s*.20,.99,.10,.055,.08,.04,p)}
-  S(b,col,0,.79,.15,.30,.29,.27,p);S(b,cream,0,.67,.33,.23,.14,.12,p);eyes(b,p,.82,.38,.12);S(b,'#825744',0,.70,.46,.053,.045,.042,p);
- }
-}
+function woodlandAnimal(b,a,t){const n=Number(a.id.split(' ').at(-1))||0;animalModel(b,{...a,memberIndex:n%2,scale:a.kind==='squirrel'?.85:a.kind==='rabbit'?.93:1},t+n*.41)}
 export function drawForest(b,t,player,state,herd){if(Math.hypot(player.x-FOREST.x,player.z-FOREST.z)>30)return;for(const q of FOREST_ITEMS){if(q.district==='beach'||state.ready[q.id]>Date.now())continue;D(b,'#e8dda6',q.x,q.z,.52,.40,.064);if(q.kind==='wood'){for(let j=0;j<3;j++){part(b,'cylinder','#b88658',q.x+(j-1)*.19,.18+(j===1?.10:0),q.z,.12,.28,.12,0,Math.PI/2);S(b,'#e6c393',q.x+(j-1)*.19,.18+(j===1?.10:0),q.z+.28,.10,.10,.025)}}else for(let j=0;j<4;j++){let x=q.x+Math.sin(j*2.4)*.23,z=q.z+Math.cos(j*2.4)*.18;S(b,q.kind==='acorn'?'#b57f52':'#967350',x,.16,z,.10,.13,.10);S(b,'#d4ae78',x,.23,z,.11,.065,.11)}part(b,'star','#ffe7a1',q.x,.65+Math.sin(t*2+q.x)*.08,q.z,.12,.12,.12,t)}
  for(const a of herd)if(Math.hypot(a.x-player.x,a.z-player.z)<23)woodlandAnimal(b,a,t);
 }

@@ -1,6 +1,7 @@
-import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=51';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=51';
-import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=51';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=52';
+import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=52';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=52';
+import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=52';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-9,maxX:19,minZ:21+FARM_DZ,maxZ:33+FARM_DZ};
@@ -35,7 +36,7 @@ export const HERD=ANIMALS.flatMap((q,i)=>[0,...(i<2?[-1.45,1.45]:[1.9])].map((of
 // Local-only roaming state; no save migration necessary. The bodies are the
 // same mutable shape objects used by player collision, not ghost obstacles.
 export function makeFarmHerd(shapes){
- return HERD.map((q,i)=>({...q,face:((i*1.7)%6.28),walk:0,grazing:0,wait:.2+(i%5)*.38,goal:null,shape:shapes.find(s=>s.name==='farm '+q.member)}))
+ return HERD.map((q,i)=>({...q,face:((i*1.7)%6.28),walk:0,gaitPhase:0,grazing:0,wait:.2+(i%5)*.38,goal:null,shape:shapes.find(s=>s.name==='farm '+q.member)}))
 }
 export function updateFarmHerd(herd,shapes,player,pet,dt,paused=false,random=Math.random){
 
@@ -46,11 +47,11 @@ export function updateFarmHerd(herd,shapes,player,pet,dt,paused=false,random=Mat
   if(a.wait>0){a.wait-=dt;a.walk=Math.max(0,a.walk-dt*4);a.grazing=Math.min(1,a.grazing+dt*.8);continue}
   if(!a.goal){for(let n=0;n<12;n++){const x=a.x+(random()-.5)*8,z=a.z+(random()-.5)*6;if(!blocked(x,z,a.r)&&Math.hypot(x-a.x,z-a.z)>1){a.goal={x,z};break}}if(!a.goal){a.wait=1+random()*2;continue}}
   const dx=a.goal.x-a.x,dz=a.goal.z-a.z,d=Math.hypot(dx,dz);
-  if(d<.18){a.goal=null;a.wait=1.2+random()*3.5;continue}
+  if(d<.18){a.walk=0;a.goal=null;a.wait=1.2+random()*3.5;continue}
   a.face=angleLerp(a.face,Math.atan2(dx,dz),Math.min(1,dt*3.4));const step=Math.min(d,dt*(a.speciesIndex<2?.65:.46));
   const result=moveBody(a,dx/d*step,dz/d*step,blocked,a.r);
   if(a.shape){a.shape.x=a.x;a.shape.z=a.z}
-  a.grazing=Math.max(0,a.grazing-dt*2);a.walk=Math.min(1,a.walk+dt*2);
+  a.grazing=Math.max(0,a.grazing-dt*2);advanceAnimalGait(a,result.distance,dt,a.speciesIndex<2?.39:.56);
   if(result.distance<step*.2){a.goal=null;a.wait=.5+random()*1.8}
  }
 }
@@ -113,21 +114,14 @@ export function makeBarnRoom(){
  C(b,null,'#b58a60',4.75,.52,1.25,.42,.52);C(b,null,'#f5ce74',4.75,1.18,1.25,.30,.18);S(b,null,'#e5b559',4.75,.99,1.25,.10,.11,.10);colliders.push(circle(4.75,1.25,.45,1.5,'bell stand'));
  return {b,colliders,acts};
 }
-function eyes(b,p,y,z,spread,t,s=1){let blink=Math.sin(t*1.53)>.985?.15:1;for(const side of [-1,1]){S(b,p,'#fff9ed',side*spread,y,z,.14*s,.17*s*blink,.072*s);S(b,p,'#5b3c35',side*spread,y,z+.052*s,.10*s,.12*s*blink,.047*s);S(b,p,'#28222a',side*spread,y,z+.083*s,.064*s,.087*s*blink,.025*s);S(b,p,'#fff',side*spread-.03*s,y+.045*s*blink,z+.105*s,.025*s,.028*s*blink,.012*s);S(b,p,'#f5aeb1',side*spread*1.38,y-.17*s,z-.04,.085*s,.043*s,.028*s)}}
 export function drawFarm(b,t,player,happy={},herd=HERD,farm=null){
  if(farm&&Math.hypot(player.x-FARM.x,player.z-FARM.z)<28){for(const c of FARM_CROPS){const g=Math.min(1,Math.max(.15,1-(farm.cropAt[c.id]-Date.now())/FARM_REGROW));for(let j=0;j<6;j++){const xx=c.x+(j%3-1)*.50,zz=c.z+(j<3?-.29:.29),h=.18+.40*g;if(c.id==='carrot'){S(b,null,c.color,xx,.23,zz,.085*g,.08*g,.085*g)}else C(b,null,'#83b76b',xx,.18+h*.45,zz,.025,h*.45);for(const side of [-1,1])S(b,null,'#7db66e',xx+side*.08*g,.23+h*.43,zz,.11*g,.035,.045,0,0,side*.4);if(c.id==='wheat'||c.id==='corn')S(b,null,c.color,xx,.21+h,zz,.065*g,.16*g,.065*g,0,0,Math.sin(t+j)*.10);if(c.id==='berry')for(let k=0;k<2;k++)S(b,null,c.color,xx+(k-.5)*.09,.25+h*.5,zz,.062*g,.07*g,.062*g)}}}
 
- for(const a of herd){const i=a.speciesIndex;const tick=t+a.memberIndex*.71;if(Math.hypot(player.x-a.x,player.z-a.z)>20)continue;const yaw=a.face??Math.atan2(player.x-a.x,player.z-a.z);const opt=Math.max(happy[a.member]||0,happy[a.id]||0)>performance.now(),bounce=opt?Math.abs(Math.sin(t*6))*.07:Math.abs(Math.sin(tick*6))*(a.walk||0)*.035,base=group(null,a.x,bounce-(i===1?.16:0),a.z,yaw,0,Math.sin(tick*1.8+i)*.018);part(b,'shadow',[.2,.4,.23,.15],a.x,i===1?.094:.073,a.z,a.r,.01,a.r*.8);if(i===1){for(let j=0;j<2;j++)D(b,'#b6e6dc',a.x-Math.sin(yaw)*(.55+j*.26),a.z-Math.cos(yaw)*(.55+j*.26),.22+j*.07,.10,.10)}
- const bird=i<2,head=group(base,0,0,0,0,Math.sin(tick*1.7+i)*.035+(a.grazing||0)*.11);if(bird){const col=i===0?(a.memberIndex===1?'#ffe9a4':'#f6d77a'):(a.memberIndex===1?'#ffdfa1':'#fff5db');S(b,base,col,0,.43,-.11,.40,.38,.54);S(b,head,col,0,.93,.24,.37,.39,.35);for(let side of [-1,1]){S(b,base,col,side*.34,.46,-.15,.115,.22,.32,0,0,side*(.2+Math.sin(t*2)*.12));S(b,base,'#edaa59',side*.16,.09+Math.max(0,Math.sin(tick*7+side*1.6))*(a.walk||0)*.08,.14+Math.sin(tick*7+side*1.6)*(a.walk||0)*.13,.13,.075,.22)}S(b,head,'#e9a14f',0,.79,.56,i===1?.21:.13,.085,.16);eyes(b,head,1.01,.52,.16,tick+i,.73);if(i===0){for(let j=0;j<3;j++)S(b,head,'#efad58',0,1.30-j*.035,-.05+j*.095,.075,.12,.075)}else S(b,base,col,0,.53,-.55,.23,.19,.19);continue}
- const col=i===2?(a.memberIndex?'#e5e0d3':'#f7ead8'):i===3?'#fff3e3':i===4?(a.memberIndex?'#f7b8c5':'#ec9fb5'):(a.memberIndex?'#aa7756':'#c68b61'),dark=i===3?'#584a4b':i===5?'#8e5d46':'#ac7e78';const h=i===5?1.18:.88;S(b,base,col,0,.61,-.21,.52,.47,.69);
- for(const side of [-1,1])for(const z of [-.48,.27]){const stride=Math.sin(tick*6+side*(z<0?1.6:-1.6))*(a.walk||0)*.15;S(b,base,col,side*.31,.28,z+stride,.16,.28,.17);S(b,base,dark,side*.31,.10,z+.04+stride,.163,.095,.18)}
- if(i===2){for(let n=0;n<13;n++){const ang=n*2.4;S(b,base,'#fff4df',Math.cos(ang)*.38,.69+Math.sin(n*1.7)*.17,-.22+Math.sin(ang)*.49,.26,.26,.27)}}
- if(i===3){S(b,base,dark,-.39,.69,-.32,.145,.30,.36);S(b,base,dark,.34,.69,.12,.20,.25,.20)}
- if(i===4){for(let j=0;j<3;j++)S(b,base,'#bd8c76',Math.cos(j*2.4)*.38,.45+(j%2)*.11,-.32+Math.sin(j*2.4)*.32,.12,.075,.10)}const headY=h+.15;S(b,head,col,0,headY,.44,.43,.42,.39);for(const side of [-1,1]){S(b,head,col,side*.37,headY+.14,.32,.18,.25,.12,0,0,-side*(i===2?1.10:.5));S(b,head,'#efb4b4',side*.38,headY+.16,.405,.092,.15,.048,0,0,-side*.5)}
- if(i===3){for(const side of [-1,1])S(b,head,'#e4c59c',side*.25,headY+.36,.39,.083,.15,.085,0,0,-side*.24)}
- if(i===5){for(let k=0;k<5;k++)S(b,head,'#f1cc8f',Math.sin(k*.6)*.11,headY+.36-k*.08,.43,.15,.18,.14);S(b,base,'#e5bd86',0,.48,-.87,.16,.39,.16,0,.2,Math.sin(t*2)*.19)}
- if(i===2)for(let k=0;k<5;k++)S(b,head,'#fff4e5',Math.cos(k*1.4)*.21,headY+.31,Math.sin(k*1.4)*.21+.39,.16,.16,.15);
- const muzzle=i===2?'#e1baa8':i===3?'#eeb3bb':i===4?'#f6bac9':'#e7b990';S(b,head,muzzle,0,headY-.16,.77,i===4?.25:.29,.17,.16);for(const side of [-1,1])S(b,head,'#a47471',side*.085,headY-.13,.91,.033,.039,.017);eyes(b,head,headY+.08,.746,.19,tick+i,.82);
- if(opt){S(b,null,'#f9bdd0',a.x,headY+.8+Math.sin(t*3)*.08,a.z,.10,.10,.10)}
+ for(const a of herd){
+  if(Math.hypot(player.x-a.x,player.z-a.z)>20)continue;
+  const tick=t+a.memberIndex*.71,yaw=a.face??Math.atan2(player.x-a.x,player.z-a.z),opt=Math.max(happy[a.member]||0,happy[a.id]||0)>performance.now();
+  animalModel(b,{...a,face:yaw},tick);
+  if(a.id==='duck')for(let j=0;j<2;j++)D(b,'#b6e6dc',a.x-Math.sin(yaw)*(.55+j*.26),a.z-Math.cos(yaw)*(.55+j*.26),.22+j*.07,.10,.10);
+  if(opt)part(b,'star','#ffdf94',a.x,a.id==='pony'?2.04:1.70,a.z,.10,.10,.10,t);
  }
 }

@@ -1,11 +1,12 @@
-import {FOREST_SHIFT} from './valley-layout.js?v=51';
-import {makeBarnRoom} from './valley-farm.js?v=51';
-import {makeCloudGarden} from './wonder-story.js?v=51';
+import {animalModel} from './valley-animals.js?v=52';
+import {FOREST_SHIFT} from './valley-layout.js?v=52';
+import {makeBarnRoom} from './valley-farm.js?v=52';
+import {makeCloudGarden} from './wonder-story.js?v=52';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=51';
-import {rect,circle,makeCollision} from './valley-physics.js?v=51';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=51';
-import {makeIsland,drawIsland} from './valley-life.js?v=51';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=52';
+import {rect,circle,makeCollision} from './valley-physics.js?v=52';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=52';
+import {makeIsland,drawIsland} from './valley-life.js?v=52';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -153,7 +154,7 @@ export function makeRoom(id,decor={}){
 export function vehicleMesh(b,id,x,y,z,angle,t,walk){
  if(id==='walk'||id==='swim')return;
  const p=group(null,x,y,z,angle),P=(m,c,X,Y,Z,a,h,d,r=0,pitch=0,roll=0)=>part(b,m,c,X,Y,Z,a,h,d,r,pitch,roll,p);
- if(id==='pony'){P('silk','#d7a783',0,.57,0,.39,.36,.65);P('silk','#eac39b',0,.95,.43,.22,.48,.27);P('silk','#ebc59f',0,1.23,.61,.28,.28,.33);P('silk','#f5dbbe',0,1.12,.86,.26,.16,.17);for(let s of [-1,1]){P('silk','#bf916e',s*.17,1.49,.57,.09,.17,.08);P('silk','#4b3b47',s*.245,1.29,.7,.043,.055,.04);for(let a of [-1,1])P('silk','#d5a17f',s*.26,.29,a*.39,.10,.29,.10,0,Math.sin(t*9+s+a)*walk*.26)}P('silk','#b88a70',0,.75,-.55,.11,.38,.12,0,.4);P('silk','#c0a5e6',0,.80,-.08,.40,.12,.38);return}
+ if(id==='pony'){animalModel(b,{kind:'pony',x,y,z,face:angle,walk,gaitPhase:(t*2)%1,saddle:true,scale:.92},t);return}
  if(id==='boat'){P('silk','#d4a87b',0,.10,0,.65,.23,1.13);P('silk','#fff0d8',0,.29,0,.62,.08,1.03);P('box','#e5c09a',0,.37,.1,.51,.06,.25);P('cylinder','#e0bf91',.50,.59,.05,.035,.35,.035,0,0,.25);P('silk','#c2a2e6',.66,.88,.05,.07,.27,.23,0,0,.25);return}
  if(id==='cart'){P('box','#b5d9d1',0,.28,0,.57,.20,.78);P('silk','#f3d9be',0,.58,-.22,.52,.19,.35);P('box','#8dbab9',0,.61,.50,.51,.29,.15);for(let side of [-1,1]){for(let z of [-.58,.58])P('silk','#65596b',side*.58,.23,z,.13,.24,.24);P('box','#eadbc4',side*.52,.89,-.53,.04,.55,.045)}P('box','#e5b8db',0,1.45,0,.67,.06,.85);P('silk','#efcf9a',0,.9,.44,.22,.06,.20);return}
  if(id==='train'){P('silk','#a7cce8',0,.35,0,.52,.28,.83);P('silk','#d3b5e8',0,.61,.42,.40,.35,.38);P('cylinder','#f6ce93',0,.99,.49,.12,.20,.12);P('box','#ffefcc',0,.58,-.38,.45,.07,.29);for(let z of [-.58,.05,.58])for(let s of [-1,1])P('silk','#776890',s*.49,.21,z,.12,.21,.21);return}
