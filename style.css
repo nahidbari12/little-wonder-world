@@ -407,3 +407,9 @@ html.valley-viewport-lock .valley-modal-card{max-height:100%;max-width:100%;min-
 .aquarium-mode .adventure-ambient,.aquarium-mode #adventureAnimals,.aquarium-mode #adventureDecor,.aquarium-mode #adventureFX,.aquarium-mode .adventure-light{clip-path:polygon(16% 3.5%,84% 3.5%,87% 8%,91% 15%,93.2% 25%,94.3% 40%,94% 55%,91% 70%,87% 82%,82% 91%,77% 96.5%,23% 96.5%,18% 91%,13% 82%,9% 70%,6% 55%,5.7% 40%,6.8% 25%,9% 15%,13% 8%)}
 .aquarium-mode .adventure-light{animation:none;opacity:.65}
 .aquarium-mode .adventure-swimmer{filter:drop-shadow(0 3px 4px #20658525)}
+
+/* Child-friendly app interaction: suppress Safari's selection handles, Look Up,
+   image callouts and native dragging, including dialogs appended outside #app. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body img,body svg,body canvas{-webkit-user-drag:none}
+body :is(input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="password"],input[type="number"],textarea,[contenteditable="true"],[contenteditable="plaintext-only"]),body :is([contenteditable="true"],[contenteditable="plaintext-only"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}

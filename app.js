@@ -1,9 +1,11 @@
+import {installInteractionGuard} from './interaction-guard.js?v=36';
 import {tankPosition,tankHome,AQUARIUM_SCALE} from './aquarium-layout.js?v=35';
 import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,freshBake,bakeStep} from './bakery-flow.js?v=35';
 import {mountValley} from './valley.js?v=34';
 import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');
+installInteractionGuard(document);
 // Profile 1 retains the legacy storage keys so existing artwork, stars and looks stay intact.
 const rawGet=(k,d)=>{try{return JSON.parse(localStorage.getItem('lww-'+k))??d}catch{return d}};
 const rawPut=(k,v)=>{try{localStorage.setItem('lww-'+k,JSON.stringify(v));return true}catch{return false}};
