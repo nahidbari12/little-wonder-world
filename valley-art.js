@@ -1,4 +1,4 @@
-import {FARM,farmScenery} from './valley-farm.js?v=39';
+import {FARM,farmScenery} from './valley-farm.js?v=40';
 import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=34';
 import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
