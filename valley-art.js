@@ -1,11 +1,11 @@
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=49';
-import {finaleScenery} from './valley-finale.js?v=49';
-import {beachScenery,beachContains} from './valley-beach.js?v=49';
-import {forestScenery} from './valley-forest.js?v=49';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=49';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=49';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=49';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=49';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=50';
+import {finaleScenery} from './valley-finale.js?v=50';
+import {beachScenery,beachContains} from './valley-beach.js?v=50';
+import {forestScenery} from './valley-forest.js?v=50';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=50';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=50';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=50';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=50';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -287,6 +287,28 @@ export function buildWorld(){
  colliders.push({kind:"coast",name:"ocean water",x:0,z:0,rx:0,rz:0,h:0});const farm=farmScenery(),forest=forestScenery(),beach=beachScenery(),finale=finaleScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k],...beach.b[k],...finale.b[k]);colliders.push(...farm.colliders,...forest.colliders,...beach.colliders,...finale.colliders);
  return {b,colliders};
 }
+// Original four-wing butterfly, with a slender body and paired hinged wings.
+// All wildlife shares this model, including collectible species and ambient insects.
+export function butterflyFlight(x,z,t,seed=0,range=1.5){
+ const a=t*(.43+(seed%3)*.045)+seed*1.91,b=t*.77+seed*.83,dx=Math.cos(a)*(.43+(seed%3)*.045)*range+.18*Math.cos(b)*.77,dz=-Math.sin(a)*(.43+(seed%3)*.045)*range*.72+.17*Math.cos(b*.82)*.6314;
+ return {x:x+Math.sin(a)*range+.18*Math.sin(b),z:z+Math.cos(a)*range*.72+.17*Math.sin(b*.82),y:1.02+.24*Math.sin(b)+.13*Math.sin(t*2.1+seed),yaw:Math.atan2(dx,dz)};
+}
+export function butterflyModel(b,x,y,z,yaw,col,t,size=.40,seed=0){
+ const g=group(null,x,y,z,yaw,.10+.10*Math.sin(t*2+seed),Math.sin(t*2.5+seed)*.12,size),flap=.44+.68*Math.sin(t*10+seed*2.4),edge='#654868',body='#51415c';
+ for(const side of [-1,1]){
+  const w=group(g,0,0,0,0,0,side*flap);
+  for(const [mesh,isHind] of [['wingLower',true],['wingUpper',false]]){
+   part(b,mesh,edge,0,-.004,0,side,1,1,0,0,0,w);
+   part(b,mesh,isHind?shade(col,.84):col,side*.045,.019,isHind?-.025:.024,side*.87,1,.87,0,0,0,w);
+  }
+  S(b,w,'#fff4de',side*.69,.037,.25,.105,.016,.078);
+  S(b,w,'#fff4de',side*.47,.037,-.35,.085,.016,.075);
+  S(b,w,edge,side*.69,.054,.25,.043,.012,.035);
+  const antenna=group(g,side*.04,.055,.22,0,-.85,-side*.38);
+  C(b,antenna,body,0,.105,0,.016,.105,.016);S(b,antenna,body,0,.22,0,.031,.03,.031);
+ }
+ S(b,g,body,0,.035,-.07,.063,.06,.25);S(b,g,body,0,.045,.19,.079,.073,.080);
+}
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  // Garden progression is visible even when no menu is open.
  GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(!stage)return;const spec=visual[i]||{id:'sunflower',color:'#f3bf76',progress:1};const growth=stage===1?.24:stage===2?.27+spec.progress*.65:1;for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55),h=.38+growth*.38,sway=Math.sin(t*2+j)*.045*growth;C(b,null,'#6ebd75',x,.32+growth*.21,z,.027,growth*.22,.027);S(b,null,'#87c984',x-.10*growth,h-.15,z,.15*growth,.045,.09*growth,0,0,.5);S(b,null,'#8dd391',x+.10*growth,h-.12,z,.15*growth,.045,.09*growth,0,0,-.35);if(stage>=2){const a=.12*growth;if(spec.id==='carrot'){K(b,null,spec.color,x,.37,z,.13*growth,.18*growth,.13*growth,0,Math.PI,0)}else if(spec.id==='strawberry'||spec.id==='blueberry'){for(let k=0;k<3;k++)S(b,null,spec.color,x+(k-1)*.095*growth,h-.06,z+.08,a,a*1.1,a)}else if(spec.id==='tulip'){for(let k=0;k<3;k++)H(b,null,spec.color,x+sway+Math.sin(k*2.1)*a*.5,h,z+Math.cos(k*2.1)*a*.5,a*.66,a*1.2,a*.66)}else if(stage===3)flower(b,null,x+sway,h+.08,z,spec.color,.16);else H(b,null,spec.color,x+sway,h,z,a*.7,a*.8,a*.7)}}});
@@ -298,7 +320,7 @@ export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  // Little fountain droplets, pond ripples and floating butterflies.
  for(let i=0;i<6;i++){const a=i*TAU/6,r=.40+.08*Math.sin(t*4+i);S(b,null,'#b0e6ee',Math.cos(a)*r,1.28+Math.abs(Math.sin(t*3+i))*.40,Math.sin(a)*r,.052,.085,.052)}
  for(let i=0;i<5;i++){const a=t*.27+i*2.2,x=20+Math.sin(a)*2.7,z=-12+Math.cos(a)*2.3;S(b,null,'#c2ecf0',x,.065,z,.20,.015,.065)}
- for(let i=0;i<6;i++){const x=Math.sin(t*.58+i*2)*5-19,z=Math.cos(t*.48+i*1.9)*5-12,y=.85+Math.sin(t*2+i)*.20;const q=group(null,x,y,z,t*.8+i);for(let s of [-1,1])S(b,q,i%2?'#e8a9cb':'#f4d990',s*.115,0,0,.13,.055,.10,0,0,s*Math.sin(t*12)*.6);S(b,q,'#a9869d',0,0,0,.035,.055,.10)}
+ // Ambient butterflies are rendered by atmosphere() in world-space patches.
  if(fish.stage){const bob=fish.stage===2?.18+Math.sin(t*15)*.10:.12+Math.sin(t*3)*.04;C(b,null,'#fff2d5',21,bob,-10.7,.10,.10,.10);S(b,null,'#f5a0a9',21,bob+.095,-10.7,.11,.09,.11)}
  for(const a of particles)star(b,null,a.col,a.x,a.y,a.z,a.size,a.spin+t*2);
 }

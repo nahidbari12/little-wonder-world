@@ -93,3 +93,28 @@ export function petPaw(g,side,front){
  const s=(u-stance)/(1-stance);
  return {offset:mix(-reach,reach,smooth(s))*g.weight,lift:Math.sin(Math.PI*s)*.13*g.weight};
 }
+
+// A pet explores one reachable stop at a time. Pauses are deliberate, and
+// the target stays fixed until arrival/timeout rather than orbiting its owner.
+export const makePetRoam=()=>({anchor:null,target:null,until:0,stops:0,mode:'pause'});
+export function petRoamTarget(r,player,pet,now,enabled,reachable,random=Math.random){
+ if(!enabled){r.anchor=null;r.target=null;r.stops=0;return null}
+ const d=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ if(!r.anchor||d(r.anchor,player)>.55){
+  r.anchor={x:player.x,z:player.z};r.target=null;r.until=now+500+random()*1000;r.stops=0;r.mode='pause';
+ }
+ if(r.target){
+  if(d(r.target,pet)>.26&&now<r.until&&reachable(r.target))return {target:r.target,mode:'walk'};
+  r.target=null;r.mode='pause';r.until=now+1100+random()*2600;
+ }
+ if(now<r.until)return {target:null,mode:r.mode};
+ const returning=r.stops>=3||d(pet,player)>3.5;
+ for(let i=0;i<14;i++){
+  const angle=random()*Math.PI*2,rad=returning?1.18+random()*.42:1.65+random()*1.65;
+  const q={x:r.anchor.x+Math.cos(angle)*rad,z:r.anchor.z+Math.sin(angle)*rad};
+  if(d(q,pet)<.85||!reachable(q))continue;
+  r.target=q;r.until=now+6500;r.stops=returning?0:r.stops+1;r.mode='walk';
+  return {target:q,mode:'walk'};
+ }
+ r.mode='pause';r.until=now+1400;return {target:null,mode:'pause'};
+}

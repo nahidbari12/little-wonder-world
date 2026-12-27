@@ -1,11 +1,11 @@
-import {FOREST_SHIFT} from './valley-layout.js?v=49';
-import {makeBarnRoom} from './valley-farm.js?v=49';
-import {makeCloudGarden} from './wonder-story.js?v=49';
+import {FOREST_SHIFT} from './valley-layout.js?v=50';
+import {makeBarnRoom} from './valley-farm.js?v=50';
+import {makeCloudGarden} from './wonder-story.js?v=50';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=49';
-import {rect,circle,makeCollision} from './valley-physics.js?v=49';
-import {flower,petModel,avatar} from './valley-art.js?v=49';
-import {makeIsland,drawIsland} from './valley-life.js?v=49';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=50';
+import {rect,circle,makeCollision} from './valley-physics.js?v=50';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=50';
+import {makeIsland,drawIsland} from './valley-life.js?v=50';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -164,7 +164,15 @@ export function atmosphere(b,t,state,player,indoor=false){
  if(indoor)return;
  const colors=[['#e8b0cf','#f7d991'],['#f5df8c','#e9afc4'],['#e8ae79','#f2cc91'],['#f7f4ff','#d3e5f8']][state.season];
  // Near-field fluttering wildlife and seasonal petals/rain; cap instances for iPads.
- for(let i=0;i<10;i++){const a=t*.28+i*2.4,x=player.x+Math.cos(a)*((i%4)+2.4),z=player.z+Math.sin(a)*((i%3)+2.5),y=.55+.26*Math.sin(t*2+i)+i%3*.25;for(let side of [-1,1])ball(b,colors[i%2],x+side*.10,y,z,.11,.045,.075,a,0,side*Math.sin(t*12+i)*.75);ball(b,'#81718b',x,y,z,.025,.025,.11,a)}
+ // Sparse, world-anchored butterflies: they fly on their own instead of
+ // moving along with the player's camera. Nearby cells stream in/out.
+ const gx=Math.floor(player.x/7),gz=Math.floor(player.z/7);
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+  const ix=gx+i,iz=gz+j,seed=((ix*73+iz*131)%997+997)%997;
+  const pos=butterflyFlight(ix*7+3.5+Math.sin(seed*1.7)*1.4,iz*7+3.5+Math.cos(seed*2.1)*1.4,t,seed,1.35);
+  if(Math.hypot(pos.x-player.x,pos.z-player.z)>10)continue;
+  butterflyModel(b,pos.x,pos.y,pos.z,pos.yaw,colors[seed%2],t,.34+(seed%3)*.035,seed);
+ }
  if(state.weather)for(let i=0;i<30;i++){let x=player.x+Math.sin(i*139.1)*7,z=player.z+Math.cos(i*73.2)*7,y=(((i*.71-t*(state.weather===1?2.6:.6))%5)+5)%5;ball(b,state.weather===1?'#b4d9eb':'#fff8f2',x,y,z,state.weather===1?.014:.035,state.weather===1?.10:.035,.025)}
  for(const q of FINDS)if(!state.finds.includes(q.id)){shadow(b,q.x,q.z,.33,.26);star(b,q.col,q.x,.7+.13*Math.sin(t*2),q.z,.26,t*.9);ball(b,'#fff9df',q.x,.98,q.z,.06,.06,.06)}
 

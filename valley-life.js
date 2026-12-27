@@ -1,8 +1,8 @@
-import {FOREST_SHIFT,PLAY_DX,GARDEN_DX} from './valley-layout.js?v=49';
+import {FOREST_SHIFT,PLAY_DX,GARDEN_DX} from './valley-layout.js?v=50';
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
-import {batch,part,group,clamp} from './valley-engine.js?v=49';
-import {circle,rect} from './valley-physics.js?v=49';
-import {avatar,petModel,flower} from './valley-art.js?v=49';
+import {batch,part,group,clamp} from './valley-engine.js?v=50';
+import {circle,rect} from './valley-physics.js?v=50';
+import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=50';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
@@ -56,7 +56,7 @@ export function dayKey(date=new Date()){return [date.getFullYear(),date.getMonth
 export function nextGift(life,date=new Date()){if(life.giftDate===dayKey(date))return null;const daily=GIFTS.filter(q=>!q.exclusive);return daily.find(q=>!life.gifts.includes(q.id))||daily[(date.getDate()-1)%daily.length]}
 export function seedById(id){return SEEDS.find(q=>q.id===id)||SEEDS[0]}
 export function cropProgress(life,i,at=Date.now()){return clamp(1-(life.cropAt[i]-at)/seedById(life.seed[i]).time,0,1)}
-export function butterflyPos(q,t){const i=BUTTERFLIES.indexOf(q),a=t*.82+i*2;return {x:q.x+Math.sin(a)*.46,z:q.z+Math.cos(a)*.36,y:.9+Math.sin(t*2+i)*.17}}
+export function butterflyPos(q,t){return butterflyFlight(q.x,q.z,t,BUTTERFLIES.indexOf(q),.46)}
 const box=(b,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0,p=null)=>part(b,'box',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const ball=(b,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0,p=null)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const cyl=(b,c,x,y,z,r,h,d=r,yaw=0,pitch=0,roll=0,p=null)=>part(b,'cylinder',c,x,y,z,r,h,d,yaw,pitch,roll,p);
@@ -64,7 +64,7 @@ const disc=(b,c,x,z,r,d=r,y=.035)=>part(b,'disc',c,x,y,z,r,.012,d);
 const star=(b,c,x,y,z,r,yaw=0)=>part(b,'star',c,x,y,z,r,r,r,yaw);
 const colors=['#f3b2cb','#c1afea','#a5dac3','#f7d58b','#9ad0e8','#fff0d0'];
 function chest(b,x,z,col='#f6c987'){box(b,'#c99067',x,.25,z,.47,.24,.32);box(b,col,x,.54,z,.5,.11,.35);box(b,'#fff1be',x,.43,z+.34,.095,.12,.035);star(b,'#fff8db',x,.43,z+.38,.075)}
-function butterfly(b,q,t){const p=butterflyPos(q,t),g=group(null,p.x,p.y,p.z,t*.6);for(let s of [-1,1]){const a=s*Math.sin(t*9)*.75;ball(b,q.color,s*.19,.035,0,.23,.055,.16,0,0,a,g);ball(b,q.color,s*.13,-.02,.12,.14,.045,.15,0,0,a,g);ball(b,'#fff3d9',s*.22,.073,0,.065,.023,.055,0,0,a,g)}ball(b,'#927d9e',0,0,0,.043,.048,.16,0,0,0,g)}
+function butterfly(b,q,t){const p=butterflyPos(q,t);butterflyModel(b,p.x,p.y,p.z,p.yaw,q.color,t,.48,BUTTERFLIES.indexOf(q))}
 function gift(b,x,z,col,scale=1){box(b,col,x,.30*scale,z,.31*scale,.28*scale,.32*scale);box(b,'#fff4d7',x,.31*scale,z,.068*scale,.30*scale,.331*scale);box(b,'#fff4d7',x,.31*scale,z,.331*scale,.30*scale,.068*scale);for(let s of [-1,1])ball(b,'#fff4d7',x+s*.16*scale,.66*scale,z,.19*scale,.08*scale,.075*scale,0,0,s*.45)}
 export function lifeScenery(){
  const b=batch(),colliders=[];
