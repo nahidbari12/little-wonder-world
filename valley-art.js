@@ -1,4 +1,4 @@
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=21';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=22';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const B=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'box',c,x,y,z,a,d,e,yaw,pitch,roll,p);
