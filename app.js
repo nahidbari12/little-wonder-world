@@ -166,6 +166,8 @@ function dress(p){
  const makeSprite=(kind,n)=>{const img=new Image();img.src='assets/style-'+kind+'-atlas.webp';return Array(n).fill(img)};
  const rendered={head:makeSprite('head',6),outfit:makeSprite('outfit',6),accessory:makeSprite('accessory',5)};
  const spriteCache=new Map();
+ const handSprite=new Image();handSprite.src='assets/style-hand.webp';
+ const handCache=new Map();
  function save(){put('rainbow-dress',style)}
  function optionArt(category,i,icon){
   if(category==='hair'||category==='outfit'||(category==='accessory'&&i>0)){const slot=category==='accessory'?i-1:i;const atlas=category==='hair'?'head':category;return '<span class="style-thumb style-atlas" style="background-image:url(assets/style-'+atlas+'-atlas.webp);background-position:'+(slot%3*50)+'% '+(Math.floor(slot/3)*100)+'%"></span>'}
@@ -197,6 +199,27 @@ function dress(p){
   }
   g.putImageData(im,0,0);spriteCache.set(key,canvas);if(spriteCache.size>18)spriteCache.delete(spriteCache.keys().next().value);return canvas;
  }
+ // Rendered manicure close-up: preserve the sculpted shading and specular highlights.
+ function manicureArt(){
+  if(!handSprite.complete||!handSprite.naturalWidth)return null;
+  const key=style.skin+'|'+style.nails;if(handCache.has(key))return handCache.get(key);
+  const canvas=document.createElement('canvas');canvas.width=handSprite.naturalWidth;canvas.height=handSprite.naturalHeight;
+  const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(handSprite,0,0);
+  const im=g.getImageData(0,0,canvas.width,canvas.height),d=im.data;
+  const skinTargets=[[248,204,173],[237,181,142],[216,145,96],[174,111,78],[133,80,60],[95,58,47]],skinBase=[216,145,96],target=skinTargets[style.skin];
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),clamp=v=>Math.max(0,Math.min(255,v));
+  const rainbow=['#83c9aa','#ed88ad','#f7ce64','#83c6ed','#b69aea'].map(rgb),polish=style.nails===5?null:rgb(choices.nails[style.nails][0]);
+  for(let i=0;i<d.length;i+=4){
+   if(d[i+3]<8)continue;
+   const [r,gg,b]=[d[i],d[i+1],d[i+2]],x=((i/4)%canvas.width)/canvas.width;
+   if(r-gg>30&&b-gg>10){
+    const color=polish||rainbow[x<.24?0:x<.43?1:x<.62?2:x<.79?3:4];
+    const highlight=Math.max(0,Math.min(.85,(gg-24)/200)),shade=Math.max(.5,Math.min(1,(r+20)/245));
+    for(let j=0;j<3;j++)d[i+j]=clamp(color[j]*shade*(1-highlight)+255*highlight);
+   }else if(style.skin!==2){for(let j=0;j<3;j++)d[i+j]=clamp(d[i+j]+(target[j]-skinBase[j])*.95)}
+  }
+  g.putImageData(im,0,0);handCache.set(key,canvas);if(handCache.size>12)handCache.delete(handCache.keys().next().value);return canvas;
+ }
  function drawRenderedDoll(t){
   const head=rendered.head[style.hair],outfit=rendered.outfit[style.outfit];if(!head.complete||!head.naturalWidth||!outfit.complete||!outfit.naturalWidth)return false;
   const headArt=tintSprite(head,'head'),bodyArt=tintSprite(outfit,'body');
@@ -204,19 +227,24 @@ function dress(p){
   c.save();c.translate(335,sway);
   // Body and hair are fully illustrated independent assets. Overlap the neck with the face.
   c.drawImage(bodyArt,-158,208,316,304);
-  const offX=[-15,6,0,-12,6,0][style.hair],offY=[0,0,0,12,13,8][style.hair];
+  const offX=[-15,6,0,-12,6,0][style.hair],offY=[0,0,0,12,13,8][style.hair]-12;
   c.drawImage(headArt,-139+offX,5+offY,278,278);
+  // Keep the lower curls and braids behind the neck; re-layer the illustrated
+  // neckline in front of the hair, starting just below each hairstyle's chin.
+  const chinY=[227,230,230,222,222,222][style.hair];
+  c.save();c.beginPath();c.moveTo(-29,chinY);c.quadraticCurveTo(0,chinY+5,29,chinY);c.lineTo(38,263);c.lineTo(-38,263);c.closePath();c.clip();
+  c.drawImage(bodyArt,-158,208,316,304);c.restore();
   const makeup=choices.makeup[style.makeup][0];
   if(makeup.startsWith('#')){
-   c.globalAlpha=.30;ellipse(-46,194,15,7,makeup);ellipse(47,194,15,7,makeup);c.globalAlpha=1;
-   if(style.makeup===2||style.makeup===4){star(-50,198,6,'#fff2a1');star(51,198,6,'#fff2a1')}
-   if(style.makeup===3)line('#e86b9988',3,q=>{q.moveTo(-12,218);q.quadraticCurveTo(0,225,11,218)})
+   c.globalAlpha=.30;ellipse(-46,184,15,7,makeup);ellipse(47,184,15,7,makeup);c.globalAlpha=1;
+   if(style.makeup===2||style.makeup===4){star(-50,188,6,'#fff2a1');star(51,188,6,'#fff2a1')}
+   if(style.makeup===3)line('#e86b9988',3,q=>{q.moveTo(-12,208);q.quadraticCurveTo(0,215,11,208)})
   }
   if(style.accessory>0){const a=rendered.accessory[style.accessory-1];if(a.complete&&a.naturalWidth){
    const slot=style.accessory-1,aw=a.naturalWidth/3,ah=a.naturalHeight/2,drawAcc=(x,y,w,h)=>c.drawImage(a,slot%3*aw,Math.floor(slot/3)*ah,aw,ah,x,y,w,h);
-   if(style.accessory===1)drawAcc(-116,29,99,99);
-   else if(style.accessory===2)drawAcc(-54,0,108,108);
-   else if(style.accessory===3||style.accessory===4)drawAcc(42,52,73,73);
+   if(style.accessory===1)drawAcc(-116,17,99,99);
+   else if(style.accessory===2)drawAcc(-54,-8,108,108);
+   else if(style.accessory===3||style.accessory===4)drawAcc(42,40,73,73);
    else{c.save();c.translate(117,320);c.rotate(.32);drawAcc(-40,-86,80,122);c.restore()}
   }}
   c.restore();return true;
@@ -285,7 +313,10 @@ function dress(p){
   doll(t);
   // Visible manicure close-up, so every color choice is easy to see.
   rounded(510,255,188,215,26,gradient(510,255,698,470,'#fffdf7','#f9eaf9'),'#fff');text('Nails',604,280,20,'#8c6fa9');
-  const skin=choices.skin[style.skin][0],nail=choices.nails[style.nails][0];const handPaint=gradient(557,325,650,443,skin,skin+'c7');rounded(557,348,93,95,36,handPaint);for(let i=0;i<4;i++){let x=558+i*25,y=[332,309,315,333][i];rounded(x,y,22,72,11,handPaint);const nc=nail.startsWith('#')?nail:['#ed88ad','#f7ce64','#83c6ed','#b69aea'][i];rounded(x+4,y+3,14,23,7,gradient(x+4,y+3,x+18,y+26,nc+'ba',nc));ellipse(x+9,y+8,2,5,'#ffffffa9')}c.save();c.translate(557,374);c.rotate(-.55);rounded(-18,-5,25,54,12,skin);rounded(-14,-2,16,21,8,nail.startsWith('#')?nail:'#83c9aa');c.restore();star(672,426,13,'#f5cb65');
+  const hand=manicureArt();if(hand){
+   const h=151,w=h*hand.width/hand.height;ellipse(605,444,46,7,'#aa79961a');c.drawImage(hand,604-w/2,292,w,h);
+  }else{ellipse(604,373,42,42,'#f8e6ef');star(604,373,18,'#f4cb77')}
+  star(672,426,13,'#f5cb65');
   for(let q of spark){q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;c.globalAlpha=Math.max(0,1-q.age/q.life);star(q.x,q.y,9,'#ffda65');c.globalAlpha=1}spark=spark.filter(q=>q.age<q.life);frame=requestAnimationFrame(draw)
  }
  cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*540/r.height;if(x>510&&y>255){cat='nails'}else if(y<220){cat=y<100?'hair':'makeup'}else if(y>450){cat='shoes'}else cat='outfit';renderControls();burst(x,y);sound()};
