@@ -1,5 +1,5 @@
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=23';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=23';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=24';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=24';
 const TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
 const finite=(n,d)=>Number.isFinite(+n)?+n:d;
 export const SAVE_KEY='wonder-valley-v1';
@@ -118,7 +118,7 @@ export function mountValley(p,api){
   const idle=now-lastWalking>650&&!build,lookAtCamera=Math.atan2(eye[0]-player.x,eye[2]-player.z),petLook=Math.atan2(eye[0]-petPlayer.x,eye[2]-petPlayer.z);displayFace=angleLerp(displayFace,idle?lookAtCamera:player.face,Math.min(1,dt*5));displayPetFace=angleLerp(displayPetFace,idle&&petPlayer.walk<.35?petLook:petPlayer.face,Math.min(1,dt*6));avatar(dyn,player.x,player.y,player.z,displayFace,style,t,player.walk,now<player.action?1:0);petModel(dyn,petPlayer.x,0,petPlayer.z,displayPetFace,pet,t,petPlayer.walk,now<petPlayer.happy?1:0);
   renderer.render(staticB,dyn,{eye,target,fov:build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15},night);
   if(now-lastLabel>80){lastLabel=now;for(const q of labelObjects){const pp=renderer.project(q.x,q.y,q.z),visible=!build&&pp&&pp.x>.07&&pp.x<.93&&pp.y>.06&&pp.y<.82&&dist(q.x,q.z,player.x,player.z)<23&&dist(q.tx,q.tz,player.x,player.z)>2.2;q.el.hidden=!visible;if(visible){q.el.style.left=pp.x*100+'%';q.el.style.top=pp.y*100+'%'}}}
-  if(now-lastMini>180){lastMini=now;drawMap()}if(!loading.hidden)loading.hidden=true;raf=requestAnimationFrame(draw)
+  if(now-lastMini>180){lastMini=now;drawMap()}if(!loading.hidden){const fs=renderer.faceState('face'+clamp(style.skin|0,0,5)),ps=renderer.faceState('petface'+clamp(pet.animal|0,0,4));if(fs==='ready'&&ps==='ready')loading.hidden=true;else if(fs==='error'||ps==='error'){loading.hidden=true;$('valleyError').hidden=false;$('valleyError').innerHTML='<strong>Character artwork couldn’t load.</strong><p>Reconnect briefly to download your character.</p><button class="primary" id="valleyReloadArt">Try again</button>';$('valleyReloadArt').onclick=()=>openGame('valley')}}raf=requestAnimationFrame(draw)
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();hint('3D graphics paused. Reopen the game to continue.');save(true);$('valleyError').hidden=false;$('valleyError').innerHTML='<strong>3D graphics paused</strong><button class="primary" id="valleyRestore">Reopen world</button>';$('valleyRestore').onclick=()=>openGame('valley')});
  hud();raf=requestAnimationFrame(draw);

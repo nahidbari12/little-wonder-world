@@ -1,4 +1,4 @@
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=23';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=24';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -80,7 +80,7 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  H(b,p,accent,0,.83,0,.277,.046,.20);bow(b,p,accent,0,.83,.222,.078);
  if([0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(p,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
  for(const side of [-1,1])limb(b,p,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(action>0&&side===1?1.02:0),side,nail,t,walk);
- const h=group(p,0,1.66,0,Math.sin(t*.9)*.025,Math.sin(t*1.5)*.012,Math.sin(t*2.4)*(.015+walk*.025));
+ const h=group(p,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+walk*.19,Math.sin(t*2.4)*(.015+walk*.025));
  hairStyle(b,h,hair,style.hair||0,accent,t,walk);
  const cyc=(t+.4)%4.6,blink=cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
  // Actual facial art is curved over a sculpted 3D mesh. Skin tone is still chosen live.
@@ -98,20 +98,20 @@ export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0){
   H(b,q,a===3?dark:col,0,-.02,0,.123,.14,.12);H(b,q,a===3?dark:pale,0,-.11,.038,.131,.082,.135);
   if(d===1)for(let i=0;i<2;i++)H(b,q,shade(a===3?dark:pale,.86),(i-.5)*.041,-.105,.144,.008,.027,.008)
  }
- const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,Math.sin(t*1.9)*.035,Math.sin(t*2.2)*(.025+(happy?.08:0)));
+ const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,-.32+Math.sin(t*1.9)*.035+walk*.18,Math.sin(t*2.2)*(.025+(happy?.08:0)));
  const cyc=(t+.8)%4.8,blink=cyc<.16?Math.max(.10,Math.abs(cyc-.08)/.08):1;
  part(b,'petface'+a,[...rgb(col).slice(0,3),blink],0,0,.025,.422,.353,.323,0,0,0,h);
  for(const side of [-1,1]){
   if(a===0){
    const q=group(h,side*.285,.255,-.055,0,0,-side*.30+Math.sin(t*2+side)*.04);
-   H(b,q,col,0,.083,0,.139,.206,.13);H(b,q,'#e9a9a8',0,.085,.104,.084,.133,.035);H(b,q,pale,-side*.045,-.02,.09,.061,.066,.048);
+   part(b,'ear',col,0,.116,0,.191,.237,.139,0,0,0,q);part(b,'ear','#e9a9a8',0,.116,.105,.119,.161,.053,0,0,0,q);H(b,q,pale,-side*.045,-.02,.09,.061,.066,.048);
   }
   if(a===1){const q=group(h,side*.344,.087,-.055,0,Math.sin(t*4)*walk*.09,side*.37);H(b,q,shade(col,.83),0,-.079,0,.149,.25,.14);H(b,q,shade(col,.98),0,-.05,.052,.10,.18,.08)}
   if(a===2){const q=group(h,side*.292,.22,-.035,0,0,side*.43+Math.sin(t*4+side)*walk*.08);H(b,q,col,0,-.13,0,.122,.35,.104);H(b,q,'#eeb5bb',0,-.155,.08,.076,.248,.038)}
   if(a===3)H(b,h,dark,side*.283,.276,-.035,.15,.152,.12);
   if(a===4){for(let i=0;i<2;i++)H(b,h,'#f5ce99',side*(.298+i*.08),.20-i*.16,-.035,.096,.148,.099,0,0,side*.50);H(b,h,'#f6d09c',side*.20,.32,-.04,.091,.123,.093,0,0,side*.33);}
  }
- if(a===0||a===1){const q=group(p,0,.32,-.42,Math.sin(t*3.2)*.28,0,Math.sin(t*3)*.13);for(let i=0;i<5;i++){const f=i/4;H(b,q,col,Math.sin(f*1.9)*.20,.065+f*.31,-.034-f*.16,.11-.025*f,.128,.108,0,0,-.45*f)}H(b,q,pale,.20,.37,-.19,.083,.105,.082)}
+ if(a===0||a===1){const q=group(p,0,.32,-.42,Math.sin(t*3.2)*.28,0,Math.sin(t*3)*.13);part(b,'tail',col,0,0,0,.26,.245,.30,0,0,-.16,q)}
  if(a===2||a===3)H(b,p,pale,0,.31,-.42,.14,.13,.13);
  if(a===4){for(const side of [-1,1]){const q=group(p,side*.22,.42,-.17,side*Math.sin(t*3)*.15,0,-side*.47);H(b,q,col,side*.20,.09,0,.24,.18,.055);H(b,q,'#f2baac',side*.22,.09,.041,.18,.13,.026);H(b,q,col,side*.15,.18,.02,.17,.034,.043,0,0,-side*.37)}for(let i=0;i<3;i++)H(b,p,'#f4cd99',0,.54-i*.045,-.30-i*.12,.06,.078,.065);H(b,p,col,0,.27,-.48,.125,.112,.23);H(b,h,'#f5cd9b',0,.32,-.025,.079,.12,.084)}
  const st=pet.style??5;
