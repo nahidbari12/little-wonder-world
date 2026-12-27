@@ -1,4 +1,4 @@
-import {mountValley} from './valley.js?v=28';
+import {mountValley} from './valley.js?v=29';
 import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');
