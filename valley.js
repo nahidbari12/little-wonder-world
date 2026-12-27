@@ -1,5 +1,5 @@
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=22';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=22';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=23';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=23';
 const TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
 const finite=(n,d)=>Number.isFinite(+n)?+n:d;
 export const SAVE_KEY='wonder-valley-v1';
@@ -36,6 +36,7 @@ export function mountValley(p,api){
  const world=buildWorld(),staticB=world.b,colliders=world.colliders;let construction=batch(),constructionDirty=true;
  const player={x:state.x,z:state.z,y:0,vy:0,face:state.yaw,walk:0,action:0};
  const petPlayer={x:player.x+1.25,z:player.z+.75,face:player.face,walk:0,happy:0};
+ let displayFace=state.camera,displayPetFace=state.camera,lastWalking=0;
  let yaw=state.camera,desiredYaw=yaw,cameraDist=7.4,eye=[player.x,4.4,player.z+7.4],target=[player.x,1,player.z],night=state.night?1:0,goal=null,keys=new Set(),joystick={x:0,y:0,id:null},pointer=null,near=null,fish={stage:0,ready:0},cropReady=[0,0,0],particles=[],build=false,chosen='block',color=0,rotation=0,level=0,erasing=false,preview={x:-22,z:16},history=[],modal=null,lastLoc='',lastLabel=0,lastMini=0,lastAct='',saveFailed=false;
  if(!state.visited.includes('village'))state.visited.push('village');
  // A bad saved position should never leave a preschooler stuck in an object.
@@ -99,7 +100,7 @@ export function mountValley(p,api){
   if(modal)stop();let ix=joystick.x,iz=joystick.y;if(keys.has('a')||keys.has('arrowleft'))ix-=1;if(keys.has('d')||keys.has('arrowright'))ix+=1;if(keys.has('w')||keys.has('arrowup'))iz-=1;if(keys.has('s')||keys.has('arrowdown'))iz+=1;
   let l=Math.hypot(ix,iz);if(l>1){ix/=l;iz/=l;l=1}let dx=Math.cos(yaw)*ix+Math.sin(yaw)*iz,dz=-Math.sin(yaw)*ix+Math.cos(yaw)*iz;
   if(goal&&!l){let gx=goal.x-player.x,gz=goal.z-player.z,g=Math.hypot(gx,gz);if(g<.25){goal=null;dx=dz=0}else{dx=gx/g;dz=gz/g;l=Math.min(1,g*2)}}
-  const speed=4.35*(build?.75:1);const oldX=player.x,oldZ=player.z;if(l&&!modal){if(!blocked(player.x+dx*speed*l*dt,player.z))player.x+=dx*speed*l*dt;if(!blocked(player.x,player.z+dz*speed*l*dt))player.z+=dz*speed*l*dt;player.face=angleLerp(player.face,Math.atan2(dx,dz),Math.min(1,dt*10));if(dist(oldX,oldZ,player.x,player.z)>.001)mark();else if(goal){goal=null;hint('Walk around the obstacle.')}}player.walk=lerp(player.walk,l,Math.min(1,dt*8));
+  const speed=4.35*(build?.75:1);const oldX=player.x,oldZ=player.z;if(l&&!modal){if(!blocked(player.x+dx*speed*l*dt,player.z))player.x+=dx*speed*l*dt;if(!blocked(player.x,player.z+dz*speed*l*dt))player.z+=dz*speed*l*dt;player.face=angleLerp(player.face,Math.atan2(dx,dz),Math.min(1,dt*10));if(dist(oldX,oldZ,player.x,player.z)>.001)mark();else if(goal){goal=null;hint('Walk around the obstacle.')}}player.walk=lerp(player.walk,l,Math.min(1,dt*8));if(l>.1)lastWalking=now;
   if(player.y>0||player.vy>0){player.y+=player.vy*dt;player.vy-=10.8*dt;if(player.y<0){player.y=0;player.vy=0}}
   const trailX=player.x-Math.sin(player.face)*.88+Math.cos(player.face)*.78,trailZ=player.z-Math.cos(player.face)*.88-Math.sin(player.face)*.78,pdx=trailX-petPlayer.x,pdz=trailZ-petPlayer.z,pl=Math.hypot(pdx,pdz);if(pl>5){petPlayer.x=trailX;petPlayer.z=trailZ;}else if(pl>.17){let k=Math.min(1,dt*3);petPlayer.x+=pdx*k;petPlayer.z+=pdz*k;petPlayer.face=angleLerp(petPlayer.face,Math.atan2(pdx,pdz),Math.min(1,dt*8))}petPlayer.walk=lerp(petPlayer.walk,Math.min(1,pl),dt*5);
   if(!build){for(let i=0;i<TREASURES.length;i++){if(!state.found.includes(i)&&dist(player.x,player.z,...TREASURES[i])<.75){state.found.push(i);reward(1);cheer(state.found.length===TREASURES.length?'You found every hidden star!':'A hidden star! Wonderful!',...TREASURES[i])}}}
@@ -114,7 +115,7 @@ export function mountValley(p,api){
   const nextEye=[tx+Math.sin(yaw)*distCam,height, tz+Math.cos(yaw)*distCam],nextTarget=[tx,build?0:1.12,tz];for(let i=0;i<3;i++){eye[i]=lerp(eye[i],nextEye[i],Math.min(1,dt*6));target[i]=lerp(target[i],nextTarget[i],Math.min(1,dt*7))}
   if(constructionDirty)buildGeometry();const dyn=batch();for(const k of Object.keys(dyn))dyn[k].push(...construction[k]);dynamicWorld(dyn,state,t,fish,particles);
   if(build){for(let x=HOME.minX;x<=HOME.maxX+1;x++)part(dyn,'ground','#e8efcf',x-.5,.065,(HOME.minZ+HOME.maxZ)/2,.018,.007,(HOME.maxZ-HOME.minZ+1)/2);for(let z=HOME.minZ;z<=HOME.maxZ+1;z++)part(dyn,'ground','#e8efcf',(HOME.minX+HOME.maxX)/2,.065,z-.5,(HOME.maxX-HOME.minX+1)/2,.007,.018);part(dyn,'ground',erasing?'#f6b8ba':'#d5b7ee',preview.x,.079,preview.z,.48,.014,.48)}
-  avatar(dyn,player.x,player.y,player.z,player.face,style,t,player.walk,now<player.action?1:0);petModel(dyn,petPlayer.x,0,petPlayer.z,petPlayer.face,pet,t,petPlayer.walk,now<petPlayer.happy?1:0);
+  const idle=now-lastWalking>650&&!build,lookAtCamera=Math.atan2(eye[0]-player.x,eye[2]-player.z),petLook=Math.atan2(eye[0]-petPlayer.x,eye[2]-petPlayer.z);displayFace=angleLerp(displayFace,idle?lookAtCamera:player.face,Math.min(1,dt*5));displayPetFace=angleLerp(displayPetFace,idle&&petPlayer.walk<.35?petLook:petPlayer.face,Math.min(1,dt*6));avatar(dyn,player.x,player.y,player.z,displayFace,style,t,player.walk,now<player.action?1:0);petModel(dyn,petPlayer.x,0,petPlayer.z,displayPetFace,pet,t,petPlayer.walk,now<petPlayer.happy?1:0);
   renderer.render(staticB,dyn,{eye,target,fov:build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15},night);
   if(now-lastLabel>80){lastLabel=now;for(const q of labelObjects){const pp=renderer.project(q.x,q.y,q.z),visible=!build&&pp&&pp.x>.07&&pp.x<.93&&pp.y>.06&&pp.y<.82&&dist(q.x,q.z,player.x,player.z)<23&&dist(q.tx,q.tz,player.x,player.z)>2.2;q.el.hidden=!visible;if(visible){q.el.style.left=pp.x*100+'%';q.el.style.top=pp.y*100+'%'}}}
   if(now-lastMini>180){lastMini=now;drawMap()}if(!loading.hidden)loading.hidden=true;raf=requestAnimationFrame(draw)

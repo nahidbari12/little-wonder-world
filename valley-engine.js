@@ -23,27 +23,73 @@ function cylinder(top=1,bot=1,segments=18){const g=geometry();for(let i=0;i<=seg
 function roof(){const g=geometry();const A=[-1,-1,-1],B=[1,-1,-1],C=[1,-1,1],D=[-1,-1,1],E=[0,1,-1],F=[0,1,1];for(const [pts,no] of [[[A,B,E],[0,0,-1]],[[D,F,C],[0,0,1]],[[A,E,F,D],norm([-2,1,0])],[[E,B,C,F],norm([2,1,0])],[[A,D,C,B],[0,-1,0]]]){let q=pts.map(v=>g.vertex(v,no));q.length===3?g.tri(...q):g.quad(...q)}return g}
 function star(){const g=geometry(),pts=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*TAU/10,r=i%2?.46:1;pts.push([Math.cos(a)*r,Math.sin(a)*r])}for(const z of [-.24,.24]){const no=[0,0,Math.sign(z)],a=g.vertex([0,0,z],no),q=pts.map(p=>g.vertex([...p,z],no));for(let i=0;i<10;i++)g.tri(a,q[i],q[(i+1)%10])}for(let i=0;i<10;i++){let a=pts[i],b=pts[(i+1)%10],no=norm([b[1]-a[1],a[0]-b[0],0]),q=[[...a,-.24],[...b,-.24],[...b,.24],[...a,.24]].map(v=>g.vertex(v,no));g.quad(...q)}return g}
 function disc(){const g=geometry(),a=g.vertex([0,0,0],[0,1,0]);for(let i=0;i<=32;i++){let t=i/32*TAU;g.vertex([Math.cos(t),0,Math.sin(t)],[0,1,0])}for(let i=0;i<32;i++)g.tri(a,i+1,i+2);return g}
-export function batch(){return {ground:[],shadow:[],sphere:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],star:[],disc:[]}}
+// Face materials use existing original studio portraits projected onto curved
+// three-dimensional heads. The x/y mapping stays attached to the model as it turns.
+export const FACE_MATERIALS={
+ ...Object.fromEntries(Array.from({length:6},(_,i)=>['face'+i,{src:'assets/doll-face-'+i+'.webp',uv:[.105,.025,.79,.93],eye:[.300,.607,.700,.607],radius:[.102,.099]}])),
+ petface0:{src:'assets/pet-mascot-0.webp',uv:[.145,.128,.72,.536],eye:[.371,.407,.668,.382],radius:[.086,.088]},
+ petface1:{src:'assets/pet-mascot-1.webp',uv:[.230,.075,.55,.545],eye:[.369,.382,.646,.364],radius:[.081,.082]},
+ petface2:{src:'assets/pet-mascot-2.webp',uv:[.220,.104,.565,.515],eye:[.363,.374,.640,.361],radius:[.081,.085]},
+ petface3:{src:'assets/pet-mascot-3.webp',uv:[.151,.101,.70,.544],eye:[.368,.400,.654,.399],radius:[.096,.093]},
+ petface4:{src:'assets/pet-mascot-4.webp',uv:[.192,.125,.62,.492],eye:[.357,.377,.672,.369],radius:[.083,.083]}
+};
+function sculptedHead(pet=false){const g=sphere(24,32);for(let i=0;i<g.p.length;i+=3){const y=g.p[i+1],z=g.p[i+2],x=g.p[i];const cheek=1+(pet?.13:.055)*Math.exp(-(((y+.30)*3)**2));g.p[i]=x*cheek;g.p[i+2]=z*(1+(pet?.06:.03)*Math.exp(-(((y+.25)*3)**2)));}return g}
+// Silky continuous locks: a gently curled strand with a smooth tapered tube.
+function hairLock(){const g=geometry(),N=24,M=12;for(let j=0;j<=N;j++){let t=j/N,a=t*Math.PI*1.45-.8,cx=Math.sin(a)*.44,cy=1-2*t,cz=Math.cos(a)*.21,r=.31*(.65+.35*Math.sin(Math.PI*t));for(let i=0;i<=M;i++){let q=i/M*TAU;g.vertex([cx+r*Math.cos(q),cy,cz+r*Math.sin(q)],[Math.cos(q),.12*Math.cos(t*Math.PI),Math.sin(q)])}}for(let j=0;j<N;j++)for(let i=0;i<M;i++){let a=j*(M+1)+i;g.quad(a,a+M+1,a+M+2,a+1)}return g}
+function dressShape(){const g=geometry(),N=20,M=48;for(let j=0;j<=N;j++){let t=j/N,y=1-2*t,r=.47+.53*Math.pow(t,.76);for(let i=0;i<=M;i++){let a=i/M*TAU,fold=1+.065*Math.cos(a*10)*t,rr=r*fold;g.vertex([Math.cos(a)*rr,y+.055*Math.cos(a*10)*t**3,Math.sin(a)*rr],norm([Math.cos(a),.40+.16*Math.cos(a*10)*t,Math.sin(a)]))}}for(let j=0;j<N;j++)for(let i=0;i<M;i++){let a=j*(M+1)+i;g.quad(a,a+M+1,a+M+2,a+1)}return g}
+export function batch(){return {ground:[],shadow:[],sphere:[],silk:[],lock:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],star:[],disc:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
 export function part(b,mesh,color,x,y,z,sx=1,sy=1,sz=1,yaw=0,pitch=0,roll=0,parent=null){const m=trs(x,y,z,sx,sy,sz,yaw,pitch,roll);const matrix=parent?mul(parent,m):m;b[mesh].push({m:matrix,color:rgb(color),r:Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]))*1.8})}
 export function group(parent,x=0,y=0,z=0,yaw=0,pitch=0,roll=0,scale=1){const m=trs(x,y,z,scale,scale,scale,yaw,pitch,roll);return parent?mul(parent,m):m}
 export function createRenderer(canvas){
  const gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,powerPreference:'high-performance',preserveDrawingBuffer:false});if(!gl)throw Error('3D graphics are unavailable');
  const ext=gl.getExtension('ANGLE_instanced_arrays'),matLoc=[2,3,4,5],hasInst=!!ext;
- const vs='attribute vec3 aPosition,aNormal;attribute vec4 m0,m1,m2,m3,aColor;uniform mat4 vp;uniform vec3 eye;varying vec4 color;varying vec3 normal,world;void main(){mat4 m=mat4(m0,m1,m2,m3);vec4 p=m*vec4(aPosition,1.0);vec3 lens=vec3(dot(m0.xyz,m0.xyz),dot(m1.xyz,m1.xyz),dot(m2.xyz,m2.xyz));normal=normalize(mat3(m0.xyz,m1.xyz,m2.xyz)*(aNormal/max(lens,vec3(.0001))));color=aColor;world=p.xyz;gl_Position=vp*p;}';
- const fs='precision mediump float;varying vec4 color;varying vec3 normal,world;uniform vec3 eye,fog;uniform float daylight;void main(){vec3 n=normalize(normal),l=normalize(vec3(-.45,1.0,.6)),v=normalize(eye-world);float lam=max(0.0,dot(n,l));float hemi=.12+.13*(n.y*.5+.5);float spec=pow(max(0.0,dot(n,normalize(l+v))),24.0)*.13;vec3 warm=mix(vec3(.71,.77,1.0),vec3(1.0,.97,.90),daylight);vec3 lit=color.rgb*(.47+hemi+lam*.38)*warm+spec*daylight;float mist=smoothstep(25.0,82.0,length(eye-world));gl_FragColor=vec4(mix(lit,fog,mist),color.a);}';
+ const vs='attribute vec3 aPosition,aNormal;attribute vec4 m0,m1,m2,m3,aColor;uniform mat4 vp;uniform vec3 eye;varying vec4 color;varying vec3 normal,world,local;void main(){local=aPosition;mat4 m=mat4(m0,m1,m2,m3);vec4 p=m*vec4(aPosition,1.0);vec3 lens=vec3(dot(m0.xyz,m0.xyz),dot(m1.xyz,m1.xyz),dot(m2.xyz,m2.xyz));normal=normalize(mat3(m0.xyz,m1.xyz,m2.xyz)*(aNormal/max(lens,vec3(.0001))));color=aColor;world=p.xyz;gl_Position=vp*p;}';
+ const fs=`precision mediump float;
+ varying vec4 color;varying vec3 normal,world,local;
+ uniform vec3 eye,fog;uniform float daylight,faceMode;uniform sampler2D faceTexture;uniform vec4 faceUV,eyeCenters;uniform vec2 eyeRadius;
+ void main(){
+ vec3 n=normalize(normal),l=normalize(vec3(-.45,1.0,.6)),v=normalize(eye-world);
+ float lam=max(0.0,dot(n,l));float hemi=.12+.13*(n.y*.5+.5);
+ float spec=pow(max(0.0,dot(n,normalize(l+v))),30.0)*.075;
+ vec3 warm=mix(vec3(.71,.77,1.0),vec3(1.0,.97,.90),daylight);
+ vec3 lit=color.rgb*(.50+hemi+lam*.36)*warm+spec*daylight;
+ if(faceMode>.5){
+  vec2 co=faceUV.xy+vec2(local.x*.5+.5,.5-local.y*.5)*faceUV.zw;
+  // Smooth eyelid closure on the original art, not a hard black line.
+  float blink=clamp(color.a,.10,1.0);
+  vec2 ec=co.x<(eyeCenters.x+eyeCenters.z)*.5?eyeCenters.xy:eyeCenters.zw;
+  vec2 d=(co-ec)/eyeRadius;
+  float eyeMask=(1.0-smoothstep(.76,1.16,abs(d.x)))*(1.0-smoothstep(.86,1.23,abs(d.y)));
+  vec2 sampleUV=co;
+  if(blink<.99&&eyeMask>.001){
+   float warped=clamp(d.y/max(blink,.10),-1.45,1.45);
+   sampleUV.y=mix(co.y,ec.y+warped*eyeRadius.y,eyeMask);
+  }
+  vec4 art=texture2D(faceTexture,sampleUV);
+  float front=smoothstep(.22,.65,local.z)*art.a;
+  // Portrait already includes fine soft lighting; retain its original details.
+  vec3 printed=art.rgb*mix(vec3(.64,.69,.89),vec3(1.0),daylight)*(.86+.14*max(0.0,dot(n,l)));
+  lit=mix(lit,printed,front);
+ }
+ float mist=smoothstep(25.0,82.0,length(eye-world));
+ gl_FragColor=vec4(mix(lit,fog,mist),faceMode>.5?1.0:color.a);
+ }`;
+
  function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));['aPosition','aNormal','m0','m1','m2','m3','aColor'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
- const U=Object.fromEntries(['vp','eye','fog','daylight'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),star:star(),disc:disc()};shapes.ground=shapes.box;shapes.shadow=shapes.disc;
+ const U=Object.fromEntries(['vp','eye','fog','daylight','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),lock:hairLock(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),star:star(),disc:disc()};shapes.ground=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
+ const textures={};for(const [key,info] of Object.entries(FACE_MATERIALS)){const texture=gl.createTexture();textures[key]=texture;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const im=new Image();im.onload=()=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im)};im.src=info.src;}gl.uniform1i(U.faceTexture,0);
+
  const buffers={};for(const [k,g] of Object.entries(shapes)){const v=gl.createBuffer(),n=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.p),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.ix),gl.STATIC_DRAW);buffers[k]={v,n,i,count:g.ix.length}}
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false;
  function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(1.55,window.devicePixelRatio||1,Math.sqrt(1450000/Math.max(1,r.width*r.height)));const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;gl.viewport(0,0,w,h)}}
- function draw(mesh,data){if(mesh!=='ground'&&vp){data=data.filter(o=>{const m=o.m,r=o.r||1,x=m[12],y=m[13],z=m[14],w=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];if(w<-r||w>56+r)return false;const px=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],py=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];return Math.abs(px)<w+r*2.6&&Math.abs(py)<w+r*2.6})}if(!data.length)return;const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
+ function draw(mesh,data){if(mesh!=='ground'&&vp){data=data.filter(o=>{const m=o.m,r=o.r||1,x=m[12],y=m[13],z=m[14],w=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];if(w<-r||w>56+r)return false;const px=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],py=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];return Math.abs(px)<w+r*2.6&&Math.abs(py)<w+r*2.6})}if(!data.length)return;const material=FACE_MATERIALS[mesh];gl.uniform1f(U.faceMode,material?1:0);if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
   if(hasInst){const flat=new Float32Array(data.length*20);for(let j=0;j<data.length;j++){flat.set(data[j].m,j*20);flat.set(data[j].color,j*20+16)}gl.bindBuffer(gl.ARRAY_BUFFER,instance);gl.bufferData(gl.ARRAY_BUFFER,flat,gl.DYNAMIC_DRAW);for(let i=0;i<5;i++){let l=i+2;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,80,i*16);ext.vertexAttribDivisorANGLE(l,1)}ext.drawElementsInstancedANGLE(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0,data.length)}
   else{for(let i=2;i<7;i++)gl.disableVertexAttribArray(i);for(const item of data){for(let i=0;i<4;i++)gl.vertexAttrib4fv(i+2,item.m.subarray(i*4,i*4+4));gl.vertexAttrib4fv(6,item.color);gl.drawElements(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0)}}
  }
  return {render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;const fog=[lerp(.72,.39,night),lerp(.87,.51,night),lerp(.98,.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);
   draw('ground',staticB.ground.concat(dynamicB.ground));gl.depthMask(false);draw('shadow',staticB.shadow.concat(dynamicB.shadow));gl.depthMask(true);
-  for(const k of ['disc','box','cylinder','cone','skirt','roof','sphere','star'])draw(k,staticB[k].concat(dynamicB[k]));
- },project(x,y,z){if(!vp)return null;let q=transform(vp,[x,y,z,1]);if(q[3]<=0)return null;return {x:(q[0]/q[3]+1)/2,y:(1-q[1]/q[3])/2,depth:q[3]}},groundAt(nx,ny){if(!ivp)return null;const point=z=>{const q=transform(ivp,[nx*2-1,1-ny*2,z,1]);return q.slice(0,3).map(v=>v/q[3])},a=point(-1),b=point(1),t=-a[1]/(b[1]-a[1]);return t>=0&&t<=1?{x:a[0]+(b[0]-a[0])*t,z:a[2]+(b[2]-a[2])*t}:null},dispose(){disposed=true;for(const q of Object.values(buffers)){gl.deleteBuffer(q.v);gl.deleteBuffer(q.n);gl.deleteBuffer(q.i)}gl.deleteBuffer(instance);gl.deleteProgram(prog);try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}};
+  for(const k of ['disc','box','cylinder','cone','skirt','dress','roof','sphere','silk','lock','star',...Object.keys(FACE_MATERIALS)])draw(k,staticB[k].concat(dynamicB[k]));
+ },project(x,y,z){if(!vp)return null;let q=transform(vp,[x,y,z,1]);if(q[3]<=0)return null;return {x:(q[0]/q[3]+1)/2,y:(1-q[1]/q[3])/2,depth:q[3]}},groundAt(nx,ny){if(!ivp)return null;const point=z=>{const q=transform(ivp,[nx*2-1,1-ny*2,z,1]);return q.slice(0,3).map(v=>v/q[3])},a=point(-1),b=point(1),t=-a[1]/(b[1]-a[1]);return t>=0&&t<=1?{x:a[0]+(b[0]-a[0])*t,z:a[2]+(b[2]-a[2])*t}:null},dispose(){disposed=true;for(const q of Object.values(buffers)){gl.deleteBuffer(q.v);gl.deleteBuffer(q.n);gl.deleteBuffer(q.i)}for(const tex of Object.values(textures))gl.deleteTexture(tex);gl.deleteBuffer(instance);gl.deleteProgram(prog);try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}};
 }

@@ -1,6 +1,8 @@
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=22';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=23';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
+const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
+const L=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'lock',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const B=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'box',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const C=(b,p,c,x,y,z,a,d,e=a,yaw=0,pitch=0,roll=0)=>part(b,'cylinder',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const K=(b,p,c,x,y,z,a,d,e=a,yaw=0,pitch=0,roll=0)=>part(b,'cone',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -8,82 +10,117 @@ const D=(b,p,c,x,y,z,a,e=a)=>part(b,'disc',c,x,y,z,a,.01,e,0,0,0,p);
 const star=(b,p,c,x,y,z,a,yaw=0)=>part(b,'star',c,x,y,z,a,a,a,yaw,0,0,p);
 const shadow=(b,x,z,a,e=a)=>part(b,'shadow',[.23,.43,.31,.16],x,.036,z,a,.01,e);
 const palettes={grass:'#9dd69a',grass2:'#a5db9e',path:'#f6d9aa',wood:'#b98560',cream:'#fff0d7',leaf:'#72bd83',leaf2:'#9bd59b',deep:'#54a86b'};
-export const SKINS=['#f8ccaa','#edb58d','#d89160','#ae704d','#85513d','#57352b'];
+export const SKINS=['#f8c7a5','#efb88e','#e5a16f','#c8895f','#ad704d','#895638'];
 export const HAIRS=['#49303a','#995e43','#e9bc65','#b75c43','#af8bdb','#e884b4'];
 export const CLOTHES=['#b69bed','#f7cc6b','#86c5ec','#f09fc0','#83c9ae','#d6b1ea','#f0a6be','#7798e6','#bda1ee','#f7ce72','#f5a4bb','#d6a8ee'];
 export const SHOES=['#ed9cb8','#b59ae7','#fff0cf','#83c6ed','#e8bd63','#92ceac'];
 const OUTFIT_ACCENTS=['#f4dfff','#fff1b2','#e1f6ff','#ffe5e9','#f7e5a4','#f7e8fc','#ffe9bb','#e4ddff','#fff3bd','#fff3da','#e5f4fb','#fceab4'];
 export const PET_NAMES=['Kitten','Puppy','Bunny','Panda','Dragon'];
-const PET_COLORS=['#e7af7e','#c99976','#c2ddd3','#f4f0f4','#80cda5'];
-const PET_PALE=['#fff0d4','#ffe8ca','#f4fff7','#fff','#d9f2be'];
+const PET_COLORS=['#f6cdab','#e7b487','#e0e4c9','#f5e9df','#a8d7b9'];
+const PET_PALE=['#fff0d8','#fff0d7','#f4edd5','#fff3e6','#f5d8a6'];
 export const STYLE_NAMES=['Bow','Crown','Cap','Flower','Scarf','None','Rainbow bow','Butterfly','Royal tiara'];
 export function bow(b,p,col,x,y,z,s=.2){const q=group(p,x,y,z);S(b,q,col,-s*.68,0,0,s*.78,s*.57,s*.29,0,0,-.2);S(b,q,col,s*.68,0,0,s*.78,s*.57,s*.29,0,0,.2);S(b,q,'#ffe4a4',0,0,.05,s*.35,s*.35,s*.35)}
 export function flower(b,p,x,y,z,col='#f7a4c8',size=.18){const q=group(p,x,y,z);for(let i=0;i<5;i++){let a=i*TAU/5;S(b,q,col,Math.cos(a)*size*.60,Math.sin(a)*size*.60,0,size*.48,size*.48,size*.20)}S(b,q,'#ffe284',0,0,size*.13,size*.36,size*.36,size*.28)}
 function crown(b,p,x,y,z,s=.26){const q=group(p,x,y,z);C(b,q,'#f2c66a',0,0,0,s,.065,s);for(let i=0;i<5;i++){let a=i*TAU/5;K(b,q,'#ffdb79',Math.sin(a)*s*.79,.13,Math.cos(a)*s*.79,.075,.15,.075);S(b,q,'#f8ecff',Math.sin(a)*s*.79,.28,Math.cos(a)*s*.79,.055,.055,.055)}}
 function smile(b,p,x,y,z,s=.16,col='#683b42'){for(let i=0;i<9;i++){const t=(i-4)/4;S(b,p,col,x+t*s,y+Math.abs(t)**1.8*s*.39,z-.025*Math.abs(t),s*.14,s*.115,s*.085)}}
 function eye(b,p,x,y,z,blink,iris='#51352e',s=1){S(b,p,'#fffbf3',x,y,z,.122*s,.148*s*blink,.058*s);S(b,p,iris,x,y,z+.041*s,.082*s,.103*s*blink,.045*s);S(b,p,'#241e25',x,y,z+.073*s,.052*s,.067*s*blink,.023*s);if(blink>.35){S(b,p,'#fff',x-.024*s,y+.033*s*blink,z+.092*s,.024*s,.027*s,.012*s);S(b,p,'#fff6df',x+.028*s,y-.027*s,z+.09*s,.011*s,.012*s,.01*s)}}
-function limb(b,p,skin,cloth,x,y,z,ang,side,nail){const q=group(p,x,y,z,0,ang,side*.20);S(b,q,cloth,0,-.05,0,.155,.16,.165);S(b,q,skin,0,-.23,0,.082,.19,.085);S(b,q,skin,0,-.42,.015,.095,.115,.085);for(let j=0;j<3;j++)S(b,q,nail,(j-1)*.04,-.47,.069,.018,.03,.014)}
+function limb(b,p,skin,cloth,x,y,z,angle,side,nail,t,walk){
+ const q=group(p,x,y,z,0,angle,side*(.15+.035*Math.sin(t*2.4)));H(b,q,cloth,0,-.025,0,.137,.136,.153);
+ const elbow=group(q,0,-.16,0,0,-.10-Math.abs(Math.sin(t*8))*walk*.18);
+ H(b,q,skin,0,-.139,0,.068,.15,.077);H(b,elbow,skin,0,-.123,.012,.063,.139,.067);
+ H(b,elbow,skin,0,-.25,.018,.079,.085,.06);H(b,elbow,skin,side*.059,-.237,.041,.026,.045,.031,0,0,-side*.38);
+ for(let j=0;j<3;j++)H(b,elbow,nail,(j-1)*.032,-.281,.065,.013,.020,.008);
+}
+function hairStyle(b,h,hair,hs,accent,t,walk){
+ // Whole masses and long continuous sculpted locks, rather than rows of balls.
+ H(b,h,hair,0,.10,-.16,.493,.526,.415);
+ H(b,h,shade(hair,1.035),0,.35,-.04,.465,.258,.382);
+ // Side-swept bangs leave the brows, cheeks and ears uncovered.
+ for(let i=0;i<5;i++){const u=(i-2)/2;H(b,h,shade(hair,1.025+(i%2)*.035),u*.185,.35+u*.052,.205,.185,.104,.183,0,.17,-.36)}
+ for(const side of [-1,1]){
+  if(hs===0){
+   for(let i=0;i<4;i++){let yy=.20-i*.146;L(b,h,shade(hair,1.02+(i%2)*.055),side*(.425+.018*Math.sin(i)),yy,-.045,.23,.17,.205,side*.23,0,side*(.2+i*.04))}
+   for(let i=0;i<3;i++)L(b,h,shade(hair,1.04),side*(.23+i*.09),.37-i*.02,-.26,.21,.18,.20,side*.7,0,.55);
+  }else if(hs===3||hs===4){
+   const count=hs===3?4:3;for(let i=0;i<count;i++){const u=(i-1.4)/2;L(b,h,shade(hair,1.02+i*.025),side*(.38+.055*u),-.03-(hs===3?.10:0),-.13+u*.10,.22,hs===3?.43:.30,.25,side*.22,0,-side*.15+Math.sin(t*3+i)*walk*.035)}
+   H(b,h,hair,side*.36,-.03,.04,.12,.28,.17,0,0,-side*.13);
+  }else{
+   H(b,h,hair,side*.404,.155,.02,.125,.254,.16,0,0,side*.19);
+   if(hs===5){for(let i=0;i<4;i++){const u=i*.13;H(b,h,shade(hair,1.02),side*(.435+.022*(i%2)),.035-u,-.055,.093,.095,.102,0,0,side*.31);H(b,h,shade(hair,1.12),side*(.415-.018*(i%2)),.013-u,.012,.066,.086,.063,0,0,-side*.28)}bow(b,h,accent,side*.44,-.47,.02,.075)}
+  }
+ }
+ if(hs===1){H(b,h,hair,.10,.24,-.43,.24,.21,.24);const q=group(h,.14,.20,-.48,0,Math.sin(t*4)*walk*.13,.14);L(b,q,shade(hair,1.04),0,-.23,0,.41,.38,.33);L(b,q,hair,.10,-.28,-.04,.32,.35,.27);bow(b,h,accent,.13,.32,-.38,.115)}
+ if(hs===2){H(b,h,hair,0,.55,-.10,.285,.246,.29);for(let i=0;i<6;i++){let a=i*TAU/6;H(b,h,shade(hair,1.02+i%2*.055),Math.sin(a)*.13,.59+Math.cos(a)*.025,-.10+Math.cos(a)*.10,.17,.20,.12,a,.20,.38)}H(b,h,accent,0,.46,-.10,.29,.036,.28)}
+}
 export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  const skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
- const step=t*9,walkBob=Math.abs(Math.sin(step))*walk*.055,p=group(null,x,y+walkBob,z,yaw,0,Math.sin(step)*walk*.025);
+ const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob,z,yaw,0,Math.sin(step)*walk*.020);
  shadow(b,x,z,.53,.39);
- const hip=group(p,0,.59,0);
- for(const side of [-1,1]){const q=group(hip,side*.135,0,0,0,Math.sin(step)*walk*.55*side);S(b,q,skin,0,-.19,0,.095,.22,.10);if([4,8,10].includes(style.outfit))B(b,q,cloth,0,-.04,0,.118,.14,.12);S(b,q,shoe,0,-.42,.055,.14,.105,.205);S(b,q,'#fff5ef',0,-.465,.062,.143,.045,.21);S(b,q,accent,0,-.39,.17,.075,.045,.045)}
- S(b,p,cloth,0,.91,0,.30,.37,.208);S(b,p,skin,0,1.24,0,.13,.17,.13);
- const pants=[4,8,10].includes(style.outfit);
- if(!pants){
-  part(b,'skirt',cloth,0,.61,0,.47,.28,.36,0,0,0,p);part(b,'skirt',shade(cloth,1.07),0,.46,0,.51,.13,.40,0,0,0,p);
-  for(let i=0;i<12;i++){let a=i*TAU/12;S(b,p,accent,Math.cos(a)*.44,.38,Math.sin(a)*.34,.105,.085,.08,a);if(i%2===0)star(b,p,accent,Math.cos(a)*.35,.62,Math.sin(a)*.28,.065,a)}
- }else{S(b,p,cloth,0,.68,0,.32,.24,.21);if(style.outfit===4){B(b,p,accent,-.13,1.02,.16,.043,.22,.042);B(b,p,accent,.13,1.02,.16,.043,.22,.042);star(b,p,accent,0,.86,.235,.105)}}
- B(b,p,accent,0,.82,.205,.22,.037,.035);bow(b,p,accent,0,.83,.25,.09);
- if(style.outfit===0||style.outfit===5||style.outfit===11){for(let side of [-1,1]){S(b,p,shade(cloth,1.1),side*.35,1.01,-.18,.29,.39,.07,0,0,-side*.50);S(b,p,accent,side*.35,1.08,-.235,.14,.23,.04,0,0,-side*.50);S(b,p,cloth,side*.28,.76,-.18,.23,.23,.06,0,0,side*.35)}}
- for(const side of [-1,1])limb(b,p,skin,cloth,side*.29,1.09,0,-Math.sin(step)*walk*.5*side-(action>0&&side===1?1.12:0),side,nail);
- const h=group(p,0,1.55,0,Math.sin(t*.9)*.025,0,Math.sin(t*3)*walk*.035);
- // Sculpted large face, back hair and individual hair locks. The face uses
- // actual 3D geometric eyes and cheeks, not an image billboard.
- S(b,h,hair,0,.02,-.13,.475,.52,.39);
- S(b,h,skin,0,-.014,.045,.425,.453,.382);
- for(const side of [-1,1]){S(b,h,skin,side*.42,-.035,.035,.075,.108,.078);S(b,h,shade(skin,.88),side*.45,-.035,.09,.035,.06,.035)}
- const hs=style.hair||0;
- S(b,h,hair,0,.30,-.025,.455,.28,.34);
- for(let i=0;i<7;i++){let a=(i-3)*.135;S(b,h,shade(hair,i%3===0?1.12:1.02),a,.29-.50*Math.abs(a),.22,.127,.16,.17,0,0,-a*.7)}
+ const pants=[4,8,10].includes(style.outfit),hip=group(p,0,.66,0);
  for(const side of [-1,1]){
-  if(hs===0||hs===3||hs===4){for(let i=0;i<(hs===3?5:4);i++){let yy=.28-i*.15;S(b,h,shade(hair,1+(i%2)*.09),side*(.39+(i%2)*.024),yy,-.02,.145,hs===3?.20:.15,.19,0,0,side*.15)}}
-  else{S(b,h,hair,side*.405,.16,.02,.10,.23,.14,0,0,side*.25);if(hs===5){for(let i=0;i<4;i++)S(b,h,shade(hair,1+(i%2)*.08),side*.43,-.08-i*.12,-.02,.097,.116,.095,0,0,side*.15);bow(b,h,accent,side*.44,-.46,.07,.075)}}
+  const q=group(hip,side*.133,0,0,0,Math.sin(step)*walk*.42*side),knee=group(q,0,-.24,0,0,Math.max(0,Math.sin(step)*side)*walk*.25);
+  H(b,q,pants?cloth:skin,0,-.10,0,.103,.17,.10);H(b,knee,pants?cloth:skin,0,-.095,0,.088,.16,.09);
+  if(pants)H(b,knee,shade(cloth,1.10),0,-.22,0,.103,.039,.106);
+  H(b,knee,'#fff6ed',0,-.232,0,.100,.053,.105);H(b,knee,shoe,0,-.32,.055,.135,.105,.18);
+  H(b,knee,'#fff5ef',0,-.365,.061,.137,.04,.186);H(b,knee,accent,0,-.28,.162,.084,.033,.035);H(b,knee,shade(shoe,1.13),0,-.25,.024,.116,.025,.10);
  }
- if(hs===1){S(b,h,hair,.25,.24,-.35,.22,.22,.24);S(b,h,hair,.32,-.03,-.42,.18,.35,.20,0,0,.15);bow(b,h,accent,.24,.29,-.25,.10)}
- if(hs===2){S(b,h,hair,0,.55,-.10,.25,.235,.25);S(b,h,shade(hair,1.1),-.07,.62,.02,.19,.17,.16)}
- const blinkCycle=(t+.4)%4.6,blink=blinkCycle<.14?Math.max(.06,Math.abs(blinkCycle-.07)/.07):1;
- for(const side of [-1,1]){eye(b,h,side*.157,-.015,.341,blink,'#56372d',1.05);S(b,h,shade(hair,.85),side*.157,.15,.306,.109,.026,.035,0,0,side*-.08);S(b,h,['#f0a38e','#f5a0b9','#d6b3ee','#f49ab7','#f3d494','#a7dedf'][style.makeup]||'#f0a38e',side*.265,-.13,.304,.078,.044,.021)}
- S(b,h,shade(skin,1.07),0,-.12,.401,.058,.055,.053);smile(b,h,0,-.222,.356,.117);S(b,h,'#f8c2bc',0,-.248,.361,.045,.013,.017);
- if(style.accessory===1)bow(b,h,'#efa9cf',-.29,.37,.24,.115);if(style.accessory===2)crown(b,h,0,.62,.06,.21);if(style.accessory===3)flower(b,h,.34,.35,.22,'#f5abc7',.12);if(style.accessory===4){bow(b,h,'#ac89e7',.35,.35,.22,.115);S(b,h,'#ffe7ac',.35,.35,.29,.027,.095,.027)}
- if(style.accessory===5){const q=group(p,.52,.62,.17,0,0,-.32);C(b,q,'#e3b26d',0,.22,0,.025,.24,.025);star(b,q,'#ffdf76',0,.49,0,.14)}
+ H(b,p,skin,0,1.29,0,.112,.151,.115);
+ H(b,p,cloth,0,.94,0,.267,.317,.193);
+ // Tailored neckline, layered fabric, satin waistband, and matching trim.
+ H(b,p,accent,0,1.174,.093,.154,.048,.103);H(b,p,cloth,0,1.16,.12,.12,.027,.088);
+ if(!pants){
+  const dressWidth=[.45,.46,.43,.45,.42,.49,.45,.41,.42,.46,.43,.48][style.outfit]||.45;
+  part(b,'dress',cloth,0,.65,0,dressWidth,.265,.335,0,0,0,p);
+  part(b,'dress',shade(cloth,1.12),0,.51,0,dressWidth*1.04,.165,.35,0,0,0,p);
+  for(let i=0;i<12;i++){let a=i*TAU/12;H(b,p,shade(accent,1.04),Math.cos(a)*dressWidth*.98,.34,Math.sin(a)*.345,.092,.039,.047,a,0,Math.cos(a)*.20);if(i%2===0)star(b,p,accent,Math.sin(a)*dressWidth*.75,.58,Math.cos(a)*.30,.043,a)}
+ }else{
+  H(b,p,cloth,0,.70,0,.29,.21,.193);
+  if(style.outfit===4){for(const side of [-1,1]){H(b,p,accent,side*.132,1.085,.155,.034,.153,.032,0,0,side*.10);H(b,p,'#f5d37c',side*.128,.97,.182,.030,.030,.018)}star(b,p,accent,0,.89,.209,.08)}
+ }
+ H(b,p,accent,0,.83,0,.277,.046,.20);bow(b,p,accent,0,.83,.222,.078);
+ if([0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(p,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
+ for(const side of [-1,1])limb(b,p,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(action>0&&side===1?1.02:0),side,nail,t,walk);
+ const h=group(p,0,1.66,0,Math.sin(t*.9)*.025,Math.sin(t*1.5)*.012,Math.sin(t*2.4)*(.015+walk*.025));
+ hairStyle(b,h,hair,style.hair||0,accent,t,walk);
+ const cyc=(t+.4)%4.6,blink=cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
+ // Actual facial art is curved over a sculpted 3D mesh. Skin tone is still chosen live.
+ part(b,'face'+clamp(style.skin|0,0,5),faceColor,0,-.025,.055,.449,.469,.373,0,0,0,h);
+ for(const side of [-1,1]){H(b,h,skin,side*.436,-.070,.044,.064,.092,.072);H(b,h,shade(skin,.88),side*.456,-.072,.095,.025,.042,.025)}
+ if(style.makeup===2||style.makeup===4)for(const side of [-1,1])star(b,h,'#fff1b7',side*.29,-.18,.35,.032);
+ if(style.accessory===1)bow(b,h,'#efa9cf',-.31,.38,.285,.11);if(style.accessory===2)crown(b,h,0,.63,.05,.21);if(style.accessory===3)flower(b,h,.35,.37,.27,'#f5abc7',.12);if(style.accessory===4){bow(b,h,'#ac89e7',.35,.36,.28,.11);H(b,h,'#ffe7ac',.35,.36,.33,.022,.087,.022)}
+ if(style.accessory===5){const q=group(p,.47,.62,.17,0,0,-.32);C(b,q,'#e3b26d',0,.22,0,.025,.24,.025);star(b,q,'#ffdf76',0,.49,0,.14)}
 }
 export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0){
- const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#514b60':shade(col,.84),hop=Math.abs(Math.sin(t*10))*walk*.065+(happy?Math.abs(Math.sin(t*9))*.22:0),p=group(null,x,y+hop,z,yaw);
- shadow(b,x,z,.35,.28);S(b,p,col,0,.33,-.10,.29,.29,.43);S(b,p,pale,0,.34,.14,.23,.22,.19);
- for(const s of [-1,1])for(const d of [-1,1]){const q=group(p,s*.17,.19,d*.21-.08,0,Math.sin(t*9+s*d*PI/2)*walk*.48);S(b,q,a===3?dark:col,0,-.06,0,.11,.14,.105);S(b,q,pale,0,-.12,.04,.119,.07,.13)}
- const h=group(p,0,.66,.14,0,Math.sin(t*2)*.035,Math.sin(t*2.2)*.025);
- S(b,h,col,0,0,0,.34,.31,.30);
- for(const side of [-1,1]){
-  if(a===0||a===4){K(b,h,dark,side*.23,.23,-.015,.14,.23,.12,0,0,-side*.27);K(b,h,a===0?'#f4b5b9':'#ffe5a3',side*.23,.26,.055,.086,.14,.06,0,0,-side*.27)}
-  if(a===1){S(b,h,dark,side*.28,.01,-.055,.127,.25,.12,0,0,side*.4)}
-  if(a===2){S(b,h,col,side*.16,.37,-.03,.105,.28,.09,0,0,-side*.16);S(b,h,'#f4b6ce',side*.16,.38,.045,.058,.21,.035,0,0,-side*.16)}
-  if(a===3)S(b,h,dark,side*.24,.23,0,.13,.13,.11);
-  if(a===3)S(b,h,dark,side*.128,-.01,.257,.14,.155,.067,0,0,-side*.25);
-  eye(b,h,side*.125,.025,.264,(t%4.38<.11?.12:1),'#523d3a',.80);S(b,h,'#f6b9b2',side*.20,-.096,.248,.06,.028,.024);
+ const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=Math.abs(Math.sin(t*9))*walk*.058+(happy?Math.abs(Math.sin(t*8))*.18:0),p=group(null,x,y+hop,z,yaw);
+ shadow(b,x,z,.43,.31);H(b,p,col,0,.30,-.12,.28,.28,.36);H(b,p,pale,0,.35,.16,.209,.233,.155);
+ for(const side of [-1,1])for(const d of [-1,1]){
+  const q=group(p,side*.17,.19,d*.20-.08,0,Math.sin(t*8+side*d*PI/2)*walk*.40);
+  H(b,q,a===3?dark:col,0,-.02,0,.123,.14,.12);H(b,q,a===3?dark:pale,0,-.11,.038,.131,.082,.135);
+  if(d===1)for(let i=0;i<2;i++)H(b,q,shade(a===3?dark:pale,.86),(i-.5)*.041,-.105,.144,.008,.027,.008)
  }
- S(b,h,pale,0,-.10,.25,.17,.115,.105);S(b,h,'#9c6170',0,-.058,.344,.053,.036,.026);smile(b,h,0,-.137,.33,.072);
- if(a===0||a===1){for(let i=0;i<4;i++)S(b,p,col,Math.sin(t*4+i*.4)*.09,.40+i*.085,-.46-i*.044,.075,.12,.075,0,0,Math.sin(t*3+i)*.24)}
- if(a===2||a===3)S(b,p,pale,0,.30,-.48,.14,.14,.14);
- if(a===4){for(let s of [-1,1]){S(b,p,shade(col,1.12),s*.28,.47,-.22,.25,.21,.055,0,0,-s*.55);S(b,p,'#d6f2b4',s*.31,.51,-.20,.13,.14,.04,0,0,-s*.55)}for(let i=0;i<3;i++)K(b,p,'#f6d888',0,.56-i*.055,-.30-i*.13,.065,.10,.065);S(b,p,col,0,.29,-.52,.125,.12,.28)}
+ const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,Math.sin(t*1.9)*.035,Math.sin(t*2.2)*(.025+(happy?.08:0)));
+ const cyc=(t+.8)%4.8,blink=cyc<.16?Math.max(.10,Math.abs(cyc-.08)/.08):1;
+ part(b,'petface'+a,[...rgb(col).slice(0,3),blink],0,0,.025,.422,.353,.323,0,0,0,h);
+ for(const side of [-1,1]){
+  if(a===0){
+   const q=group(h,side*.285,.255,-.055,0,0,-side*.30+Math.sin(t*2+side)*.04);
+   H(b,q,col,0,.083,0,.139,.206,.13);H(b,q,'#e9a9a8',0,.085,.104,.084,.133,.035);H(b,q,pale,-side*.045,-.02,.09,.061,.066,.048);
+  }
+  if(a===1){const q=group(h,side*.344,.087,-.055,0,Math.sin(t*4)*walk*.09,side*.37);H(b,q,shade(col,.83),0,-.079,0,.149,.25,.14);H(b,q,shade(col,.98),0,-.05,.052,.10,.18,.08)}
+  if(a===2){const q=group(h,side*.292,.22,-.035,0,0,side*.43+Math.sin(t*4+side)*walk*.08);H(b,q,col,0,-.13,0,.122,.35,.104);H(b,q,'#eeb5bb',0,-.155,.08,.076,.248,.038)}
+  if(a===3)H(b,h,dark,side*.283,.276,-.035,.15,.152,.12);
+  if(a===4){for(let i=0;i<2;i++)H(b,h,'#f5ce99',side*(.298+i*.08),.20-i*.16,-.035,.096,.148,.099,0,0,side*.50);H(b,h,'#f6d09c',side*.20,.32,-.04,.091,.123,.093,0,0,side*.33);}
+ }
+ if(a===0||a===1){const q=group(p,0,.32,-.42,Math.sin(t*3.2)*.28,0,Math.sin(t*3)*.13);for(let i=0;i<5;i++){const f=i/4;H(b,q,col,Math.sin(f*1.9)*.20,.065+f*.31,-.034-f*.16,.11-.025*f,.128,.108,0,0,-.45*f)}H(b,q,pale,.20,.37,-.19,.083,.105,.082)}
+ if(a===2||a===3)H(b,p,pale,0,.31,-.42,.14,.13,.13);
+ if(a===4){for(const side of [-1,1]){const q=group(p,side*.22,.42,-.17,side*Math.sin(t*3)*.15,0,-side*.47);H(b,q,col,side*.20,.09,0,.24,.18,.055);H(b,q,'#f2baac',side*.22,.09,.041,.18,.13,.026);H(b,q,col,side*.15,.18,.02,.17,.034,.043,0,0,-side*.37)}for(let i=0;i<3;i++)H(b,p,'#f4cd99',0,.54-i*.045,-.30-i*.12,.06,.078,.065);H(b,p,col,0,.27,-.48,.125,.112,.23);H(b,h,'#f5cd9b',0,.32,-.025,.079,.12,.084)}
  const st=pet.style??5;
- if(st===0||st===6||st===7)bow(b,h,st===6?'#bba2eb':st===7?'#90d9d0':'#f5a3cb',-.19,.24,.15,.105);
- if(st===1||st===8)crown(b,h,0,.33,.02,.19);
- if(st===2){S(b,h,'#8cb8e7',0,.24,.04,.25,.13,.23);S(b,h,'#80a9df',0,.19,.24,.23,.035,.17)}
- if(st===3)flower(b,h,.21,.22,.17,'#ed9fbf',.10);
- if(st===4){C(b,p,'#eba3b6',0,.46,.16,.24,.06,.23);B(b,p,'#eba3b6',.12,.32,.32,.09,.14,.036,0,0,-.25)}
- if(happy)for(let i=0;i<3;i++)star(b,p,'#ffe4a2',Math.sin(t*3+i*2)*.42,1.1+Math.sin(t*3+i)*.15,Math.cos(t*3+i*2)*.35,.065,t);
+ if(st===0||st===6||st===7)bow(b,h,st===6?'#bba2eb':st===7?'#90d9d0':'#f5a3cb',-.235,.30,.18,.13);
+ if(st===1||st===8)crown(b,h,0,.37,.02,.245);
+ if(st===2){H(b,h,'#8cb8e7',0,.295,.035,.31,.125,.265);H(b,h,'#80a9df',0,.251,.24,.29,.038,.19)}
+ if(st===3)flower(b,h,.26,.27,.17,'#ed9fbf',.13);
+ if(st===4){C(b,p,'#eba3b6',0,.47,.16,.248,.06,.24);H(b,p,'#eba3b6',.12,.32,.32,.09,.14,.036,0,0,-.25)}
+ if(happy)for(let i=0;i<3;i++)star(b,p,'#ffe4a2',Math.sin(t*3+i*2)*.48,1.20+Math.sin(t*3+i)*.16,Math.cos(t*3+i*2)*.35,.065,t);
 }
 export function tree(b,x,z,s=1,kind=0){const p=group(null,x,0,z,0,0,0,s);shadow(b,x,z,.87*s,.65*s);C(b,p,'#b58d66',0,.69,0,.19,.71,.20);C(b,p,'#c8a177',.08,1.03,.06,.12,.49,.12,0,0,-.35);const colors=kind===1?['#efb6c9','#f4c8da','#db9cc2']:kind===2?['#86cb99','#95d9a7','#6db683']:['#70bc84','#96d398','#83c98c'];for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,colors[i%3],Math.cos(a)*.40,1.58+(i%2)*.16,Math.sin(a)*.37,.65,.66,.61)}S(b,p,colors[1],0,2.13,0,.68,.64,.66);if(kind===2)for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,'#f6a0a8',Math.cos(a)*.69,1.7,Math.sin(a)*.69,.12,.13,.12)}}
 export function flowers(b,x,z,s=1,seed=0){const p=group(null,x,0,z,0,0,0,s),cols=['#ffb6d0','#f9d979','#b6a4ed','#f9e6e0','#93d9d5'];for(let i=0;i<4;i++){let a=i*2.4,xx=Math.cos(a)*.28,zz=Math.sin(a)*.28,h=.20+(i%2)*.15;C(b,p,'#75b879',xx,h/2,zz,.022,h/2,.022);S(b,p,'#83c78e',xx+.07,h*.4,zz,.10,.035,.06,0,0,.4);const q=group(p,xx,h,zz,a,Math.PI/2);flower(b,q,0,0,0,cols[(seed+i)%5],.12)}}
