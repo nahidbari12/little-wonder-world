@@ -1,10 +1,11 @@
-import {finaleScenery} from './valley-finale.js?v=47';
-import {beachScenery,beachContains} from './valley-beach.js?v=47';
-import {forestScenery} from './valley-forest.js?v=47';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=47';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=47';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=47';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=47';
+import {jumpLeg,jumpHipOffset} from './valley-motion.js?v=48';
+import {finaleScenery} from './valley-finale.js?v=48';
+import {beachScenery,beachContains} from './valley-beach.js?v=48';
+import {forestScenery} from './valley-forest.js?v=48';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=48';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=48';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=48';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=48';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -14,7 +15,7 @@ const C=(b,p,c,x,y,z,a,d,e=a,yaw=0,pitch=0,roll=0)=>part(b,'cylinder',c,x,y,z,a,
 const K=(b,p,c,x,y,z,a,d,e=a,yaw=0,pitch=0,roll=0)=>part(b,'cone',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,a,e=a)=>part(b,'disc',c,x,y,z,a,.01,e,0,0,0,p);
 const star=(b,p,c,x,y,z,a,yaw=0)=>part(b,'star',c,x,y,z,a,a,a,yaw,0,0,p);
-const shadow=(b,x,z,a,e=a)=>part(b,'shadow',[.23,.43,.31,.16],x,.036,z,a,.01,e);
+const shadow=(b,x,z,a,e=a,opacity=.28,y=.036)=>part(b,'shadow',[.18,.30,.23,opacity],x,y,z,a,.01,e);
 const palettes={grass:'#9dd69a',grass2:'#a5db9e',path:'#f6d9aa',wood:'#b98560',cream:'#fff0d7',leaf:'#72bd83',leaf2:'#9bd59b',deep:'#54a86b'};
 export const SKINS=['#f8c7a5','#efb88e','#e5a16f','#c8895f','#ad704d','#895638'];
 export const HAIRS=['#49303a','#995e43','#e9bc65','#b75c43','#af8bdb','#e884b4'];
@@ -30,9 +31,9 @@ export function flower(b,p,x,y,z,col='#f7a4c8',size=.18){const q=group(p,x,y,z);
 function crown(b,p,x,y,z,s=.26){const q=group(p,x,y,z);C(b,q,'#f2c66a',0,0,0,s,.065,s);for(let i=0;i<5;i++){let a=i*TAU/5;K(b,q,'#ffdb79',Math.sin(a)*s*.79,.13,Math.cos(a)*s*.79,.075,.15,.075);S(b,q,'#f8ecff',Math.sin(a)*s*.79,.28,Math.cos(a)*s*.79,.055,.055,.055)}}
 function smile(b,p,x,y,z,s=.16,col='#683b42'){for(let i=0;i<9;i++){const t=(i-4)/4;S(b,p,col,x+t*s,y+Math.abs(t)**1.8*s*.39,z-.025*Math.abs(t),s*.14,s*.115,s*.085)}}
 function eye(b,p,x,y,z,blink,iris='#51352e',s=1){S(b,p,'#fffbf3',x,y,z,.122*s,.148*s*blink,.058*s);S(b,p,iris,x,y,z+.041*s,.082*s,.103*s*blink,.045*s);S(b,p,'#241e25',x,y,z+.073*s,.052*s,.067*s*blink,.023*s);if(blink>.35){S(b,p,'#fff',x-.024*s,y+.033*s*blink,z+.092*s,.024*s,.027*s,.012*s);S(b,p,'#fff6df',x+.028*s,y-.027*s,z+.09*s,.011*s,.012*s,.01*s)}}
-function limb(b,p,skin,cloth,x,y,z,angle,side,nail,t,walk,cuddle=0,stroke=0){
- const q=group(p,x,y,z,0,angle,side*(.15+.035*Math.sin(t*2.4))-(side===1?cuddle*.69:0));H(b,q,cloth,0,-.025,0,.137,.136,.153);
- const elbow=group(q,0,-.16,0,0,-.10-Math.abs(Math.sin(t*8))*walk*.18-(side===1?cuddle*.28:0));
+function limb(b,p,skin,cloth,x,y,z,angle,side,nail,t,walk,cuddle=0,stroke=0,jump=null){
+ const q=group(p,x,y,z,0,angle,side*(.15+.035*Math.sin(t*2.4)+(jump?jump.spread:0))-(side===1?cuddle*.69:0));H(b,q,cloth,0,-.025,0,.137,.136,.153);
+ const elbow=group(q,0,-.16,0,0,jump?jump.elbow-side*jump.asym*.45:-.10-Math.abs(Math.sin(t*8))*walk*.18-(side===1?cuddle*.28:0));
  H(b,q,skin,0,-.139,0,.068,.15,.077);H(b,elbow,skin,0,-.123,.012,.063,.139,.067);
  H(b,elbow,skin,0,-.25,.018,.079,.085,.06);H(b,elbow,skin,side*.059,-.237,.041,.026,.045,.031,0,0,-side*.38);
  for(let j=0;j<3;j++)H(b,elbow,nail,(j-1)*.032,-.281,.065,.013,.020,.008);
@@ -71,17 +72,20 @@ function boyHair(b,h,hair,hs){
 }
 export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  const boy=style.boy===true,skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
- const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},cuddle=clamp(pose.crouch||0,0,1),stroke=pose.stroke||0;const step=t*8.6,walkBob=Math.abs(Math.sin(step))*walk*.044,p=group(null,x,y+walkBob+Math.sin(t*2.3)*.008,z,yaw,pose.sleep?-Math.PI/2:pose.swim?-.20:walk*.055,Math.sin(step)*walk*.020);
- shadow(b,x,z,.53,.39);
- const pants=boy||[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle,-.05*cuddle);
+ const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},jump=pose.jump||null,gait=pose.gait,cuddle=jump?0:clamp(pose.crouch||0,0,1),stroke=pose.stroke||0,run=gait?.run||0;
+ if(gait&&!jump)walk=gait.weight;const step=gait?.phase??t*8.6,walkBob=jump?0:walk*(.022+.025*run)*(1-Math.cos(step*2))*.5,hipDrop=jump?jumpHipOffset(jump):0;
+ const p=group(null,x,y+walkBob+(!jump?Math.sin(t*2.3)*.007:0),z,yaw,pose.sleep?-Math.PI/2:pose.swim?-.20:0,0);
+ const height=pose.jumpHeight||0,shadowSize=1+height*.25,ground=pose.groundY??.036;shadow(b,x,z,.66*shadowSize,.46*shadowSize,.32/(1+height*.85),ground);if(height<.12)shadow(b,x,z,.38,.27,.13*(1-height/.12),ground+.001);
+ const pants=boy||[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle+hipDrop,-.05*cuddle,0,0,jump?0:Math.sin(step)*walk*.025);
  for(const side of [-1,1]){
-  const q=group(hip,side*.133,0,0,0,Math.sin(step)*walk*.42*side-.79*cuddle),knee=group(q,0,-.24,0,0,Math.max(0,Math.sin(step)*side)*walk*.25+1.34*cuddle);
+  const leg=jump?jumpLeg(jump,side):null,cycle=Math.sin(step)*side,thigh=leg?leg.thigh:cycle*walk*(.36+.21*run)-.79*cuddle,bend=leg?leg.knee:Math.max(0,cycle)*walk*(.42+.35*run)+1.34*cuddle;
+  const q=group(hip,side*.133,0,0,0,thigh),knee=group(q,0,-.24,0,0,bend),foot=group(knee,0,-.24,0,0,leg?leg.ankle:-(thigh+bend)*walk*.65);
   const shorts=boy&&[0,1,2,9,10,11].includes(style.outfit),trouser=boy?([4,8].includes(style.outfit)?cloth:'#7696b8'):cloth;H(b,q,pants?trouser:skin,0,-.10,0,.103,.17,.10);H(b,knee,pants&&!shorts?trouser:skin,0,-.095,0,.088,.16,.09);
   if(pants&&!shorts)H(b,knee,shade(trouser,1.10),0,-.22,0,.103,.039,.106);
-  H(b,knee,'#fff6ed',0,-.232,0,.100,.053,.105);H(b,knee,shoe,0,-.32,.055,.135,.105,.18);
-  H(b,knee,'#fff5ef',0,-.365,.061,.137,.04,.186);H(b,knee,accent,0,-.28,.162,.084,.033,.035);H(b,knee,shade(shoe,1.13),0,-.25,.024,.116,.025,.10);
+  H(b,foot,'#fff6ed',0,.008,0,.100,.053,.105);H(b,foot,shoe,0,-.08,.055,.135,.105,.18);
+  H(b,foot,'#fff5ef',0,-.125,.061,.137,.04,.186);H(b,foot,accent,0,-.04,.162,.084,.033,.035);H(b,foot,shade(shoe,1.13),0,-.01,.024,.116,.025,.10);
  }
- const body=group(p,0,-.22*cuddle,.02*cuddle,0,.13*cuddle);
+ const body=group(p,0,-.22*cuddle+hipDrop,.02*cuddle,0,.13*cuddle+(jump?jump.lean:walk*(.035+.105*run)),jump?jump.asym*.18:Math.sin(step)*walk*.035);
  H(b,body,skin,0,1.29,0,.112,.151,.115);
  H(b,body,cloth,0,.94,0,.267,.317,.193);
  // Tailored neckline, layered fabric, satin waistband, and matching trim.
@@ -97,9 +101,9 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  }
  if(boy){H(b,body,accent,0,.83,0,.277,.034,.20);if([0,6,7,11].includes(style.outfit)){H(b,body,'#fff2d7',0,.98,.19,.148,.215,.029);for(const side of [-1,1])H(b,body,shade(cloth,.87),side*.137,.98,.197,.045,.20,.023);star(b,body,accent,0,1.01,.23,.076)}else if(style.outfit===3){H(b,body,shade(cloth,.9),0,1.2,-.06,.20,.09,.16);H(b,body,accent,0,.9,.199,.118,.072,.027)}else if(![4,8].includes(style.outfit)){star(b,body,accent,0,1.0,.203,.09);if(style.outfit===2)for(let j=0;j<3;j++)H(b,body,'#fff5e6',0,.87+j*.07,.19,.20,.018,.026)}}else{H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);}
  if(!boy&&[0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0),side,boy?skin:nail,t,walk,cuddle,stroke);
- const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+walk*.19+.39*cuddle,Math.sin(t*2.4)*(.015+walk*.025));
- if(boy)boyHair(b,h,hair,style.hair||0);else hairStyle(b,h,hair,style.hair||0,accent,t,walk);
+ for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,jump?jump.arm+side*jump.asym:-Math.sin(step)*walk*(.36+.28*run)*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0),side,boy?skin:nail,t,walk,cuddle,stroke,jump);
+ const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+(jump?jump.head:walk*.14)+.39*cuddle,Math.sin(t*2.4)*(.015+walk*.025));
+ if(boy)boyHair(b,h,hair,style.hair||0);else hairStyle(b,h,hair,style.hair||0,accent,t,jump?.weight||walk);
  const cyc=(t+.4)%4.6,blink=pose.sleep?.10:cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
  // Actual facial art is curved over a sculpted 3D mesh. Skin tone is still chosen live.
  part(b,'face'+clamp(style.skin|0,0,5),faceColor,0,-.025,.055,.449,.469,.373,0,0,0,h);

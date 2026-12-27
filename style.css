@@ -455,3 +455,19 @@ body :is(input:not([type]),input[type="text"],input[type="search"],input[type="e
 .finale-quest{display:grid;justify-items:center;gap:10px;padding:20px}.finale-quest span{font-size:3.4rem}.finale-quest progress{width:85%;accent-color:#83c8a0;height:18px}
 .finale-photos article{padding:8px;gap:8px}.finale-photos img{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:13px;aspect-ratio:4/3}.finale-photos strong{font-size:.86rem}.finale-photos button{font-size:.8rem;padding:8px;min-height:44px;width:100%}.finale-photos>p{grid-column:1/-1;text-align:center;padding:20px;background:#faf5ff;border-radius:16px}.finale-material strong,.finale-recipe strong{overflow-wrap:anywhere}
 @media(min-width:800px){.finale-inventory{grid-template-columns:repeat(3,minmax(0,1fr))}.finale-photos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Immersive tablet controls: safe-area insets and a stable full-screen surface. */
+.valley-immersive .valley-stage{isolation:isolate;contain:layout paint;touch-action:none}
+.valley-immersive .valley-top{max-width:100%;box-sizing:border-box}
+.valley-immersive .valley-hud-main>*{min-width:0}
+.valley-immersive .valley-location{min-width:0;overflow:hidden}
+.valley-immersive .valley-location strong,.valley-immersive .valley-location small{overflow:hidden;text-overflow:ellipsis}
+.valley-immersive .valley-menu-button,.valley-immersive .valley-map-control{min-width:48px;min-height:48px}
+.valley-immersive .valley-menu-sheet,.valley-modal-card{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (orientation:landscape) and (min-width:700px) and (max-height:900px){
+ .valley-immersive .valley-top{gap:8px}
+ .valley-immersive .valley-hud-main{grid-template-columns:max-content minmax(0,1fr) max-content}
+ .valley-immersive .valley-hud-bottom{flex-wrap:nowrap}
+ .valley-immersive .valley-location{max-width:min(50vw,560px)}
+ .valley-immersive .valley-menu-sheet{max-height:calc(var(--valley-visual-height,100dvh) - 24px);overflow:auto}
+}

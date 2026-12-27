@@ -1,6 +1,6 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-import {WORLD_LIMIT,coastX} from './valley-layout.js?v=47';
+import {WORLD_LIMIT,coastX} from './valley-layout.js?v=48';
 export {WORLD_LIMIT};
 export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});
@@ -49,7 +49,7 @@ export function makeCollision(colliders,pond){
  }
  function cameraBlocked(x,y,z,r=.15){
   for(const shapes of [nearby(x,z),moving,dynamicShapes])for(const c of shapes){
-   if(c.kind==='coast'||y<-.1||y>c.h+r||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland )/.test(c.name||''))continue;
+   if(c.kind==='coast'||y<-.1||y>c.h+r||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name||''))continue;
    if(c.ry){if(((x-c.x)/(c.rx+r))**2+((z-c.z)/(c.rz+r))**2+((y-c.cy)/(c.ry+r))**2<1)return true}
    else if(overlaps(c,x,z,r))return true;
   }return false;
@@ -68,7 +68,16 @@ export function moveBody(body,dx,dz,blocked,r=PLAYER_RADIUS){
  const ox=body.x,oz=body.z,n=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.11));
  dx/=n;dz/=n;
  for(let i=0;i<n;i++){const x=body.x+dx,z=body.z+dz;if(!blocked(x,z,r)){body.x=x;body.z=z}
- else{if(!blocked(x,body.z,r))body.x=x;if(!blocked(body.x,z,r))body.z=z}}
+ else{const canX=!blocked(x,body.z,r),canZ=!blocked(body.x,z,r);
+  if(canX&&canZ){if(Math.abs(dx)>=Math.abs(dz))body.x=x;else body.z=z}
+  else if(canX)body.x=x;else if(canZ)body.z=z;
+  else{
+   // Refine the remaining safe fraction rather than stopping a full step
+   // away from a corner. This reduces visible bumps at shallow angles.
+   let lo=0,hi=1;for(let j=0;j<4;j++){const f=(lo+hi)*.5;if(blocked(body.x+dx*f,body.z+dz*f,r))hi=f;else lo=f}
+   if(lo>0){body.x+=dx*lo;body.z+=dz*lo}
+  }
+ }}
  return {distance:Math.hypot(body.x-ox,body.z-oz),blocked:Math.hypot(body.x-ox,body.z-oz)<.0001};
 }
 export function clearLine(a,b,blocked,r=PLAYER_RADIUS){
@@ -120,4 +129,16 @@ export function stableCamera(origin,desired,cameraBlocked){
  // If the child is in an awkward corner, look down from well above rather
  // than allowing a near-zero camera distance. This is outside all village roofs.
  return [origin[0]+dx*2.2,Math.max(24,origin[1]+18),origin[2]+dz*2.2];
+}
+
+// Ease along collision-safe points rather than snapping through scenery. If
+// the existing view is obstructed, prefer the nearest safe elevated fallback.
+export function followCamera(origin,previous,desired,cameraBlocked,dt){
+ const valid=q=>Math.hypot(...q.map((v,i)=>v-origin[i]))>=5.8&&!cameraBlocked(...q,.25)&&Math.hypot(...safeCamera(origin,q,cameraBlocked).map((v,i)=>v-q[i]))<.07;
+ const next=previous.map((v,i)=>v+(desired[i]-v)*(1-Math.exp(-dt*(i===1?3.4:5.2))));
+ if(valid(next))return next;
+ // Search a few points along the transition, preferring the closest safe one.
+ for(const f of [.25,.5,.75,1]){const q=next.map((v,i)=>v+(desired[i]-v)*f);if(valid(q))return q}
+ if(valid(previous))return previous;
+ return stableCamera(origin,desired,cameraBlocked)
 }

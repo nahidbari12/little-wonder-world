@@ -1,8 +1,8 @@
-import {FOREST_SHIFT,PLAY_DX,GARDEN_DX} from './valley-layout.js?v=47';
+import {FOREST_SHIFT,PLAY_DX,GARDEN_DX} from './valley-layout.js?v=48';
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
-import {batch,part,group,clamp} from './valley-engine.js?v=47';
-import {circle,rect} from './valley-physics.js?v=47';
-import {avatar,petModel,flower} from './valley-art.js?v=47';
+import {batch,part,group,clamp} from './valley-engine.js?v=48';
+import {circle,rect} from './valley-physics.js?v=48';
+import {avatar,petModel,flower} from './valley-art.js?v=48';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
