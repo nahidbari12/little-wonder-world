@@ -1,11 +1,12 @@
-import {newCompetition,advanceCompetition,raceRank,RACE_LAP,RACE_LENGTH} from './valley-race.js?v=50';
+import {createMusicPlayer,installMusicGestures} from './music-player.js?v=51';
+import {newCompetition,advanceCompetition,raceRank,RACE_LAP,RACE_LENGTH} from './valley-race.js?v=51';
 import {AVATAR_KEY,BOY_KEY,BOY_CHOICES,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=50';
-import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=50';
+import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=51';
+import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=51';
 import {installInteractionGuard} from './interaction-guard.js?v=36';
 import {tankPosition,tankHome,AQUARIUM_SCALE} from './aquarium-layout.js?v=35';
 import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,freshBake,bakeStep} from './bakery-flow.js?v=35';
-import {mountValley} from './valley.js?v=50';
+import {mountValley} from './valley.js?v=51';
 import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');
@@ -61,13 +62,12 @@ function gazeEyes(c,source,eyes,gaze,x,y,w,h){
  for(const [ex,ey,rx,ry] of eyes){const ax=x+ex/sw*w,ay=y+ey/sh*h,rxx=rx/sw*w,ryy=ry/sh*h;const dx=Math.max(-3,Math.min(3,gaze.x*3)),dy=Math.max(-2.5,Math.min(2.5,gaze.y*2.5));
  c.save();c.beginPath();c.ellipse(ax,ay,rxx*.70,ryy*.72,0,0,Math.PI*2);c.clip();c.drawImage(source,ex-rx,ey-ry,rx*2,ry*2,ax-rxx+dx,ay-ryy+dy,rxx*2,ryy*2);c.restore()}
 }
-const music=new Audio('assets/theme.mp3');music.loop=true;music.preload='auto';music.volume=.21;
-const trackNames=new Set(['sweet','art','dragon','race','pet','dress','bakery','ocean','valley']);
-let musicGame='home',unlockedAudio=false;
-const playMusic=()=>{if(musicOn&&!document.hidden&&unlockedAudio)music.play().catch(()=>{});else music.pause()};
-function setMusic(game){if(musicGame===game)return;musicGame=game;music.pause();music.volume=game==='valley'?.72:.21;music.src=game==='valley'?'assets/music-valley-calm.mp3':trackNames.has(game)?'assets/music-'+game+'.mp3':'assets/theme.mp3';music.load();playMusic()}
-music.addEventListener('error',()=>{if(!music.src.endsWith('/theme.mp3')){music.src='assets/theme.mp3';music.load();playMusic()}});
-document.addEventListener('pointerdown',()=>{unlockedAudio=true;if(music.paused)playMusic()},{passive:true});document.addEventListener('pointerup',()=>{if(music.paused)playMusic()},{passive:true});document.addEventListener('visibilitychange',playMusic);
+// Keep the same audio element between the home screen and every game.
+const music=document.createElement('audio');music.id='backgroundMusic';music.hidden=true;music.setAttribute('aria-hidden','true');document.body.append(music);
+const musicPlayer=createMusicPlayer(music,{enabled:()=>musicOn,visible:()=>!document.hidden,onStatus:status=>{music.dataset.playback=status}});
+const playMusic=()=>musicPlayer.play();
+const setMusic=game=>musicPlayer.setGame(game);
+installMusicGestures(musicPlayer,document,window);
 let audioCtx;
 function sound(kind='tap'){if(!fxOn)return;try{audioCtx??=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();let t=audioCtx.currentTime;
  const cues={tap:[520],pop:[660,920],win:[523,659,784,1047],bubble:[780,460,980],sprinkle:[950,1250,1530],giggle:[650,820,700,980],whoosh:[380,510,680],kiss:[720,980],bake:[440,660,880]};
@@ -81,7 +81,7 @@ function toast(s){const el=document.querySelector('#toast');el.textContent=s;el.
 function reward(n,{quiet=false}={}){stars+=n;put('stars',stars);document.querySelectorAll('.stars').forEach(e=>e.textContent=stars);if(quiet)return;sound('win');speak('Wonderful job!');for(let i=0;i<30;i++){const e=document.createElement('span');e.className='confetti';e.textContent=['⭐','✨','●','♥'][i%4];e.style.left=Math.random()*100+'vw';e.style.color=['#f46aad','#ffc846','#64d2ac','#8f76f1'][i%4];e.style.animationDelay=Math.random()*.4+'s';document.body.append(e);setTimeout(()=>e.remove(),1900)}}
 const games=[['valley','🏡','🌈','Little Wonder Valley','Explore, build & play with your pet'],['sweet','🍓','🍬','Sweetie Splash','Match & sparkle'],['art','🎨','🦋','Magic Art Studio','Dream & create'],['dragon','🌿','🍎','Feed the Dragon','Swipe & solve'],['race','🏎️','⭐','Rainbow Racers','Tilt & zoom'],['pet','🐱','🫧','Little Pet Paradise','Cuddle & care'],['dress','👗','🎀','Rainbow Dress-Up','Create & sparkle'],['bakery','🧁','🍓','Little Wonder Bakery','Bake & decorate'],['ocean','🐠','🐚','Little Ocean Adventure','Explore & discover']];
 function controls(){return '<button id="profileButton" class="profile-pill" aria-label="Switch player profile"><img alt="" src="'+avatarSrc(profile().avatar)+'"><span>'+escapeHTML(profile().name)+'</span></button><button id="fullscreen" class="iconbtn full-btn" aria-label="Full screen" title="Full screen">⛶</button><button class="pill" aria-label="Open sticker book">⭐ <span class="stars">'+stars+'</span></button><button id="music" class="iconbtn" aria-label="Music" aria-pressed="'+musicOn+'">'+(musicOn?'🎵':'🔇')+'</button><button id="fx" class="iconbtn" aria-label="Sound effects" aria-pressed="'+fxOn+'">'+(fxOn?'🔊':'🔈')+'</button><button id="voice" class="iconbtn" aria-label="Voice encouragement" aria-pressed="'+voiceOn+'">'+(voiceOn?'💬':'🤫')+'</button>'}
-function bindControls(){const pb=document.querySelector('#profileButton');pb.onclick=profilePicker;const full=document.querySelector('#fullscreen');full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Add to Home Screen for full screen on iPad')}catch{toast('Add to Home Screen for full screen on iPad')}};const voice=document.querySelector('#voice');if(voice)voice.onclick=()=>{voiceOn=!voiceOn;put('voice',voiceOn);voice.textContent=voiceOn?'💬':'🤫';voice.setAttribute('aria-pressed',voiceOn);if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();sound()};document.querySelector('#music').onclick=e=>{musicOn=!musicOn;put('music',musicOn);e.currentTarget.textContent=musicOn?'🎵':'🔇';e.currentTarget.setAttribute('aria-pressed',musicOn);playMusic()};document.querySelector('[aria-label="Open sticker book"]').onclick=stickerBook;document.querySelector('#fx').onclick=e=>{fxOn=!fxOn;put('fx',fxOn);e.currentTarget.textContent=fxOn?'🔊':'🔈';e.currentTarget.setAttribute('aria-pressed',fxOn);if(!fxOn&&'speechSynthesis' in window)speechSynthesis.cancel();sound()}}
+function bindControls(){const pb=document.querySelector('#profileButton');pb.onclick=profilePicker;const full=document.querySelector('#fullscreen');full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else toast('Add to Home Screen for full screen on iPad')}catch{toast('Add to Home Screen for full screen on iPad')}};const voice=document.querySelector('#voice');if(voice)voice.onclick=()=>{voiceOn=!voiceOn;put('voice',voiceOn);voice.textContent=voiceOn?'💬':'🤫';voice.setAttribute('aria-pressed',voiceOn);if(!voiceOn&&'speechSynthesis' in window)speechSynthesis.cancel();sound()};document.querySelector('#music').onclick=e=>{musicOn=!musicOn;put('music',musicOn);e.currentTarget.textContent=musicOn?'🎵':'🔇';e.currentTarget.setAttribute('aria-pressed',musicOn);musicPlayer.play(true)};document.querySelector('[aria-label="Open sticker book"]').onclick=stickerBook;document.querySelector('#fx').onclick=e=>{fxOn=!fxOn;put('fx',fxOn);e.currentTarget.textContent=fxOn?'🔊':'🔈';e.currentTarget.setAttribute('aria-pressed',fxOn);if(!fxOn&&'speechSynthesis' in window)speechSynthesis.cancel();sound()}}
 function profilePicker(){
  const modal=document.createElement('div');modal.className='modal profile-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Choose your player');
  let editing=null,selectedAvatar=0;
