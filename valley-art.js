@@ -1,9 +1,10 @@
-import {beachScenery,beachContains} from './valley-beach.js?v=46';
-import {forestScenery} from './valley-forest.js?v=46';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=46';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=46';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=46';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=46';
+import {finaleScenery} from './valley-finale.js?v=47';
+import {beachScenery,beachContains} from './valley-beach.js?v=47';
+import {forestScenery} from './valley-forest.js?v=47';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=47';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=47';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=47';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=47';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -96,7 +97,7 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  }
  if(boy){H(b,body,accent,0,.83,0,.277,.034,.20);if([0,6,7,11].includes(style.outfit)){H(b,body,'#fff2d7',0,.98,.19,.148,.215,.029);for(const side of [-1,1])H(b,body,shade(cloth,.87),side*.137,.98,.197,.045,.20,.023);star(b,body,accent,0,1.01,.23,.076)}else if(style.outfit===3){H(b,body,shade(cloth,.9),0,1.2,-.06,.20,.09,.16);H(b,body,accent,0,.9,.199,.118,.072,.027)}else if(![4,8].includes(style.outfit)){star(b,body,accent,0,1.0,.203,.09);if(style.outfit===2)for(let j=0;j<3;j++)H(b,body,'#fff5e6',0,.87+j*.07,.19,.20,.018,.026)}}else{H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);}
  if(!boy&&[0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0),side,boy?skin:nail,t,walk,cuddle,stroke);
+ for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,-Math.sin(step)*walk*.44*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0),side,boy?skin:nail,t,walk,cuddle,stroke);
  const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+walk*.19+.39*cuddle,Math.sin(t*2.4)*(.015+walk*.025));
  if(boy)boyHair(b,h,hair,style.hair||0);else hairStyle(b,h,hair,style.hair||0,accent,t,walk);
  const cyc=(t+.4)%4.6,blink=pose.sleep?.10:cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
@@ -163,7 +164,7 @@ export function cottage(b,x,z,opts={}){
  if(opts.emblem){const q=group(p,0,2.47,1.51);S(b,q,'#fff3d8',0,0,0,.31,.31,.055);star(b,q,opts.emblem,0,0,.07,.21)}
 }
 export const BUILD_ITEMS=[
- {id:'block',name:'Building block',icon:'🧱'},{id:'wall',name:'Wall',icon:'🪵'},{id:'door',name:'Doorway',icon:'🚪'},{id:'window',name:'Window wall',icon:'🪟'},{id:'floor',name:'Floor',icon:'🟫'},{id:'planter',name:'Planter',icon:'🪴'},{id:'roof',name:'Roof',icon:'🏠'},{id:'cottage',name:'Mini cottage',icon:'🏡'},{id:'fence',name:'Fence',icon:'🪧'},{id:'flower',name:'Flowers',icon:'🌷'},{id:'tree',name:'Tree',icon:'🌳'},{id:'bench',name:'Bench',icon:'🪑'},{id:'lamp',name:'Lantern',icon:'💡'},{id:'tile',name:'Path tile',icon:'🔶'},{id:'fountain',name:'Fountain',icon:'⛲',unlock:8},{id:'star',name:'Magic statue',icon:'⭐',unlock:15}
+ {id:'crafted-bench',name:'Rosewood bench',icon:'🪑',crafted:true},{id:'shell-lantern',name:'Seashell lantern',icon:'🏮',crafted:true},{id:'birdhouse',name:'Woodland birdhouse',icon:'🐦',crafted:true},{id:'flower-arch',name:'Blossom arch',icon:'🌸',crafted:true},{id:'block',name:'Building block',icon:'🧱'},{id:'wall',name:'Wall',icon:'🪵'},{id:'door',name:'Doorway',icon:'🚪'},{id:'window',name:'Window wall',icon:'🪟'},{id:'floor',name:'Floor',icon:'🟫'},{id:'planter',name:'Planter',icon:'🪴'},{id:'roof',name:'Roof',icon:'🏠'},{id:'cottage',name:'Mini cottage',icon:'🏡'},{id:'fence',name:'Fence',icon:'🪧'},{id:'flower',name:'Flowers',icon:'🌷'},{id:'tree',name:'Tree',icon:'🌳'},{id:'bench',name:'Bench',icon:'🪑'},{id:'lamp',name:'Lantern',icon:'💡'},{id:'tile',name:'Path tile',icon:'🔶'},{id:'fountain',name:'Fountain',icon:'⛲',unlock:8},{id:'star',name:'Magic statue',icon:'⭐',unlock:15}
 ];
 export const BUILD_COLORS=['#efb6ce','#b9a4e8','#9bd8cb','#f7d38e','#a3cce9','#f6e1c9'];
 export function buildItem(b,item){const {type,x,z,y=0,rotation=0}=item,col=BUILD_COLORS[item.color]||BUILD_COLORS[0],p=group(null,x,y,z,rotation);
@@ -179,6 +180,11 @@ export function buildItem(b,item){const {type,x,z,y=0,rotation=0}=item,col=BUILD
  if(type==='flower')flowers(b,x,z,.95,item.color||0);
  if(type==='tree')tree(b,x,z,.65,item.color%3);
  if(type==='bench')bench(b,p,0,0,0,col);
+ if(type==='crafted-bench'){bench(b,p,0,0,0,'#f0b4ca');for(let side of [-1,1])S(b,p,'#ffe4cd',side*.52,.70,-.12,.17,.12,.13)}
+ if(type==='shell-lantern'){lamp(b,p,0,0,0);S(b,p,'#8bd5d9',0,1.46,0,.27,.32,.27);for(let j=0;j<6;j++)S(b,p,'#ffe4c6',Math.sin(j)*.20,1.48+Math.cos(j)*.20,.24,.07,.09,.035)}
+ if(type==='birdhouse'){C(b,p,'#ba9676',0,.62,0,.075,.62,.075);B(b,p,col,0,1.36,0,.29,.28,.24);part(b,'roof','#edb4cf',0,1.78,0,.36,.19,.30,0,0,0,p);S(b,p,'#785b61',0,1.42,.25,.105,.10,.025);B(b,p,'#e8c59d',0,1.18,.34,.19,.045,.13)}
+ if(type==='flower-arch'){for(let side of [-1,1])C(b,p,'#9dc4a0',side*.42,.62,0,.075,.62,.075);for(let j=0;j<9;j++){let a=j*Math.PI/8;S(b,p,'#9cd0a4',Math.cos(a)*.42,1.23+Math.sin(a)*.42,0,.12,.13,.11);flower(b,p,Math.cos(a)*.42,1.23+Math.sin(a)*.42,.085,j%2?'#efb7de':'#ffdf9f',.14)}}
+
  if(type==='lamp')lamp(b,p,0,0,0);
  if(type==='tile')B(b,p,col,0,.047,0,.485,.047,.485);
  if(type==='fountain'){C(b,p,col,0,.16,0,.49,.16,.49);C(b,p,'#80d1e3',0,.34,0,.40,.04,.40);C(b,p,col,0,.55,0,.12,.22,.12);S(b,p,'#b0eaf1',0,.82,0,.14,.20,.14)}
@@ -204,7 +210,7 @@ export const LOCATIONS=[
  {id:'play',name:'Rainbow playground',icon:'🌈',x:23+PLAY_DX,z:12,color:'#b8a3e8'},FARM,TRACK,BEACH,...SCENIC
 ];
 export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}].map(q=>({...q,x:q.x+GARDEN_DX}));
-export const HOME={minX:-29,maxX:-16,minZ:12,maxZ:24};
+export const HOME={minX:-34,maxX:-16,minZ:12,maxZ:27};
 export const POND={x:23,z:-12,rx:6,rz:4.7};
 export const TREASURES=[[-2,0],[4,-5],[-10,-3],[12,5],[-18,6],[-27,22.5],[-27,-10],[-17,-19],[18,-6],[29,-16],[24+PLAY_DX,8],[29+TRACK_DX,20+TRACK_DZ],[-6,-25+WOODS_DZ],[7,-26+WOODS_DZ],[0,-32+WOODS_DZ],[12,-27+WOODS_DZ],[-12,22],[10,25+FARM_DZ]];
 export function buildWorld(){
@@ -220,9 +226,9 @@ export function buildWorld(){
  C(b,null,'#d8bdaf',0,.19,0,1.55,.19,1.55);C(b,null,'#8ed2e5',0,.41,0,1.34,.045,1.34);C(b,null,'#ead3bf',0,.66,0,.29,.45,.29);C(b,null,'#ead3bf',0,1.12,0,.62,.12,.62);S(b,null,'#b4ebf2',0,1.28,0,.29,.16,.29);add(0,0,1.55,1.28,"fountain");
  for(let i=0;i<4;i++){const a=i*TAU/4+.55,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;lamp(b,null,x,0,z);add(x,z,.23,1.92,'lamppost');const bx=x+Math.cos(a+.7)*1.2,bz=z+Math.sin(a+.7)*1.2;bench(b,null,bx,0,bz,'#ddb58d',-a);box(bx,bz,.66,.30,-a,.95,'bench');flowers(b,x-.4,z+.5,1, i)}
  // Home plot with a ready-made cottage and protected, free-build grid.
- part(b,'ground','#c3dca5',-22.5,.016,18,7,.018,6.5);cottage(b,-23,24.7,{roof:'#d3a7e8',s:1.20});house(-23,24.7,1.20);
- for(let x=-29;x<=-16;x++)for(const z of [11.6,24.2])if(!(z<12&&x>=-24&&x<=-21)){fence(b,null,x,0,z,'#f9e7cb');box(x,z,.50,.08,0,.64,'fence')}
- for(let z=12;z<=24;z++)for(const x of [-29.5,-15.5]){fence(b,null,x,0,z,'#f9e7cb',PI/2);box(x,z,.50,.08,PI/2,.64,'fence')}
+ part(b,'ground','#c3dca5',-25,.016,19.5,9.5,.018,8.2);cottage(b,-23,28.2,{roof:'#d3a7e8',s:1.20});house(-23,28.2,1.20);
+ for(let x=-34;x<=-16;x++)for(const z of [11.6,27.3])if(!(z<12&&x>=-24&&x<=-21)){fence(b,null,x,0,z,'#f9e7cb');box(x,z,.50,.08,0,.64,'fence')}
+ for(let z=12;z<=27;z++)for(const x of [-34.5,-15.5]){fence(b,null,x,0,z,'#f9e7cb',PI/2);box(x,z,.50,.08,PI/2,.64,'fence')}
  path(-22,8,-22,15,.8);
  // Garden cottage, tilled soil and three plots.
  cottage(b,-26+GARDEN_DX,-21,{roof:'#e9c778',s:.85,yaw:.25});house(-26+GARDEN_DX,-21,.85,.25);
@@ -255,7 +261,7 @@ export function buildWorld(){
  for(let j=0;j<4;j++)flowers(b,26.7+(j-1.5)*.9,28.3,.85,j);
  shiftLayout(b,colliders,trackMark,TRACK_DX,TRACK_DZ);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- const inDistrict=(x,z)=>x<coastX(z)+20||beachContains(x,z)||farmContains(x,z)||Math.abs(x-(23+PLAY_DX))<12&&z>5&&z<25||Math.abs(x-TRACK.x)<13&&Math.abs(z-TRACK.z)<13||Math.abs(x-(-22+GARDEN_DX))<12&&z>-27&&z<-8||x<-15&&x>-30&&z>6&&z<27||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<17&&Math.abs(z-FOREST.z)<16||Math.hypot(x,z)<22||SCENIC.some(q=>Math.hypot(x-q.x,z-q.z)<10);
+ const inDistrict=(x,z)=>x<coastX(z)+20||beachContains(x,z)||farmContains(x,z)||Math.abs(x-(23+PLAY_DX))<12&&z>5&&z<25||Math.abs(x-TRACK.x)<13&&Math.abs(z-TRACK.z)<13||Math.abs(x-(-22+GARDEN_DX))<12&&z>-27&&z<-8||x<-15&&x>-35&&z>6&&z<31||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<17&&Math.abs(z-FOREST.z)<16||Math.hypot(x,z)<22||SCENIC.some(q=>Math.hypot(x-q.x,z-q.z)<10);
  const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<3.1});
  for(let i=0;i<270;i++){let x=rand()*208-104,z=rand()*208-104;if(inDistrict(x,z)||onPath(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<2.6))continue;const size=.85+rand()*.80;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  // Scenic resting spots and flower fields, connected by the larger trail network.
@@ -271,7 +277,7 @@ export function buildWorld(){
  // Hillside rocks, toadstools and magical woodland lanterns.
  for(let i=0;i<9;i++){let x=-12+i*3,z=-28+WOODS_DZ-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
  for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*102,9+Math.sin(i)*1.5,Math.sin(a)*102,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*102+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*102,.12+2,.86,1.40)}
- colliders.push({kind:"coast",name:"ocean water",x:0,z:0,rx:0,rz:0,h:0});const farm=farmScenery(),forest=forestScenery(),beach=beachScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k],...beach.b[k]);colliders.push(...farm.colliders,...forest.colliders,...beach.colliders);
+ colliders.push({kind:"coast",name:"ocean water",x:0,z:0,rx:0,rz:0,h:0});const farm=farmScenery(),forest=forestScenery(),beach=beachScenery(),finale=finaleScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k],...beach.b[k],...finale.b[k]);colliders.push(...farm.colliders,...forest.colliders,...beach.colliders,...finale.colliders);
  return {b,colliders};
 }
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){

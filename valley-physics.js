@@ -1,6 +1,6 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-import {WORLD_LIMIT,coastX} from './valley-layout.js?v=46';
+import {WORLD_LIMIT,coastX} from './valley-layout.js?v=47';
 export {WORLD_LIMIT};
 export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});
@@ -25,6 +25,9 @@ export function buildCollider(item){
  if(type==='cottage')return rect(x,z,.75,.64,rotation,1.50,type);
  if(type==='fence')return rect(x,z,.50,.08,rotation,.64,type);
  if(type==='tree')return circle(x,z,.49,1.8,type);
+ if(type==='crafted-bench')return rect(x,z,.66,.30,rotation,.95,'bench');
+ if(type==='shell-lantern'||type==='birdhouse')return circle(x,z,.25,1.95,type);
+ if(type==='flower-arch')return rect(x,z,.50,.15,rotation,1.70,type);
  if(type==='bench')return rect(x,z,.66,.30,rotation,.95,type);
  if(type==='lamp')return circle(x,z,.23,1.9,type);
  if(type==='fountain')return circle(x,z,.49,.9,type);

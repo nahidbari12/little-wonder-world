@@ -1,11 +1,11 @@
-import {FOREST_SHIFT} from './valley-layout.js?v=46';
-import {makeBarnRoom} from './valley-farm.js?v=46';
-import {makeCloudGarden} from './wonder-story.js?v=46';
+import {FOREST_SHIFT} from './valley-layout.js?v=47';
+import {makeBarnRoom} from './valley-farm.js?v=47';
+import {makeCloudGarden} from './wonder-story.js?v=47';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=46';
-import {rect,circle,makeCollision} from './valley-physics.js?v=46';
-import {flower,petModel,avatar} from './valley-art.js?v=46';
-import {makeIsland,drawIsland} from './valley-life.js?v=46';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=47';
+import {rect,circle,makeCollision} from './valley-physics.js?v=47';
+import {flower,petModel,avatar} from './valley-art.js?v=47';
+import {makeIsland,drawIsland} from './valley-life.js?v=47';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -29,10 +29,11 @@ export const ROOMS={
  bedroom:{name:'My dream bedroom',icon:'🛏️',color:'#e8b4d6',floor:'#f5e1e2',activity:'Tuck in your pet',prop:'bedroom',home:true},
  kitchen:{name:'My sunny kitchen',icon:'🍳',color:'#a8d8c8',floor:'#f1e7d8',activity:'Make a snack',prop:'kitchen',home:true},
  island:{name:'Whisper Shell Island',icon:'🏝️',color:'#a2d9dd',floor:'#f8dfab',activity:'Find island treasure',prop:'island'},
+ secret:{name:'Secret crystal grotto',icon:'💎',color:'#afd4db',floor:'#e2d6ec',activity:'Open the secret treasure',prop:'secret'},
  cave:{name:'Crystal Cloud Cave',icon:'💎',color:'#a9a6e1',floor:'#d8d6eb',activity:'Discover a crystal',prop:'cave'}
 };
 export const COLORS=['#e9a8c8','#b6a3df','#9dd6c3','#f3cd88','#95c9e5','#f6e6d2'];
-export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'train',name:'Mini train',icon:'🚂',speed:6.8},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
+export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'cart',name:'Golf cart',icon:'🚙',speed:8.2},{id:'train',name:'Mini train',icon:'🚂',speed:11.5},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
 export const FINDS=[
  {id:'butterfly',icon:'🦋',name:'Rainbow butterfly',x:-6,z:-35+FOREST_SHIFT,col:'#eaa8d6'},
  {id:'shell',icon:'🐚',name:'Pearl shell',x:28,z:-5,col:'#f5dbc9'},
@@ -49,7 +50,7 @@ export const QUESTS=[
 ];
 export function normalizeExpansion(raw={}){
  const obj=raw&&typeof raw==='object'?raw:{},n=(v,max=9999)=>Math.floor(clamp(Number.isFinite(+v)?+v:0,0,max)),ids=(v,options)=>Array.isArray(v)?[...new Set(v.filter(x=>options.includes(x)))]:[];
- const decor={};for(const [id,q] of Object.entries(ROOMS))if(q.home){const d=obj.decor?.[id]||{};decor[id]={color:n(d.color,5),layout:n(d.layout,2),art:n(d.art,11),style:n(d.style,2)}}
+ const decor={};for(const [id,q] of Object.entries(ROOMS))if(q.home){const d=obj.decor?.[id]||{};decor[id]={color:n(d.color,5),layout:n(d.layout,2),art:n(d.art,11),style:n(d.style,2),wallpaper:n(d.wallpaper,2),floor:n(d.floor,3),furniture:n(d.furniture,2)}}
  return {rooms:ids(obj.rooms,Object.keys(ROOMS)),finds:ids(obj.finds,FINDS.map(q=>q.id)),claimed:ids(obj.claimed,QUESTS.map(q=>q.id)),decor,decorated:n(obj.decorated),care:n(obj.care),rides:n(obj.rides),activities:n(obj.activities),tricks:n(obj.tricks,5),weather:n(obj.weather,2),season:n(obj.season,3),slot:n(obj.slot,2),plots:Array.from({length:3},(_,i)=>Array.isArray(obj.plots?.[i])?obj.plots[i].slice(0,140):null)};
 }
 export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'&&id!=='island'&&id!=='cloud'&&id!=='barn'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
@@ -77,15 +78,17 @@ export function makeRoom(id,decor={}){
  if(id==='barn')return makeBarnRoom();if(id==='island')return makeIsland(decor);if(id==='cloud')return makeCloudGarden(decor);
  const q=ROOMS[id];if(!q)throw Error('Unknown room');const b=batch(),colliders=[],acts=[];
  const col=q.home?COLORS[decor.color||0]:q.color,layout=decor.layout||0,style=decor.style||0;
+ const floor=q.home?([q.floor,'#c5dfe4','#e0c9df','#f2dfba'][decor.floor||0]):q.floor;
  const solid=(x,z,rx,rz,h=1)=>colliders.push(rect(x,z,rx,rz,0,h,'furniture'));
  const action=(x,z,label,icon,kind='activity')=>acts.push({kind,x,z,label,icon,r:1.65});
  // Open-front dollhouse with beveled trims, parquet and patterned wainscoting.
  box(b,'#e9d5bc',0,-.20,0,6,.17,5.0);
- for(let x=-5.5;x<6;x+=1)for(let z=-4.5;z<5;z+=1)box(b,((Math.floor(x+.5)+Math.floor(z+.5))%2===0)?q.floor:shade(q.floor,.96),x,-.02,z,.499,.021,.499);
+ for(let x=-5.5;x<6;x+=1)for(let z=-4.5;z<5;z+=1)box(b,((Math.floor(x+.5)+Math.floor(z+.5))%2===0)?floor:shade(floor,.96),x,-.02,z,.499,.021,.499);
  box(b,col,0,1.63,-4.75,6,1.62,.15);
  box(b,shade(col,.95),-5.85,1.63,-.25,.15,1.62,4.5);
  box(b,'#fff1df',0,.12,-4.57,5.7,.11,.06);box(b,'#fff1df',-5.68,.12,-.25,.07,.11,4.3);
  for(let i=-5;i<=5;i++){box(b,shade(col,1.08),i,.81,-4.56,.43,.52,.04);box(b,'#fdf0dc',i,.27,-4.50,.43,.035,.04)}
+ if(q.home&&decor.wallpaper)for(let i=-5;i<=5;i++)for(let j=0;j<2;j++){if(decor.wallpaper===1)ball(b,shade(col,1.15),i+.2*j,1.35+j*.76,-4.40,.06,.06,.02);else star(b,shade(col,1.2),i+.2*j,1.35+j*.76,-4.40,.105)}
  for(let x of [-3.6,3.6]){box(b,'#e2c39c',x,2.08,-4.52,1.02,.84,.05);box(b,'#b5ddeb',x,2.08,-4.45,.92,.74,.04);box(b,'#fff5e4',x,2.08,-4.37,.04,.74,.04);box(b,'#fff5e4',x,2.08,-4.37,.92,.04,.04);for(let s of [-1,1])ball(b,shade(col,1.12),x+s*.96,2.03,-4.28,.24,.81,.11,0,0,s*.08)}
  box(b,'#fff0d6',0,3.22,-4.54,5.92,.055,.09);box(b,'#fff0d6',-5.70,3.22,-.25,.09,.055,4.45);for(let x of [-2.35,0,2.35])star(b,'#f9dc95',x,2.89,-4.53,.17);
  disc(b,shade(col,.93),0,.25,2.65,2.05);disc(b,shade(col,1.14),0,.25,2.46,1.87,.031);for(let i=0;i<18;i++){const a=i*TAU/18;disc(b,'#fff2d7',Math.cos(a)*2.23,.25+Math.sin(a)*1.67,.063,.063,.039)}
@@ -93,10 +96,10 @@ export function makeRoom(id,decor={}){
  // Front threshold is always accessible.
  box(b,'#d9bf99',0,.055,4.55,.88,.055,.22);action(0,4.03,'Exit','🚪','exit');
  if(q.home){
-   const side=layout===1?1:-1,fx=side*(layout===2?2.25:3.45);
-   if(id==='bedroom'){bed(b,fx,-2.2,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.2,1,1.5);action(fx+side*-1.45,-2,'Bed','🛏️','rest')}
-   else if(id==='living'||id==='treehouse'){sofa(b,fx,-2.7,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.7,1.35,.66);action(fx,-1.6,'Sit','🛋️','sit')}
-   else{table(b,fx,-2.5,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col,1.35,.75);solid(fx,-2.5,1.4,.8);action(fx,-1.35,'Cook','🍳');for(let i=0;i<4;i++)cupcake(b,fx+(i-1.5)*.6,.82,-2.5,COLORS[i])}
+   const side=layout===1?1:-1,fx=side*(layout===2?2.25:3.45),fz=[0,.65,-.55][decor.furniture||0];
+   if(id==='bedroom'){bed(b,fx,-2.2+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.2+fz,1,1.5);action(fx+side*-1.45,-2+fz,'Bed','🛏️','rest')}
+   else if(id==='living'||id==='treehouse'){sofa(b,fx,-2.7+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.7+fz,1.35,.66);action(fx,-1.6+fz,'Sit','🛋️','sit')}
+   else{table(b,fx,-2.5+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col,1.35,.75);solid(fx,-2.5+fz,1.4,.8);action(fx,-1.35+fz,'Cook','🍳');for(let i=0;i<4;i++)cupcake(b,fx+(i-1.5)*.6,.82,-2.5+fz,COLORS[i])}
    if(id==='kitchen'){box(b,'#f7f0e1',4.83,1.03,1.6,.53,1.03,.54);box(b,'#a4d6c9',4.83,1.03,2.17,.49,.99,.035);box(b,'#f4cf90',4.52,1.15,2.23,.048,.24,.035);solid(4.83,1.6,.60,.58,2.1);action(4.0,2.15,'Fridge','🍓','fridge')}
    cyl(b,'#d8b38f',-4.65,.61,1.3,.075,.61);ball(b,'#f9d9ac',-4.65,1.28,1.3,.33,.20,.33);solid(-4.65,1.3,.27,.27,1.5);action(-3.9,1.3,'Light','💡','light');
    shelf(b,-fx,-3.72,col);solid(-fx,-3.72,1.17,.64);for(let i=0;i<6;i++)shopObject(b,style===1?'art':'pet',-fx+((i%3)-1)*.66,.77+Math.floor(i/3)*.54,-3.38,i);
@@ -107,9 +110,9 @@ export function makeRoom(id,decor={}){
    if(id==='treehouse'){for(let i=0;i<7;i++)box(b,'#b58f68',-5.52,.15+i*.45,-.25,.06,.022,4.1);for(let s of [-1,1]){ball(b,'#9bcda3',s*4.9,2.75,-4.25,.53,.35,.14);star(b,'#f8d892',s*4.2,2.66,-4.24,.17)}action(0,-2.4,'Cloud lift','☁️','cloudlift')}
    box(b,'#d9b68a',0,1.92,-4.40,1.0,.76,.06);box(b,'#fff9ea',0,1.92,-4.32,.90,.66,.035);
    if(style===2){for(let i=0;i<3;i++)star(b,COLORS[i],(i-1)*.46,1.85,-4.24,.18)}
- }else if(id==='cave'){
+ }else if(id==='cave'||id==='secret'){
    for(let i=0;i<13;i++){const x=(i%2?1:-1)*(3.4+Math.sin(i)*.6),z=-3.5+(i%6)*1.1;part(b,'cone',COLORS[i%6],x,.80,z,.20+.08*(i%3),.8,.23,i,0,.15);solid(x,z,.23,.23,1.6)}
-   star(b,'#e9d4ff',0,1.25,-2.7,.72);cyl(b,col,0,.32,-2.7,.64,.32);solid(0,-2.7,.65,.65);action(0,-1.7,q.activity,'💎');
+   star(b,'#e9d4ff',0,1.25,-2.7,.72);cyl(b,col,0,.32,-2.7,.64,.32);solid(0,-2.7,.65,.65);action(0,-1.7,q.activity,'💎',id==='secret'?'secretChest':'activity');
  }else{
    for(let side of [-1,1]){shelf(b,side*3.35,-3.83,col);solid(side*3.35,-3.83,1.18,.60);for(let i=0;i<12;i++)shopObject(b,q.prop,side*3.35+((i%3)-1)*.68,.26+Math.floor(i/3)*.53,-3.51,i,col)}
    // Each shop has its own signature display, set into the wall behind the counter.
@@ -152,6 +155,7 @@ export function vehicleMesh(b,id,x,y,z,angle,t,walk){
  const p=group(null,x,y,z,angle),P=(m,c,X,Y,Z,a,h,d,r=0,pitch=0,roll=0)=>part(b,m,c,X,Y,Z,a,h,d,r,pitch,roll,p);
  if(id==='pony'){P('silk','#d7a783',0,.57,0,.39,.36,.65);P('silk','#eac39b',0,.95,.43,.22,.48,.27);P('silk','#ebc59f',0,1.23,.61,.28,.28,.33);P('silk','#f5dbbe',0,1.12,.86,.26,.16,.17);for(let s of [-1,1]){P('silk','#bf916e',s*.17,1.49,.57,.09,.17,.08);P('silk','#4b3b47',s*.245,1.29,.7,.043,.055,.04);for(let a of [-1,1])P('silk','#d5a17f',s*.26,.29,a*.39,.10,.29,.10,0,Math.sin(t*9+s+a)*walk*.26)}P('silk','#b88a70',0,.75,-.55,.11,.38,.12,0,.4);P('silk','#c0a5e6',0,.80,-.08,.40,.12,.38);return}
  if(id==='boat'){P('silk','#d4a87b',0,.10,0,.65,.23,1.13);P('silk','#fff0d8',0,.29,0,.62,.08,1.03);P('box','#e5c09a',0,.37,.1,.51,.06,.25);P('cylinder','#e0bf91',.50,.59,.05,.035,.35,.035,0,0,.25);P('silk','#c2a2e6',.66,.88,.05,.07,.27,.23,0,0,.25);return}
+ if(id==='cart'){P('box','#b5d9d1',0,.28,0,.57,.20,.78);P('silk','#f3d9be',0,.58,-.22,.52,.19,.35);P('box','#8dbab9',0,.61,.50,.51,.29,.15);for(let side of [-1,1]){for(let z of [-.58,.58])P('silk','#65596b',side*.58,.23,z,.13,.24,.24);P('box','#eadbc4',side*.52,.89,-.53,.04,.55,.045)}P('box','#e5b8db',0,1.45,0,.67,.06,.85);P('silk','#efcf9a',0,.9,.44,.22,.06,.20);return}
  if(id==='train'){P('silk','#a7cce8',0,.35,0,.52,.28,.83);P('silk','#d3b5e8',0,.61,.42,.40,.35,.38);P('cylinder','#f6ce93',0,.99,.49,.12,.20,.12);P('box','#ffefcc',0,.58,-.38,.45,.07,.29);for(let z of [-.58,.05,.58])for(let s of [-1,1])P('silk','#776890',s*.49,.21,z,.12,.21,.21);return}
  const c=id==='scooter'?'#b8a0e4':'#8dcfbe';for(let Z of [-.52,.58]){P('silk','#60566e',0,.24,Z,.08,.24,.24);P('silk','#f4dca4',0,.24,Z,.092,.15,.15)}
  P('box',c,0,.37,0,.13,.065,.47);P('cylinder',c,0,.68,.51,.035,.40,.035,0,-.12);P('cylinder','#f7d9bc',0,1.08,.48,.045,.33,.045,0,0,PI/2);if(id==='bike'){P('cylinder',c,0,.52,-.26,.045,.27,.045);P('silk','#edd3bf',0,.79,-.27,.18,.06,.19);P('cylinder',c,0,.49,.12,.05,.40,.05,0,1.05)}
