@@ -154,3 +154,27 @@
 @media(max-width:900px){.art-books{grid-template-columns:repeat(4,minmax(0,1fr))}.art-categories{grid-template-columns:repeat(3,minmax(0,1fr))}.art-category{min-height:86px;padding:7px 4px}.art-category>span{font-size:27px}}
 @media(max-width:680px){.art-workspace{grid-template-columns:1fr}.art-books{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.art-library-top .secondary,.art-book-heading .secondary{font-size:12px;padding:8px;min-height:42px}.art-book-heading h3{font-size:20px}.art-supplies{padding:12px}.art-tools{grid-template-columns:repeat(4,1fr)}.art-tool{font-size:12px}.art-palette{grid-template-columns:repeat(9,1fr);gap:6px}.art-palette .swatch{max-width:40px}.art-editor-top .secondary,.art-editor-top .primary{padding:9px 12px;min-height:42px;font-size:12px}}
 @media(max-width:390px){.art-books{grid-template-columns:repeat(2,minmax(0,1fr))}.art-palette{grid-template-columns:repeat(6,1fr)}.art-category strong{font-size:11px}}
+
+/* Matching premium presentation for the action games. */
+.premium-puzzle,.premium-race{max-width:1150px;padding:clamp(12px,2.5vw,24px);background:linear-gradient(145deg,#fffdf7,#f6eaff);border:3px solid #fff;box-shadow:0 7px 0 #e1d1ee,0 20px 45px #6d4d9b1a}
+.premium-puzzle .dragon-top{max-width:none;background:linear-gradient(145deg,#fffaf1,#eff9e7);border:2px solid white;border-radius:22px;box-shadow:0 4px 0 #dfd9ea;padding:14px 20px}
+.premium-puzzle .dragon-top strong{font-size:clamp(21px,3vw,32px);font-weight:1000;color:#5b497c}
+.premium-puzzle .dragon-stage,.premium-race .race-stage{border:4px solid white;border-radius:23px;box-shadow:0 5px 0 #dccbea,0 10px 24px #8662a825}
+.premium-puzzle .dragon-controls{margin-top:19px;gap:10px}.premium-puzzle .dragon-controls button,.premium-race .race-controls button{font-weight:900}
+.premium-puzzle .primary,.premium-race .primary{background:linear-gradient(#b08be7,#7654ca);box-shadow:0 4px 0 #6042a5}
+.premium-puzzle .secondary,.premium-race .secondary{background:linear-gradient(#fff,#f9ecfc);border-color:#e4d1ee;box-shadow:0 3px 0 #dfc9e9}
+.premium-race .race-hud{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(100px,1fr) auto;align-items:center;background:linear-gradient(145deg,#fffdf3,#f3e9fd);border:2px solid white;border-radius:22px;padding:13px 17px;gap:18px;box-shadow:0 4px 0 #e4d4ef;margin:0 0 14px}
+.race-destination{min-width:0}.race-destination>span{font-size:clamp(16px,2.5vw,27px);font-weight:1000;color:#694b8a;display:block}.race-destination small{display:block;font-size:12px;color:#9a7ba8}
+.race-rewards{text-align:center;color:#755298}.race-rewards strong{display:block;font-size:16px}.race-meter{height:12px;border-radius:12px;background:#e8d9f5;overflow:hidden;margin-top:4px;box-shadow:inset 0 1px 3px #694b8921}.race-meter i{display:block;width:0;height:100%;border-radius:12px;background:linear-gradient(90deg,#f5b36e,#ffdda4);transition:width .3s}
+.premium-race .race-controls{margin:17px 0 8px}.premium-race .race-controls button{min-width:90px}.premium-race .creative-hint,.premium-puzzle .creative-hint{color:#765891}
+@media(max-width:600px){.premium-race .race-hud{grid-template-columns:1fr auto;gap:9px;padding:10px}.race-destination{grid-column:1/-1}.premium-race .race-controls button{min-width:0;padding:10px 13px;font-size:12px}.premium-puzzle .dragon-top{padding:10px 12px}}
+
+/* Shared finish: coherent interaction feedback across every adventure. */
+.game-header{padding:11px 13px;background:linear-gradient(145deg,#fffdfaee,#f5ecffee);border:2px solid #fff;border-radius:23px;box-shadow:0 4px 0 #e2d5f0,0 8px 24px #765a9820}
+.game-header h1{color:#594276;letter-spacing:-.025em}
+.game-card{border-radius:27px;box-shadow:0 5px 0 #ddcfed,0 14px 30px #684b9720;transition:transform .18s,box-shadow .18s}
+.game-card .primary{background:linear-gradient(160deg,#aa85e9,#7656ca);box-shadow:0 4px 0 #5e429e;text-shadow:0 1px 2px #53368b45}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #a678df;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.game-card:hover{box-shadow:0 8px 0 #ddcfed,0 20px 42px #684b972b}}
+@media(prefers-reduced-motion:reduce){.game-card,button{transition:none!important}.confetti{animation-duration:.25s!important}}
+@media(max-width:600px){.game-header{padding:9px 8px;gap:7px}.game-header h1{font-size:clamp(18px,4.5vw,27px)}}
