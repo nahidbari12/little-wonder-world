@@ -1,17 +1,17 @@
-import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale} from './valley-motion.js?v=48';
-import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=48';
-import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=48';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=48';
-import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=48';
-import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=48';
-import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=48';
+import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait} from './valley-motion.js?v=49';
+import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=49';
+import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=49';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=49';
+import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=49';
+import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=49';
+import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=49';
 import {AVATAR_KEY,BOY_KEY,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=48';
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=48';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=48';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=48';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=48';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=48';
+import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=49';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=49';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=49';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=49';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=49';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=49';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -106,8 +106,8 @@ export function mountValley(p,api){
  let collision=outdoorCollision,scene=null,roomId=null,outside=null,roomDone=0,ride='walk',petActivity=null,carryPet=false,pose=null,movePiece=null,roomArt=null;
  collision.setBuilds(state.builds);let construction=batch(),constructionDirty=true;
  const player={x:state.x,z:state.z,y:0,vy:0,face:state.yaw,walk:0,action:0},motion=makeMotion();
- const petPlayer={x:player.x+1.25,z:player.z+.75,face:player.face,walk:0,happy:0};
- let railTour=false,railIndex=0,ferryUntil=0,activeLife={},freePetMode='',idlePetUntil=0,friendBody={x:player.x-1.4,z:player.z,face:0,walk:0};const railStops=[{x:12,z:5},{x:21,z:-7},{x:8,z:-18},{x:-10,z:-19},{x:-22+GARDEN_DX,z:-12},{x:-16,z:5},{x:9,z:9}];
+ const petPlayer={x:player.x+1.25,z:player.z+.75,face:player.face,walk:0,happy:0,gait:makePetGait()};
+ let railTour=false,railIndex=0,ferryUntil=0,activeLife={},freePetMode='',friendBody={x:player.x-1.4,z:player.z,face:0,walk:0,gait:makePetGait()};const railStops=[{x:12,z:5},{x:21,z:-7},{x:8,z:-18},{x:-10,z:-19},{x:-22+GARDEN_DX,z:-12},{x:-16,z:5},{x:9,z:9}];
  let displayFace=state.camera,displayPetFace=state.camera,lastWalking=0,cuddleState=null,cuddlePose=0,cuddleStroke=0,petRoute=[],petPlanAt=0;
  let yaw=state.camera,desiredYaw=yaw,cameraDist=10.2,eye=[player.x,4.4,player.z+7.4],target=[player.x,1,player.z],night=state.night?1:0,goal=null,keys=new Set(),joystick={x:0,y:0,id:null},pointer=null,near=null,fish={stage:0,ready:0},castSession=null,cropReady=[0,0,0],particles=[],build=false,chosen='block',color=0,rotation=0,level=0,erasing=false,preview={x:-22,z:16},history=[],modal=null,lastLoc='',lastLabel=0,lastMini=0,lastAct='',saveFailed=false;
  if(!state.visited.includes('village'))state.visited.push('village');
@@ -117,7 +117,7 @@ export function mountValley(p,api){
   return collision.blocked(x,z,r)
  },petBlocked=(x,z,r=PET_RADIUS)=>blocked(x,z,r)||dist(x,z,player.x,player.z)<.63;
  function relocate(body,x,z,r=PLAYER_RADIUS){const q=nearestFree(x,z,blocked,r,7)||{x:0,z:3};body.x=q.x;body.z=q.z;if(body===player){resetJump(motion);player.y=player.vy=0;motion.speed=motion.weight=0}}
- function resetPet(){if(ride==='boat'||ride==='swim'){petPlayer.x=player.x;petPlayer.z=player.z;petRoute=[];return}const q=companionSpot(player,petPlayer,yaw,blocked,PET_RADIUS,1.20)||nearestFree(player.x+1.1,player.z+.65,petBlocked,PET_RADIUS,5);if(q){petPlayer.x=q.x;petPlayer.z=q.z}else{petPlayer.x=player.x;petPlayer.z=player.z}petRoute=[];petPlanAt=0;petPlayer.walk=0}
+ function resetPet(){petPlayer.gait=makePetGait();petPlayer.walk=0;if(ride==='boat'||ride==='swim'){petPlayer.x=player.x;petPlayer.z=player.z;petRoute=[];return}const q=companionSpot(player,petPlayer,yaw,blocked,PET_RADIUS,1.20)||nearestFree(player.x+1.1,player.z+.65,petBlocked,PET_RADIUS,5);if(q){petPlayer.x=q.x;petPlayer.z=q.z}else{petPlayer.x=player.x;petPlayer.z=player.z}petRoute=[];petPlanAt=0;petPlayer.walk=0}
  if(blocked(player.x,player.z)){relocate(player,player.x,player.z);state.x=player.x;state.z=player.z}
  resetPet();
  const dockHeight=(x,z)=>Math.abs(x-21)<.72&&z<=-7.35&&z>=-10.22?.27:0;
@@ -373,24 +373,34 @@ export function mountValley(p,api){
   const j=advanceJump(motion,dt);player.y=j.height;player.vy=j.velocity;
   if(j.landed)lastWalking=now;
 
-  if(petActivity||cuddleState||carryPet||ride!=='walk')freePetMode='';
+  const oldPet={x:petPlayer.x,z:petPlayer.z},oldFriend={x:friendBody.x,z:friendBody.z};
+  freePetMode='';
   if(!updatePetActivity(now,dt)&&!cuddleUpdate(now,dt)){
    if(petBlocked(petPlayer.x,petPlayer.z)){const q=nearestFree(petPlayer.x,petPlayer.z,petBlocked,PET_RADIUS,1.8);if(q){petPlayer.x=q.x;petPlayer.z=q.z;petRoute=[]}else resetPet()}
    cuddlePose=lerp(cuddlePose,0,Math.min(1,dt*9));cuddleStroke=0;
-   const idleTime=now-lastWalking;freePetMode=ride==='walk'&&!roomId&&idleTime>5500?((Math.floor(idleTime/6000)%(pet.animal===3?2:4)===(pet.animal===3?1:3))?'sleep':'wander'):'';
-   const a=now*(pet.animal===1?.00075:.00045)+pet.animal;const flutter=freePetMode==='wander'&&pet.animal!==3?BUTTERFLIES.find(q=>!life.butterflies.includes(q.id)&&dist(player.x,player.z,q.x,q.z)<2.9):null;const flutterPos=flutter?butterflyPos(flutter,now/1000):null;const trail=freePetMode==='sleep'?{x:petPlayer.x,z:petPlayer.z}:flutterPos?{x:flutterPos.x,z:flutterPos.z}:freePetMode==='wander'?{x:player.x+Math.sin(a)*1.82,z:player.z+Math.cos(a)*1.82}:{x:player.x-Math.sin(player.face)*.84+Math.cos(player.face)*1.02,z:player.z-Math.cos(player.face)*.84-Math.sin(player.face)*1.02};
-   const pl=dist(petPlayer.x,petPlayer.z,trail.x,trail.z);
+   const moving=movedDistance>.002,trail=petFollowTarget(player,petPlayer,moving);
+   const pl=trail?dist(petPlayer.x,petPlayer.z,trail.x,trail.z):0;
    if(dist(petPlayer.x,petPlayer.z,player.x,player.z)>9){resetPet()}
-   else if(pl>.22){
+   else if(trail&&pl>.24){
     let dest=trail;if(petBlocked(trail.x,trail.z))dest=companionSpot(player,petPlayer,yaw,blocked,PET_RADIUS,1.27)||nearestFree(trail.x,trail.z,petBlocked,PET_RADIUS,1.8)||petPlayer;
     if(clearLine(petPlayer,dest,petBlocked,PET_RADIUS)){petRoute=[]}
     else if(now>=petPlanAt){petRoute=routeTo(petPlayer,dest,petBlocked,PET_RADIUS);petPlanAt=now+800}
     while(petRoute.length&&dist(petPlayer.x,petPlayer.z,petRoute[0].x,petRoute[0].z)<.19)petRoute.shift();
-    let q=petRoute[0]||dest,d=dist(petPlayer.x,petPlayer.z,q.x,q.z);if(d>.12){let dx=(q.x-petPlayer.x)/d,dz=(q.z-petPlayer.z)/d,v=Math.min(d,(pl>2?5.1:3.7)*dt),moved=moveBody(petPlayer,dx*v,dz*v,petBlocked,PET_RADIUS);petPlayer.face=angleLerp(petPlayer.face,Math.atan2(dx,dz),Math.min(1,dt*8));petPlayer.walk=lerp(petPlayer.walk,moved.distance>.001?Math.min(1,pl):0,dt*6)}
-    else petPlayer.walk=lerp(petPlayer.walk,0,dt*6)
-   }else petPlayer.walk=lerp(petPlayer.walk,0,dt*6)
+    const q=petRoute[0]||dest,d=dist(petPlayer.x,petPlayer.z,q.x,q.z);
+    if(d>.12){const dx=(q.x-petPlayer.x)/d,dz=(q.z-petPlayer.z)/d,v=Math.min(d,Math.min(pl>2?5.6:4.9,Math.max(.8,pl*4))*dt);moveBody(petPlayer,dx*v,dz*v,petBlocked,PET_RADIUS)}
+   }else{petRoute=[];petPlanAt=0}
+   if(!trail&&ride==='walk'&&!roomId&&now-lastWalking>22000)freePetMode='sleep';
   }
-  if(life.companion&&!build&&ride==='walk'){const a=player.face,goalFriend={x:player.x-Math.cos(a)*1.30-Math.sin(a)*.86,z:player.z+Math.sin(a)*1.30-Math.cos(a)*.86},dest=nearestFree(goalFriend.x,goalFriend.z,petBlocked,PET_RADIUS,1.5);if(dest){let d=dist(friendBody.x,friendBody.z,dest.x,dest.z);if(d>6||petBlocked(friendBody.x,friendBody.z)){friendBody.x=dest.x;friendBody.z=dest.z;friendBody.walk=0}else if(d>.20){const v=Math.min(d,dt*3.5),dx=(dest.x-friendBody.x)/d,dz=(dest.z-friendBody.z)/d;const moved=moveBody(friendBody,dx*v,dz*v,petBlocked,PET_RADIUS);friendBody.face=angleLerp(friendBody.face,Math.atan2(dx,dz),dt*7);friendBody.walk=moved.distance>.001?.75:0}else friendBody.walk=0}}
+  if(life.companion&&!build&&ride==='walk'){
+   const goalFriend=petFollowTarget(player,friendBody,movedDistance>.002,-1),dest=goalFriend&&nearestFree(goalFriend.x,goalFriend.z,petBlocked,PET_RADIUS,1.5);
+   if(dest){const d=dist(friendBody.x,friendBody.z,dest.x,dest.z);if(d>6||petBlocked(friendBody.x,friendBody.z)){friendBody.x=dest.x;friendBody.z=dest.z;friendBody.gait=makePetGait()}else if(d>.24){const v=Math.min(d,dt*Math.min(5.6,Math.max(.8,d*4)));moveBody(friendBody,(dest.x-friendBody.x)/d*v,(dest.z-friendBody.z)/d*v,petBlocked,PET_RADIUS)}}
+  }
+  // Animate all companion activity (following, fetch, cuddles) using actual displacement.
+  for(const [body,before,active] of [[petPlayer,oldPet,!carryPet&&ride!=='boat'&&ride!=='swim'],[friendBody,oldFriend,!!life.companion&&!build&&ride==='walk']]){
+   const dx=body.x-before.x,dz=body.z-before.z,d=active?Math.hypot(dx,dz):0;
+   advancePetGait(body.gait,d,dt);body.walk=body.gait.weight;
+   if(body.gait.speed>.02)body.face=Math.atan2(dx,dz);
+  }
   if(!roomId&&dist(player.x,player.z,BEACH.x,BEACH.z)<28&&!modal&&menu.hidden)updateBeach(beachHerd,world.colliders,player,petPlayer,dt);
   if(!roomId&&dist(player.x,player.z,FOREST.x,FOREST.z)<32&&!modal&&menu.hidden)updateWoodland(woodland,world.colliders,player,petPlayer,dt);
   if(!roomId&&dist(player.x,player.z,FARM.x,FARM.z)<24)updateFarmHerd(farmHerd,world.colliders,player,petPlayer,dt,!!modal||!!goal?.farmAnimal);
@@ -403,7 +413,7 @@ export function mountValley(p,api){
  }
  let lastRender=0,lastQuality=0,frameAverage=16.7,quality=1;
  function draw(now){if(!alive)return;if(document.hidden){last=now;raf=requestAnimationFrame(draw);return}
-  const active=!!motion.jump||motion.weight>.06||!!castSession||!!goal||Math.hypot(joystick.x,joystick.y)>.05||keys.size>0||!!pointer?.moved||!!pose||!!cuddleState||photoPending||build||ride!=='walk';
+  const active=petPlayer.gait.speed>.02||friendBody.gait.speed>.02||!!motion.jump||motion.weight>.06||!!castSession||!!goal||Math.hypot(joystick.x,joystick.y)>.05||keys.size>0||!!pointer?.moved||!!pose||!!cuddleState||photoPending||build||ride!=='walk';
   const renderEvery=active?1000/60:modal||!menu.hidden?1000/20:1000/30;
   if(now-lastRender<renderEvery-2){raf=requestAnimationFrame(draw);return}
   const elapsed=now-last;const dt=Math.min(.075,Math.max(.001,elapsed/1000));last=now;lastRender=now;
@@ -426,7 +436,7 @@ export function mountValley(p,api){
   if(build){for(let x=HOME.minX;x<=HOME.maxX+1;x++)part(dyn,'ground','#e8efcf',x-.5,.065,(HOME.minZ+HOME.maxZ)/2,.018,.007,(HOME.maxZ-HOME.minZ+1)/2);for(let z=HOME.minZ;z<=HOME.maxZ+1;z++)part(dyn,'ground','#e8efcf',(HOME.minX+HOME.maxX)/2,.065,z-.5,(HOME.maxX-HOME.minX+1)/2,.007,.018);part(dyn,'ground',erasing?'#f6b8ba':'#d5b7ee',preview.x,.079,preview.z,.48,.014,.48)}
   const idle=now-lastWalking>650&&!build&&!motion.jump,lookAtCamera=Math.atan2(eye[0]-player.x,eye[2]-player.z),petLook=Math.atan2(eye[0]-petPlayer.x,eye[2]-petPlayer.z),petAngle=Math.atan2(petPlayer.x-player.x,petPlayer.z-player.z),touching=cuddleState?.phase==='touch';
   displayFace=angleLerp(displayFace,castSession?Math.PI:cuddleState?petAngle:idle?lookAtCamera:player.face,Math.min(1,dt*8));
-  displayPetFace=angleLerp(displayPetFace,touching?petAngle+Math.PI:idle&&!cuddleState&&petPlayer.walk<.35?petLook:petPlayer.face,Math.min(1,dt*9));
+  displayPetFace=angleLerp(displayPetFace,touching?petAngle+Math.PI:!cuddleState&&petPlayer.gait.speed<.02&&petPlayer.walk<.15?petLook:petPlayer.face,Math.min(1,dt*(petPlayer.gait.speed>.02?20:9)));
   const poseLive=pose&&pose.until>now?pose.type:null;if(pose&&!poseLive)pose=null;
  const rideHeight={cart:.55,pony:.75,bike:.48,scooter:.25,train:.43,boat:.24,swim:-.38}[ride]||0,rideYaw=ride==='walk'?displayFace:player.face;
  vehicleMesh(dyn,ride,player.x,0,player.z,rideYaw,t,player.walk);
@@ -436,8 +446,8 @@ export function mountValley(p,api){
  if(poseLive==='climb'){renderX=23+PLAY_DX;renderZ=22.5;bounce=Math.sin(progress*Math.PI)*1.4}
  if(poseLive==='sit'){renderX=pose.x;renderZ=pose.z;bounce=.36}if(poseLive==='rest'){renderX=pose.x;renderZ=pose.z;bounce=.97}if(poseLive==='dance'){bounce=Math.abs(Math.sin(t*5))*.10;displayFace+=Math.sin(t*2)*.12}
  avatar(dyn,renderX,player.y+(roomId?0:dockHeight(player.x,player.z))+rideHeight+bounce,renderZ,poseLive==='rest'?0:rideYaw,style,t,ride==='walk'?player.walk:ride==='swim'?player.walk:0,{crouch:poseLive==='sit'||poseLive==='swing'||poseLive==='slide'||poseLive==='dig'||poseLive==='farmcare'?.75:ride==='pony'||ride==='bike'||ride==='train'||ride==='boat'||ride==='cart'?.57:cuddlePose,stroke:poseLive==='farmcare'||poseLive==='dig'?Math.sin(t*6):cuddleStroke,carry:carryPet?1:0,swim:ride==='swim',sleep:poseLive==='rest',dance:poseLive==='dance',fishing:!!castSession,gait:ride==='walk'&&!poseLive&&!castSession?motion:null,jump:ride==='walk'?jumpPose(motion):null,jumpHeight:player.y,groundY:(roomId?0:dockHeight(player.x,player.z))+.036});if(castSession)drawFishing(dyn,t,castSession);
-  if(life.companion&&!build&&ride==='walk'){const q=EGGS.find(q=>q.id===life.companion);if(q)petModel(dyn,friendBody.x,0,friendBody.z,friendBody.face,{animal:q.animal,style:3},t+.7,friendBody.walk,0,0,'')}
-  const carrying=carryPet||ride==='boat'||ride==='swim',boat=ride==='boat';petModel(dyn,carrying?player.x+(boat?-Math.sin(rideYaw)*.58:Math.cos(rideYaw)*.52):petPlayer.x,carrying?(boat?.26:.40)+rideHeight+player.y:(roomId?0:dockHeight(petPlayer.x,petPlayer.z)),carrying?player.z+(boat?-Math.cos(rideYaw)*.58:-Math.sin(rideYaw)*.52):petPlayer.z,carrying?rideYaw:displayPetFace,pet,t,carrying?0:petPlayer.walk,now<petPlayer.happy||touching?1:0,cuddlePose,petActivity?.type==='sleep'||!petActivity&&freePetMode==='sleep'?'sleep':petActivity?.type==='trick'?'trick':'');
+  if(life.companion&&!build&&ride==='walk'){const q=EGGS.find(q=>q.id===life.companion);if(q)petModel(dyn,friendBody.x,0,friendBody.z,friendBody.face,{animal:q.animal,style:3},t+.7,friendBody.walk,0,0,'',friendBody.gait)}
+  const carrying=carryPet||ride==='boat'||ride==='swim',boat=ride==='boat';petModel(dyn,carrying?player.x+(boat?-Math.sin(rideYaw)*.58:Math.cos(rideYaw)*.52):petPlayer.x,carrying?(boat?.26:.40)+rideHeight+player.y:(roomId?0:dockHeight(petPlayer.x,petPlayer.z)),carrying?player.z+(boat?-Math.cos(rideYaw)*.58:-Math.sin(rideYaw)*.52):petPlayer.z,carrying?rideYaw:displayPetFace,pet,t,carrying?0:petPlayer.walk,now<petPlayer.happy||touching?1:0,cuddlePose,petActivity?.type==='sleep'||!petActivity&&freePetMode==='sleep'?'sleep':petActivity?.type==='trick'?'trick':'',carrying?null:petPlayer.gait);
 
   if(motion.land>0){const u=1-motion.land/.3,ground=(roomId?0:dockHeight(player.x,player.z));for(let i=0;i<7;i++){const a=i/7*TAU,r=.32+u*.38;part(dyn,'shadow',[.98,.91,.77,(1-u)*.20],player.x+Math.cos(a)*r,ground+.042,player.z+Math.sin(a)*r,.11+u*.045,.01,.075+u*.035)}}
   renderer.render(roomId?scene.b:world.b,dyn,{eye,target,indoor:!!roomId&&roomId!=='island'&&roomId!=='cloud',season:expansion.season,fov:build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15},roomId?(life.lights[roomId]===false?.68:0):night);savePhoto();updateWallArt();updateAmbient(now);

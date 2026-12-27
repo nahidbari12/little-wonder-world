@@ -1,11 +1,11 @@
-import {jumpLeg,jumpHipOffset} from './valley-motion.js?v=48';
-import {finaleScenery} from './valley-finale.js?v=48';
-import {beachScenery,beachContains} from './valley-beach.js?v=48';
-import {forestScenery} from './valley-forest.js?v=48';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=48';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=48';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=48';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=48';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=49';
+import {finaleScenery} from './valley-finale.js?v=49';
+import {beachScenery,beachContains} from './valley-beach.js?v=49';
+import {forestScenery} from './valley-forest.js?v=49';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=49';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=49';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=49';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=49';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -112,12 +112,15 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  if(boy&&style.accessory===1){H(b,h,'#8fb8e3',0,.44,-.04,.47,.22,.38);H(b,h,'#6c98c7',0,.36,.36,.32,.045,.24);star(b,h,'#ffe5aa',0,.47,.329,.075)}else if(boy&&style.accessory===3){H(b,h,'#95c6bb',0,.36,.12,.45,.055,.35)}else if(boy&&style.accessory===4){for(const side of [-1,1]){const q=group(h,side*.18,-.065,.366);for(let j=0;j<14;j++){let a=j*TAU/14;S(b,q,'#78608a',Math.cos(a)*.14,Math.sin(a)*.13,0,.027,.027,.025)}}H(b,h,'#78608a',0,-.048,.4,.045,.018,.02)}else if(style.accessory===1)bow(b,h,'#efa9cf',-.31,.38,.285,.11);if(style.accessory===2)crown(b,h,0,.63,.05,.21);if(!boy&&style.accessory===3)flower(b,h,.35,.37,.27,'#f5abc7',.12);if(!boy&&style.accessory===4){bow(b,h,'#ac89e7',.35,.36,.28,.11);H(b,h,'#ffe7ac',.35,.36,.33,.022,.087,.022)}
  if(style.accessory===5){const q=group(body,.47,.62,.17,0,0,-.32);C(b,q,'#e3b26d',0,.22,0,.025,.24,.025);star(b,q,'#ffdf76',0,.49,0,.14)}
 }
-export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose=''){
- const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=Math.abs(Math.sin(t*9))*walk*.058+(happy&&!beingPet?Math.abs(Math.sin(t*8))*.13:0),p=group(null,x,y+hop+(pose==='sleep'?-.14:0),z,yaw+(pose==='trick'?Math.sin(t*4)*.38:0),pose==='sleep'?.14:0,pose==='sleep'?.19:0);
+export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose='',gait=null){
+ const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=(gait?Math.abs(Math.sin(gait.phase*TAU*2))*gait.weight*.025:Math.abs(Math.sin(t*9))*walk*.058)+(happy&&!beingPet?Math.abs(Math.sin(t*8))*.13:0),p=group(null,x,y+hop+(pose==='sleep'?-.14:0),z,yaw+(pose==='trick'?Math.sin(t*4)*.38:0),pose==='sleep'?.14:0,pose==='sleep'?.19:0);
  shadow(b,x,z,.43,.31);H(b,p,col,0,.30,-.12,.28,.28,.36);H(b,p,pale,0,.35,.16,.209,.233,.155);
  for(const side of [-1,1])for(const d of [-1,1]){
-  const q=group(p,side*.17,.19,d*.20-.08,0,Math.sin(t*8+side*d*PI/2)*walk*.40);
-  H(b,q,a===3?dark:col,0,-.02,0,.123,.14,.12);H(b,q,a===3?dark:pale,0,-.11,.038,.131,.082,.135);
+  const step=gait?petPaw(gait,side,d):null;
+  const q=step?group(p,side*.17,.19+step.lift,d*.20-.08+step.offset):group(p,side*.17,.19,d*.20-.08,0,Math.sin(t*8+side*d*PI/2)*walk*.40);
+  if(step)H(b,p,a===3?dark:col,side*.17,.19+step.lift*.5,d*.20-.08+step.offset*.5,.115,.14+Math.abs(step.offset)*.18,.12,0,-Math.atan2(step.offset,.19));
+  else H(b,q,a===3?dark:col,0,-.02,0,.123,.14,.12);
+  H(b,q,a===3?dark:pale,0,-.11,.038,.131,.082,.135);
   if(d===1)for(let i=0;i<2;i++)H(b,q,shade(a===3?dark:pale,.86),(i-.5)*.041,-.105,.144,.008,.027,.008)
  }
  const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,-.32+Math.sin(t*1.9)*.035+walk*.18-.14*beingPet,Math.sin(t*2.2)*(.025+(happy?.08:0))+beingPet*.08);

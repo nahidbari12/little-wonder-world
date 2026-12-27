@@ -65,3 +65,31 @@ export function frameScale(current,averageMs,active){
  if(!active)target=Math.min(target,.92);
  return clamp(current+(target-current)*(target<current?.27:.08),.65,1)
 }
+
+// Companion movement is based on distance travelled, never on a rotating idle target.
+export const PET_STRIDE=.68;
+export const makePetGait=()=>({phase:0,weight:0,speed:0});
+export function petFollowTarget(player,pet,moving,side=1){
+ const dx=pet.x-player.x,dz=pet.z-player.z,d=Math.hypot(dx,dz);
+ if(!moving){
+  if(d>=.68&&d<=1.75)return null;
+  if(d>.001)return {x:player.x+dx/d*1.35,z:player.z+dz/d*1.35};
+ }
+ const a=player.face;
+ return {x:player.x-Math.sin(a)*.84+Math.cos(a)*1.02*side,z:player.z-Math.cos(a)*.84-Math.sin(a)*1.02*side};
+}
+export function advancePetGait(g,dist,dt){
+ // Ignore scene changes/teleports, and stop advancing feet when the body stops.
+ const speed=dist/Math.max(.001,dt),v=speed<=7.5?speed:0;
+ g.speed=v;g.weight=mix(g.weight,clamp(v/.65),1-Math.exp(-dt*18));
+ if(v>.001)g.phase=(g.phase+dist/PET_STRIDE)%1;
+ return g;
+}
+export function petPaw(g,side,front){
+ // Four-beat walk: each planted paw travels backward relative to the body
+ // at the actual stride speed, then lifts and swings forward.
+ const u=(g.phase+(side===1?.5:0)+(front===1?.25:0))%1,stance=.62,reach=PET_STRIDE*stance/2;
+ if(u<stance)return {offset:(reach-PET_STRIDE*u)*g.weight,lift:0};
+ const s=(u-stance)/(1-stance);
+ return {offset:mix(-reach,reach,smooth(s))*g.weight,lift:Math.sin(Math.PI*s)*.13*g.weight};
+}

@@ -1,9 +1,9 @@
 // All new progression is profile-local and independent of older save counts.
-import {batch,part,group} from './valley-engine.js?v=48';
-import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=48';
-import {FARM} from './valley-farm.js?v=48';
-import {avatar,LOCATIONS} from './valley-art.js?v=48';
-import {circle,rect} from './valley-physics.js?v=48';
+import {batch,part,group} from './valley-engine.js?v=49';
+import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=49';
+import {FARM} from './valley-farm.js?v=49';
+import {avatar,LOCATIONS} from './valley-art.js?v=49';
+import {circle,rect} from './valley-physics.js?v=49';
 export const FINAL_KEY='wonder-valley-adventures-v1',PHOTO_KEY='wonder-valley-scrapbook-v1';
 export const MATERIALS=[
  {id:'wood',name:'Wood',icon:'🪵'},{id:'acorn',name:'Acorns',icon:'🌰'},{id:'pinecone',name:'Pinecones',icon:'🌲'},{id:'shell',name:'Seashells',icon:'🐚'},{id:'flower',name:'Flowers',icon:'🌷'},
