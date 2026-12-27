@@ -1,7 +1,8 @@
-import {forestScenery} from './valley-forest.js?v=44';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=44';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=44';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=44';
+import {beachScenery,beachContains} from './valley-beach.js?v=45';
+import {forestScenery} from './valley-forest.js?v=45';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,layoutMark,shiftLayout} from './valley-layout.js?v=45';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=45';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=45';
 import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -200,7 +201,7 @@ export const LOCATIONS=[
  {id:'garden',name:'Sunny garden',icon:'🌻',x:-22+GARDEN_DX,z:-12,color:'#f7d487'},
  {id:'pond',name:'Sparkle pond',icon:'🎣',x:21,z:-7,color:'#a6dce8'},
  FOREST,
- {id:'play',name:'Rainbow playground',icon:'🌈',x:23+PLAY_DX,z:12,color:'#b8a3e8'},FARM,TRACK
+ {id:'play',name:'Rainbow playground',icon:'🌈',x:23+PLAY_DX,z:12,color:'#b8a3e8'},FARM,TRACK,BEACH
 ];
 export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}].map(q=>({...q,x:q.x+GARDEN_DX}));
 export const HOME={minX:-29,maxX:-16,minZ:12,maxZ:24};
@@ -254,15 +255,15 @@ export function buildWorld(){
  for(let j=0;j<4;j++)flowers(b,26.7+(j-1.5)*.9,28.3,.85,j);
  shiftLayout(b,colliders,trackMark,TRACK_DX,TRACK_DZ);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- const inDistrict=(x,z)=>farmContains(x,z)||x>28&&z>5&&z<46||x<-28&&z>-24&&z<-9||x<-15&&z>6&&z<27||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<16&&z<-28||Math.hypot(x,z)<19;
+ const inDistrict=(x,z)=>beachContains(x,z)||farmContains(x,z)||x>28&&z>5&&z<46||x<-28&&z>-24&&z<-9||x<-15&&z>6&&z<27||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<16&&z<-28||Math.hypot(x,z)<19;
  const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<2.5});
  for(let i=0;i<105;i++){let x=rand()*102-51,z=rand()*102-51;if(inDistrict(x,z)||onPath(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<1.8))continue;const size=.77+rand()*.8;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
- for(let i=0;i<24;i++){let a=i*TAU/24,x=Math.cos(a)*72,z=Math.sin(a)*72,rx=9+rand()*6,ry=6+rand()*5,rz=8+rand()*5;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
+ for(let i=0;i<24;i++){let a=i*TAU/24,x=Math.cos(a)*72,z=Math.sin(a)*72,rx=9+rand()*6,ry=6+rand()*5,rz=8+rand()*5;if(x<-25&&z>15)continue;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
  for(let i=0;i<100;i++){let x=rand()*104-52,z=rand()*104-52;if(inDistrict(x,z)||onPath(x,z))continue;flowers(b,x,z,.70+rand()*.45,i)}
  // Hillside rocks, toadstools and magical woodland lanterns.
  for(let i=0;i<9;i++){let x=-12+i*3,z=-28+WOODS_DZ-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
  for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*51,9+Math.sin(i)*1.5,Math.sin(a)*51,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*51+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*51,.12+2,.86,1.40)}
- const farm=farmScenery(),forest=forestScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k]);colliders.push(...farm.colliders,...forest.colliders);
+ const farm=farmScenery(),forest=forestScenery(),beach=beachScenery();for(const k of Object.keys(b))b[k].push(...farm.b[k],...forest.b[k],...beach.b[k]);colliders.push(...farm.colliders,...forest.colliders,...beach.colliders);
  return {b,colliders};
 }
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){

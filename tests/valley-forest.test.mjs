@@ -11,7 +11,7 @@ assert(WORLD_LIMIT>50);assert(!c.blocked(50,0));assert(c.blocked(54,0));
 for(const q of LOCATIONS){assert(!c.blocked(q.x,q.z));const r=routeTo({x:0,z:3},q,c.blocked);assert(r.length,q.id)}
 const forest=normalizeForest(),now=Date.now();
 for(const q of FOREST_ITEMS){assert(!c.blocked(q.x,q.z),q.id);assert(routeTo(FOREST,q,c.blocked).length,q.id);assert(gatherForest(forest,q.id,now));assert(!gatherForest(forest,q.id,now+1));assert(gatherForest(forest,q.id,now+FOREST_REGROW))}
-assert.deepEqual(normalizeForest(JSON.parse(JSON.stringify(forest))).materials,{wood:6,acorn:6,pinecone:4});
+assert.deepEqual(normalizeForest(JSON.parse(JSON.stringify(forest))).materials,{wood:6,acorn:6,pinecone:4,shell:12});
 const herd=makeWoodland(w.colliders),start=herd.map(q=>({...q})),moved=herd.map(()=>0);let seed=123;
 const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
 for(let i=0;i<1500;i++){updateWoodland(herd,w.colliders,{x:0,z:-38},{x:1,z:-38},.1,rand);for(const [j,q] of herd.entries()){moved[j]=Math.max(moved[j],Math.hypot(q.x-start[j].x,q.z-start[j].z));assert(Math.abs(q.x)<15&&q.z>=-50&&q.z<=-31);assert.equal(q.shape.x,q.x);assert.equal(q.shape.z,q.z);assert(w.colliders.every(s=>s===q.shape||!overlaps(s,q.x,q.z,q.r)),q.id+' collision')}}

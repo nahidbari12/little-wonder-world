@@ -1,7 +1,7 @@
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
 import {batch,part,group,clamp} from './valley-engine.js?v=34';
-import {circle,rect} from './valley-physics.js?v=44';
-import {avatar,petModel,flower} from './valley-art.js?v=44';
+import {circle,rect} from './valley-physics.js?v=45';
+import {avatar,petModel,flower} from './valley-art.js?v=45';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},

@@ -1,6 +1,7 @@
+import {BEACH_ITEMS} from './valley-beach.js?v=45';
 import {batch,part,group,angleLerp} from './valley-engine.js?v=34';
-import {circle,overlaps,moveBody} from './valley-physics.js?v=44';
-import {tree,flowers,petModel} from './valley-art.js?v=44';
+import {circle,overlaps,moveBody} from './valley-physics.js?v=45';
+import {tree,flowers,petModel} from './valley-art.js?v=45';
 export const FOREST_KEY='wonder-valley-forest-v1';
 export const FOREST_ITEMS=[
  {id:'wood1',kind:'wood',name:'Wood',icon:'🪵',x:-5,z:-34},
@@ -11,9 +12,9 @@ export const FOREST_ITEMS=[
  {id:'acorn3',kind:'acorn',name:'Acorns',icon:'🌰',x:11,z:-36},
  {id:'pine1',kind:'pinecone',name:'Pinecones',icon:'🌲',x:6,z:-47},
  {id:'pine2',kind:'pinecone',name:'Pinecones',icon:'🌲',x:-12,z:-38}
-];
+,...BEACH_ITEMS];
 export const FOREST_REGROW=24000;
-export const normalizeForest=(raw={})=>({materials:Object.fromEntries(['wood','acorn','pinecone'].map(k=>[k,Math.max(0,Math.min(9999,Math.floor(Number(raw?.materials?.[k])||0)))])),ready:Object.fromEntries(FOREST_ITEMS.map(q=>[q.id,Math.max(0,Math.min(Date.now()+FOREST_REGROW,Number(raw?.ready?.[q.id])||0))]))});
+export const normalizeForest=(raw={})=>({materials:Object.fromEntries(['wood','acorn','pinecone','shell'].map(k=>[k,Math.max(0,Math.min(9999,Math.floor(Number(raw?.materials?.[k])||0)))])),ready:Object.fromEntries(FOREST_ITEMS.map(q=>[q.id,Math.max(0,Math.min(Date.now()+FOREST_REGROW,Number(raw?.ready?.[q.id])||0))]))});
 export function gatherForest(state,id,now=Date.now()){const q=FOREST_ITEMS.find(q=>q.id===id);if(!q||state.ready[id]>now)return false;state.materials[q.kind]=Math.min(9999,state.materials[q.kind]+1);state.ready[id]=now+FOREST_REGROW;return true}
 const critters=[
  {kind:'rabbit',x:-3,z:-36,r:.4},{kind:'rabbit',x:3,z:-43,r:.4},{kind:'rabbit',x:-10.1,z:-42,r:.4},
@@ -64,6 +65,6 @@ function woodlandAnimal(b,a,t){
   S(b,col,0,.79,.15,.30,.29,.27,p);S(b,cream,0,.67,.33,.23,.14,.12,p);eyes(b,p,.82,.38,.12);S(b,'#825744',0,.70,.46,.053,.045,.042,p);
  }
 }
-export function drawForest(b,t,player,state,herd){if(player.z>-19)return;for(const q of FOREST_ITEMS){if(state.ready[q.id]>Date.now())continue;D(b,'#e8dda6',q.x,q.z,.52,.40,.064);if(q.kind==='wood'){for(let j=0;j<3;j++){part(b,'cylinder','#b88658',q.x+(j-1)*.19,.18+(j===1?.10:0),q.z,.12,.28,.12,0,Math.PI/2);S(b,'#e6c393',q.x+(j-1)*.19,.18+(j===1?.10:0),q.z+.28,.10,.10,.025)}}else for(let j=0;j<4;j++){let x=q.x+Math.sin(j*2.4)*.23,z=q.z+Math.cos(j*2.4)*.18;S(b,q.kind==='acorn'?'#b57f52':'#967350',x,.16,z,.10,.13,.10);S(b,'#d4ae78',x,.23,z,.11,.065,.11)}part(b,'star','#ffe7a1',q.x,.65+Math.sin(t*2+q.x)*.08,q.z,.12,.12,.12,t)}
+export function drawForest(b,t,player,state,herd){if(player.z>-19)return;for(const q of FOREST_ITEMS){if(q.district==='beach'||state.ready[q.id]>Date.now())continue;D(b,'#e8dda6',q.x,q.z,.52,.40,.064);if(q.kind==='wood'){for(let j=0;j<3;j++){part(b,'cylinder','#b88658',q.x+(j-1)*.19,.18+(j===1?.10:0),q.z,.12,.28,.12,0,Math.PI/2);S(b,'#e6c393',q.x+(j-1)*.19,.18+(j===1?.10:0),q.z+.28,.10,.10,.025)}}else for(let j=0;j<4;j++){let x=q.x+Math.sin(j*2.4)*.23,z=q.z+Math.cos(j*2.4)*.18;S(b,q.kind==='acorn'?'#b57f52':'#967350',x,.16,z,.10,.13,.10);S(b,'#d4ae78',x,.23,z,.11,.065,.11)}part(b,'star','#ffe7a1',q.x,.65+Math.sin(t*2+q.x)*.08,q.z,.12,.12,.12,t)}
  for(const a of herd)if(Math.hypot(a.x-player.x,a.z-player.z)<23)woodlandAnimal(b,a,t);
 }
