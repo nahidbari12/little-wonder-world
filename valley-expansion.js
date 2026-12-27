@@ -1,7 +1,7 @@
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=31';
-import {rect,circle,makeCollision} from './valley-physics.js?v=31';
-import {flower,petModel,avatar} from './valley-art.js?v=31';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=32';
+import {rect,circle,makeCollision} from './valley-physics.js?v=32';
+import {flower,petModel,avatar} from './valley-art.js?v=32';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);

@@ -343,3 +343,17 @@ body.valley-viewport-lock{min-height:0}
 .expansion-quest>span{font-size:31px}.expansion-quest>div{flex:1;min-width:0}.expansion-quest strong{font-size:15px;display:block}.expansion-quest small{font-size:11px;color:#88759a}.expansion-quest progress{display:block;accent-color:#9ebd9f;width:100%;height:9px;margin:5px 0}.expansion-quest>b{font-size:14px;white-space:nowrap}
 @media(max-width:480px){.expansion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.expansion-choice{min-height:87px}.expansion-choice>span{font-size:27px}.valley-modal-card{padding:15px}.valley-modal-title h2{font-size:20px}.expansion-art{grid-template-columns:repeat(3,minmax(0,1fr))}.valley-menu-sheet{padding:12px}}
 @media(max-height:520px) and (orientation:landscape){.expansion-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.expansion-choice{min-height:72px;padding:6px}.expansion-choice>span{font-size:24px}.activity-target{width:82px;font-size:38px;margin:8px auto}.expansion-activity{padding:6px}.expansion-swatches{padding:5px}}
+
+/* Keep controls inside the actually visible area on iPad Safari and installed PWAs.
+   Absolute document coordinates avoid the shifted fixed viewport after a pinch/rotate. */
+.shell.valley-immersive-shell{position:absolute;inset:auto;left:var(--valley-visual-left,0px);top:var(--valley-visual-top,0px);width:var(--valley-visual-width,100%);height:var(--valley-visual-height,100dvh);min-width:0;max-width:none;margin:0;overflow:clip}
+.valley-panel.valley-immersive{min-width:0;--vh-top:max(16px,calc(env(safe-area-inset-top,0px) + 12px));--vh-left:max(16px,calc(env(safe-area-inset-left,0px) + 12px));--vh-right:max(16px,calc(env(safe-area-inset-right,0px) + 12px));--vh-bottom:max(18px,calc(env(safe-area-inset-bottom,0px) + 12px))}
+.valley-immersive .valley-stage{min-width:0;overflow:clip}
+.valley-immersive .valley-hud-main{width:100%;min-width:0;grid-template-columns:max-content minmax(0,1fr) max-content}
+.valley-immersive .valley-hud-bottom{width:100%;min-width:0;flex-wrap:wrap}
+.valley-immersive .valley-hud-bottom .valley-stats{min-width:0;flex:0 1 auto}
+.valley-immersive .valley-hud-bottom .valley-pet-badge{min-width:0;flex:0 1 auto;margin-left:auto}
+.valley-immersive .valley-menu-button,.valley-immersive .valley-map-control{flex-shrink:0}
+html.valley-viewport-lock .valley-modal{position:absolute;inset:auto;left:var(--valley-visual-left,0px);top:var(--valley-visual-top,0px);width:var(--valley-visual-width,100%);height:var(--valley-visual-height,100dvh);padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+html.valley-viewport-lock .valley-modal-card{max-height:100%;max-width:100%;min-width:0}
+@media (hover:none) and (pointer:coarse) and (min-width:700px){.valley-panel.valley-immersive{--vh-top:max(30px,calc(env(safe-area-inset-top,0px) + 12px));--vh-left:max(24px,calc(env(safe-area-inset-left,0px) + 12px));--vh-right:max(24px,calc(env(safe-area-inset-right,0px) + 12px))}}

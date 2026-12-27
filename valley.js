@@ -1,11 +1,20 @@
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=31';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=31';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=31';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=31';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=32';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=32';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=32';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=32';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
 const finite=(n,d)=>Number.isFinite(+n)?+n:d;
 export const SAVE_KEY='wonder-valley-v1';
+// Work in document coordinates: an iPad's visual viewport can become smaller
+// and displaced from the layout viewport after zoom, rotation or browser chrome changes.
+export function visibleViewport(v, fallback={}){
+ const number=(x,d)=>Number.isFinite(x)?x:d;
+ const width=Math.max(1,number(v?.width,number(fallback.width,1))),height=Math.max(1,number(v?.height,number(fallback.height,1)));
+ const left=Math.max(0,number(v?.pageLeft,number(fallback.left,0)+number(v?.offsetLeft,0)));
+ const top=Math.max(0,number(v?.pageTop,number(fallback.top,0)+number(v?.offsetTop,0)));
+ return {left,top,width,height};
+}
 export function normalizeValley(raw={}){
  if(!raw||typeof raw!=='object')raw={};
  const found=Array.isArray(raw.found)?[...new Set(raw.found.filter(i=>Number.isInteger(i)&&i>=0&&i<TREASURES.length))]:[];
@@ -36,10 +45,21 @@ export function mountValley(p,api){
  const $=id=>p.querySelector('#'+id),stage=$('valleyStage'),canvas=$('valleyCanvas'),loading=$('valleyLoading'),hint=text=>{$('valleyHint').textContent=text};
  const shell=p.closest('.shell'),menu=$('valleyMenu'),menuButton=$('valleyMenuButton'),viewportButton=$('valleyViewport'),nativeButton=$('valleyNativeFull');
  shell?.classList.add('valley-shell');
- let immersive=get('valley-immersive',true)!==false,ownedNative=false;
+ let immersive=get('valley-immersive',true)!==false,ownedNative=false,viewportFrame=0,viewportSettle=0;
+ const root=document.documentElement,visual=window.visualViewport,viewportVars=['left','top','width','height'];
+ function fitViewport(){
+  viewportFrame=0;if(!immersive)return;
+  const rect=visibleViewport(visual,{width:root.clientWidth,height:window.innerHeight,left:window.scrollX,top:window.scrollY});
+  for(const key of viewportVars)root.style.setProperty('--valley-visual-'+key,rect[key]+'px');
+ }
+ function clearViewport(){for(const key of viewportVars)root.style.removeProperty('--valley-visual-'+key)}
+ function scheduleViewport(){if(!immersive)return;if(!viewportFrame)viewportFrame=requestAnimationFrame(fitViewport)}
+ function layoutChanged(){scheduleViewport();clearTimeout(viewportSettle);viewportSettle=setTimeout(scheduleViewport,300)}
+ const suppressGameZoom=e=>{if(immersive)e.preventDefault()};
  function syncViewport(){
   p.classList.toggle('valley-immersive',immersive);shell?.classList.toggle('valley-immersive-shell',immersive);
   document.documentElement.classList.toggle('valley-viewport-lock',immersive);document.body.classList.toggle('valley-viewport-lock',immersive);
+  if(immersive){fitViewport();layoutChanged()}else clearViewport();
   viewportButton.querySelector('b').textContent=immersive?'Window view':'Full screen';
   viewportButton.querySelector('span').textContent=immersive?'▣':'⛶';
   viewportButton.setAttribute('aria-label',immersive?'Switch to window view':'Enter full screen view');
@@ -62,8 +82,11 @@ export function mountValley(p,api){
  viewportButton.onclick=()=>{immersive=!immersive;put('valley-immersive',immersive);if(!immersive)exitNative();syncViewport();closeMenu(true);sound('pop')};
  nativeButton.onclick=async()=>{closeMenu();try{if(document.fullscreenElement||document.webkitFullscreenElement){if(document.fullscreenElement)await document.exitFullscreen();else document.webkitExitFullscreen?.();ownedNative=false}else{const request=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(request){await request.call(document.documentElement);ownedNative=true}}}catch{toast('For a full iPad screen, add Wonder World to Home Screen.')}syncViewport()};
  const nativeChanged=()=>syncViewport();document.addEventListener('fullscreenchange',nativeChanged);document.addEventListener('webkitfullscreenchange',nativeChanged);
+ window.addEventListener('resize',layoutChanged);window.addEventListener('orientationchange',layoutChanged);window.addEventListener('pageshow',layoutChanged);
+ visual?.addEventListener('resize',layoutChanged);visual?.addEventListener('scroll',scheduleViewport);
+ canvas.addEventListener('gesturestart',suppressGameZoom,{passive:false});$('valleyJoystick').addEventListener('gesturestart',suppressGameZoom,{passive:false});
  syncViewport();
- function cleanupViewport(){closeMenu();document.removeEventListener('fullscreenchange',nativeChanged);document.removeEventListener('webkitfullscreenchange',nativeChanged);document.documentElement.classList.remove('valley-viewport-lock');document.body.classList.remove('valley-viewport-lock');shell?.classList.remove('valley-shell','valley-immersive-shell');exitNative()}
+ function cleanupViewport(){closeMenu();cancelAnimationFrame(viewportFrame);clearTimeout(viewportSettle);clearViewport();window.removeEventListener('resize',layoutChanged);window.removeEventListener('orientationchange',layoutChanged);window.removeEventListener('pageshow',layoutChanged);visual?.removeEventListener('resize',layoutChanged);visual?.removeEventListener('scroll',scheduleViewport);canvas.removeEventListener('gesturestart',suppressGameZoom);$('valleyJoystick').removeEventListener('gesturestart',suppressGameZoom);document.removeEventListener('fullscreenchange',nativeChanged);document.removeEventListener('webkitfullscreenchange',nativeChanged);document.documentElement.classList.remove('valley-viewport-lock');document.body.classList.remove('valley-viewport-lock');shell?.classList.remove('valley-shell','valley-immersive-shell');exitNative()}
  let renderer;
  try{renderer=createRenderer(canvas)}catch(e){loading.hidden=true;$('valleyError').hidden=false;$('valleyError').innerHTML='<strong>3D mode isn’t available here.</strong><p>Try Safari on your iPad or another browser with 3D graphics enabled.</p><button class="primary" id="valleyRetry">Try again</button>';$('valleyRetry').onclick=()=>openGame('valley');return cleanupViewport}
  const world=buildWorld(),outdoorCollision=makeCollision(world.colliders,POND),waterCollision=makeCollision(world.colliders,null);
