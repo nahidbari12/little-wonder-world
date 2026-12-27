@@ -1,4 +1,4 @@
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=42';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=43';
 import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=34';
 import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
@@ -191,13 +191,14 @@ export const PORTALS=[
  {id:'bakery',name:'Bakery',icon:'🧁',x:-7,z:10,yaw:2.70,roof:'#f4ce87',wall:'#fff0d8'},
  {id:'ocean',name:'Ocean adventure',icon:'🐠',x:7,z:10,yaw:-2.70,roof:'#8dcfce',wall:'#e8f7f1'}
 ].map(p=>({...p,tx:p.x+Math.sin(p.yaw)*2.25,tz:p.z+Math.cos(p.yaw)*2.25}));
+export const TRACK={id:'track',name:'Rainbow Speedway',icon:'🏁',x:26.7,z:24.1,color:'#a6bedf'};
 export const LOCATIONS=[
  {id:'village',name:'Wonder Village',icon:'🏘️',x:0,z:3,color:'#f8d1a6'},
  {id:'home',name:'My home',icon:'🏡',x:-22,z:10,color:'#ddb5e8'},
  {id:'garden',name:'Sunny garden',icon:'🌻',x:-22,z:-12,color:'#f7d487'},
  {id:'pond',name:'Sparkle pond',icon:'🎣',x:21,z:-7,color:'#a6dce8'},
  {id:'forest',name:'Magic woods',icon:'🌳',x:0,z:-25,color:'#a9d9ae'},
- {id:'play',name:'Rainbow playground',icon:'🌈',x:23,z:12,color:'#b8a3e8'},FARM
+ {id:'play',name:'Rainbow playground',icon:'🌈',x:23,z:12,color:'#b8a3e8'},FARM,TRACK
 ];
 export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}];
 export const HOME={minX:-29,maxX:-16,minZ:12,maxZ:24};
@@ -242,10 +243,17 @@ export function buildWorld(){
  for(const side of [-1,1]){C(b,null,'#c4b3db',23+side*.62,.84,21.4,.065,.84,.065);add(23+side*.62,21.4,.10,1.7,'slide post')}
  B(b,null,'#a4d5c4',23,.90,20.8,.54,.085,1.08,0,-.55);B(b,null,'#f3b8c9',23,1.53,21.65,.60,.10,.40);
  for(let i=0;i<4;i++)B(b,null,'#f0d1a0',23,.28+i*.34,22.1,.50,.065,.12);
+ // Walkable speedway plaza, oval circuit with striped curbs, pennants and a starting arch.
+ D(b,null,'#e9d7ad',26.7,.028,28.3,5.95,4.7);D(b,null,'#827f96',26.7,.04,28.3,5.6,4.35);D(b,null,'#f6e2aa',26.7,.048,28.3,3.33,2.35);D(b,null,'#a9d3a0',26.7,.055,28.3,3.12,2.12);
+ for(let i=0;i<44;i++){const a=i*TAU/44;B(b,null,i%2?'#f8f1dd':'#ef9eaf',26.7+Math.sin(a)*5.50,.08,28.3+Math.cos(a)*4.23,.37,.035,.12,-a+PI/2);B(b,null,'#fff2c2',26.7+Math.sin(a)*4.42,.068,28.3+Math.cos(a)*3.30,.17,.01,.035,-a+PI/2)}
+ for(let i=0;i<6;i++)for(let j=0;j<2;j++)B(b,null,(i+j)%2?'#fff5df':'#4d4b64',26.7+(i-2.5)*.31,.084,24.6+j*.31,.153,.015,.153);
+ for(const side of [-1,1]){C(b,null,'#8dadda',26.7+side*1.45,1.25,24.0,.10,1.25,.10);add(26.7+side*1.45,24,.12,2.5,'race arch post')}
+ B(b,null,'#af9bdd',26.7,2.5,24,1.62,.18,.15);for(let j=0;j<7;j++)B(b,null,['#f9b7c9','#f7d18e','#a7d5a7','#9fcee8'][j%4],26.7+(j-3)*.40,2.18,24,.16,.18,.055);
+ for(let j=0;j<4;j++)flowers(b,26.7+(j-1.5)*.9,28.3,.85,j);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
- for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(farmContains(x,z)||Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ for(let i=0;i<45;i++){let x=rand()*68-34,z=rand()*68-34;if(farmContains(x,z)||x>20&&z>23||Math.hypot(x,z)<17||x<-15&&z>6&&z<27||x<-15&&z<-9&&z>-23||x>15&&z>-19&&z<22||Math.abs(x)<2&&z<-17)continue;const size=.75+rand()*.7;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  for(let i=0;i<18;i++){let a=i*TAU/18,x=Math.cos(a)*46,z=Math.sin(a)*46,rx=5.5+rand()*5,ry=3+rand()*4,rz=5+rand()*3;S(b,null,i%2?'#9fd2b4':'#87c8af',x,-1,z,rx,ry,rz);colliders.push(colliderEllipse(x,z,rx,rz,ry-1,'hill',-1,ry))}
- for(let i=0;i<64;i++){let x=rand()*66-33,z=rand()*66-33;if(farmContains(x,z)||Math.hypot(x,z)<8||x<-15&&z>=11&&z<=25||x>16&&z<-5&&z>-18)continue;flowers(b,x,z,.70+rand()*.45,i)}
+ for(let i=0;i<64;i++){let x=rand()*66-33,z=rand()*66-33;if(farmContains(x,z)||x>20&&z>23||Math.hypot(x,z)<8||x<-15&&z>=11&&z<=25||x>16&&z<-5&&z>-18)continue;flowers(b,x,z,.70+rand()*.45,i)}
  // Hillside rocks, toadstools and magical woodland lanterns.
  for(let i=0;i<9;i++){let x=-12+i*3,z=-28-Math.sin(i*1.9)*3;S(b,null,'#b7c1b7',x,.19,z,.52,.30,.41);colliders.push(colliderEllipse(x,z,.52,.41,.49,'rock'));C(b,null,'#f2d9bc',x+.65,.21,z+.2,.08,.21,.08);S(b,null,i%2?'#eaaccf':'#edb18e',x+.65,.43,z+.2,.23,.13,.23);add(x+.65,z+.2,.20,.56,'toadstool')}
  for(let i=0;i<8;i++){let a=i*TAU/8;S(b,null,'#f4f2ed',Math.cos(a)*32,9+Math.sin(i)*1.5,Math.sin(a)*32,2.9,.70,1.25);S(b,null,'#fff7f1',Math.cos(a)*32+1.5,9.25+Math.sin(i)*1.5,Math.sin(a)*32,.12+2,.86,1.40)}

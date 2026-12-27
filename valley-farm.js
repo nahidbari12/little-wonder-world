@@ -3,6 +3,7 @@ import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=34';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-9,maxX:19,minZ:21,maxZ:33};
+export const RIDING={x:-12.0,z:27.5,tx:-10.8,tz:27.5};
 export const BARN={x:-5.6,z:24.5,tx:-5.6,tz:28.3};
 export const PIG_PEN={x:14.1,z:29.5,rx:4.1,rz:3.25,gateZ:26.25};
 export const FARM_CROPS=[
@@ -13,7 +14,7 @@ export const FARM_CROPS=[
 export const FARM_REGROW=18000;
 export function harvestFarmCrop(farm,id,now=Date.now()){if(!FARM_CROPS.some(c=>c.id===id)||farm.cropAt[id]>now)return false;farm.materials[id]=Math.min(9999,farm.materials[id]+1);farm.cropAt[id]=now+FARM_REGROW;return true}
 export const DUCK_POND={x:-.3,z:29.5,rx:3.4,rz:2.45};
-export const farmContains=(x,z)=>x>FARM_BOUNDS.minX-1&&x<FARM_BOUNDS.maxX+1&&z>FARM_BOUNDS.minZ-1&&z<FARM_BOUNDS.maxZ+1;
+export const farmContains=(x,z)=>x>-16&&x<FARM_BOUNDS.maxX+1&&z>FARM_BOUNDS.minZ-1&&z<FARM_BOUNDS.maxZ+1;
 export function animalBounds(a,x,z,r=a.r){
  if(a.id==='duck')return ((x-DUCK_POND.x)/(DUCK_POND.rx-r))**2+((z-DUCK_POND.z)/(DUCK_POND.rz-r))**2<=1;
  if(a.id==='pig')return Math.abs(x-PIG_PEN.x)<PIG_PEN.rx-r-.15&&Math.abs(z-PIG_PEN.z)<PIG_PEN.rz-r-.15;
@@ -66,7 +67,12 @@ export function farmScenery(){
  B(b,null,'#c5e4a1',5,.027,27,14,.025,6);B(b,null,'#f1d9a5',5,.059,27.5,4.5,.012,.86);B(b,null,'#f1d9a5',5,.055,23.7,.95,.012,3.8);
  for(let x of [-5.5,14])fence(x,21,3.5*(x<0?1:1.45));
  for(let x of [-5.5,2,10,16.5])fence(x,33,x===16.5?2.5:3.5);
- for(let x of [-9,19])fence(x,27,6,Math.PI/2);
+ fence(19,27,6,Math.PI/2);fence(-9,23.4,2.4,Math.PI/2);fence(-9,30.65,2.35,Math.PI/2);
+ // Sandy horse riding ring, open gate on the farm side.
+ B(b,null,'#e9ca95',-12, .035,28,3, .025,4.6);D(b,'#f2d7a1',-12,28,2.6,4.2,.067);
+ fence(-15,28,4.7,Math.PI/2,'riding fence');fence(-12,23.3,3,0,'riding fence');fence(-12,32.7,3,0,'riding fence');
+ for(const z of [25.1,30.9]){B(b,null,'#bca3db',-12,.13,z,1.1,.10,.09);for(const side of [-1,1])B(b,null,'#fff1d6',-12+side*1.1,.25,z,.065,.25,.09)}
+ 
  // Red board-and-batten barn, charcoal shingled gable, cream trim and open doors.
  const {x,z}=BARN;const g=group(null,x,0,z);
  B(b,g,'#bb4148',0,1.65,0,2.65,1.65,2.45);

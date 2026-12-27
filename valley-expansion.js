@@ -1,4 +1,4 @@
-import {makeBarnRoom} from './valley-farm.js?v=42';
+import {makeBarnRoom} from './valley-farm.js?v=43';
 import {makeCloudGarden} from './wonder-story.js?v=37';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
 import {batch,part,group,clamp,shade} from './valley-engine.js?v=34';
