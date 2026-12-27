@@ -11,7 +11,7 @@ const species=['chicken','duck','sheep','cow','pig','pony','rabbit','squirrel','
 const signatures=new Set();
 for(const kind of species)for(let variant=0;variant<3;variant++)for(let frame=0;frame<12;frame++){
  const b=batch();animalModel(b,{kind,x:0,z:0,face:frame*.45,memberIndex:variant,gaitPhase:frame/12,walk:frame%2,grazing:frame%3/2,r:.55},frame/6);check(b);
- assert(count(b)>16&&count(b)<100);if(!variant&&!frame)signatures.add(JSON.stringify(Object.values(b).flat().map(q=>[...q.m.slice(12,15),...q.color])));
+ assert(count(b)>16&&count(b)<100);assert.equal(b.storyEye.length,2);assert.equal(b.fleece.length,kind==='sheep'?2:0);if(!variant&&!frame)signatures.add(JSON.stringify(Object.values(b).flat().map(q=>[...q.m.slice(12,15),...q.color])));
 }
 assert.equal(signatures.size,species.length);
 for(let frame=0;frame<30;frame++){const b=batch();crabModel(b,{x:0,z:0,face:frame*.1,walk:1,gaitPhase:frame/30},frame/15);gullModel(b,0,4,0,frame*.1,frame/15,1);check(b)}
