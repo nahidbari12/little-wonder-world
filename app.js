@@ -220,8 +220,8 @@ function pet(p){
   if(sprite?.complete&&sprite.naturalWidth){
    const reacting=t<actionUntil, happy=reacting&&(action==='happy'||action==='yum');
    const jump=happy?-Math.abs(Math.sin((actionUntil-t)/115))*(action==='yum'?9:26):0, bob=state.sleep?0:Math.sin(t/480)*3.5+jump;
-   ellipse(360,462,145,19,'#85628429');
-   c.save();c.translate(360,442+bob);c.rotate(state.sleep?-.11:Math.sin(t/850)*(happy?.045:.012));const breathe=1+Math.sin(t/450)*.012;
+   ellipse(360,466,127,12,'#85628432');
+   c.save();c.translate(360,469+bob);c.rotate(state.sleep?-.11:Math.sin(t/850)*(happy?.045:.012));const breathe=1+Math.sin(t/450)*.012;
    c.scale(breathe,1/breathe);const side=350;drawBlinking(c,sprite,petEyes[state.animal],state.sleep?1:blinkAmount(t,state.animal),-side/2,-side+15,side,side,state.sleep?null:{t,amount:happy?11:3});
    if(soap){for(let i=0;i<21;i++){let x=Math.sin(i*2.68)*120,y=-60+Math.cos(i*3.1)*78;let r=10+(i%4)*5;ellipse(x,y,r,r,'#eaf9ffd4','#a8dce6',1.8);ellipse(x-r*.32,y-r*.38,r*.22,r*.22,'#fff');ellipse(x+r*.32,y+r*.27,r*.12,r*.12,'#f5cfff')}}
    if(state.style!==5){const v=opts.style[state.style]?.[0];if(v){const accessoryY=state.style===4?-109:(state.animal===2?-245:-252);const slot=styleSlots[state.style],size=state.style>=6?100:82;if(slot>=0)paintAccessory(c,slot,state.style===1||state.style===8?0:54,accessoryY,size);else text(v,state.style===4?0:54,accessoryY,state.style===4?58:60)}}
@@ -259,7 +259,7 @@ function pet(p){
   // Set the selected 3D tool nearby, and animate it through the action.
   if(tab in petToolSlots&&!state.sleep){const slot=petToolSlots[tab]+selected;ellipse(103,474,47,11,'#84618e28');paintProp(c,slot,103,446,100)}
   if(ball){let elapsed=(t-ball.t)/1000;if(elapsed<2){let yy=ball.y-Math.abs(Math.sin(elapsed*6))*85;paintProp(c,8,ball.x+(360-ball.x)*Math.min(1,elapsed),yy,73)}else ball=null}
-  if(toolFx){const elapsed=(t-toolFx.t)/1000;if(elapsed<1.1){const f=Math.min(1,elapsed/.65);let x=toolFx.feed?toolFx.x+(360-toolFx.x)*f:toolFx.x,y=toolFx.feed?toolFx.y+(254-toolFx.y)*f:toolFx.y;paintProp(c,toolFx.slot,x,y,toolFx.feed?77*(1-Math.max(0,f-.5)*1.6):85)}else toolFx=null}
+  if(toolFx){const elapsed=(t-toolFx.t)/1000;if(elapsed<1.1){const f=Math.min(1,elapsed/.65);let x=toolFx.feed?toolFx.x+(360-toolFx.x)*f:toolFx.x,y=toolFx.feed?toolFx.y+(281-toolFx.y)*f:toolFx.y;paintProp(c,toolFx.slot,x,y,toolFx.feed?77*(1-Math.max(0,f-.5)*1.6):85)}else toolFx=null}
   for(const b of bubbles){b.y-=dt*12;b.x+=Math.sin(t/550+b.phase)*dt*11;ellipse(b.x,b.y,b.r,b.r,'#edfaff8c','#c0e7ef',1.8);ellipse(b.x-b.r*.3,b.y-b.r*.35,b.r*.24,b.r*.22,'#fff')}bubbles=bubbles.filter(b=>b.y>15);
   for(const q of particles){q.age+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;c.globalAlpha=Math.max(0,1-q.age/q.life);text(q.symbol,q.x,q.y,q.size,q.symbol==='♡'?'#e95e9e':'#fff');c.globalAlpha=1}particles=particles.filter(q=>q.age<q.life);frame=requestAnimationFrame(draw)
  }
@@ -283,11 +283,11 @@ function dress(p){
  let cat='hair',alive=true,frame,spark=[],last=performance.now(),changed=false,reactUntil=performance.now()+1000,twirlUntil=0,runway=false;
  p.classList.add('creative-panel','premium-studio','premium-dress');p.innerHTML='<div class="tip">Mix, match, and make your own magical look!</div><div class="creative-grid"><div class="studio-main"><div class="studio-scene-label"><span id="dressScene">Magic boutique</span><span class="studio-scene-note">12 outfits</span></div><canvas width="720" height="540" class="creative-stage" aria-label="Dress-up doll and nail preview"></canvas><p class="creative-hint" id="dressHint">Pick a style to try it on!</p><div class="photo-actions">'+btn('📷 Photo booth','dressPhoto')+' '+btn('💃 Twirl','twirl')+' '+btn('✨ Runway','runway')+'</div></div><aside class="creative-side"><h2 class="creative-title">Style closet</h2><div class="creative-tabs" id="dressTabs"></div><div class="creative-options" id="dressOptions"></div><div class="pet-actions">'+btn('🎲 Surprise','random')+btn('💖 Save look','saveLook','primary')+btn('↺ Reset','resetLook')+'</div></aside></div>';
  const cv=p.querySelector('canvas'),{c,gradient,ellipse,rounded,shape,line,text,star}=studioPainter(cv);
- const makeSprite=(kind,n)=>{const img=new Image();img.src='assets/style-'+kind+'-atlas.webp';return Array(n).fill(img)};
+ const makeSprite=(kind,n)=>Array(n).fill(studioArt('style-'+kind+'-atlas'));
  const rendered={head:makeSprite('head',6),outfit:[...makeSprite('outfit',6),...makeSprite('extra',6)],accessory:makeSprite('accessory',5)};
  const boutique=studioArt('dress-boutique'),runwayArt=studioArt('dress-runway');studioArt('studio-props');
  const spriteCache=new Map();
- const handSprite=new Image();handSprite.src='assets/style-hand.webp';
+ const handSprite=studioArt('style-hand');
  const handCache=new Map();
  function save(){put('rainbow-dress',style)}
  function optionArt(category,i,icon){
@@ -375,6 +375,7 @@ function dress(p){
  function burst(x,y){for(let i=0;i<12;i++)spark.push({x,y,vx:(Math.random()-.5)*230,vy:-50-Math.random()*170,age:0,life:.8+Math.random()*.6})}
  function doll(t){
   if(drawRenderedDoll(t))return;
+  if(!rendered.head[style.hair].complete||!rendered.outfit[style.outfit].complete){rounded(235,215,250,63,24,'#fff9f3e8','#fff');text('Getting ready…',360,246,22,'#9a77b3');return}
   const hair=choices.hairColor[style.hairColor][0],skin=choices.skin[style.skin][0],dressColor=choices.outfit[style.outfit][2],shoe=choices.shoes[style.shoes][0],nail=choices.nails[style.nails][0],makeup=choices.makeup[style.makeup][0],eye='#4d3648';
   c.save();c.translate(335,Math.sin(t/620)*1.8);
   const hairInk=gradient(-92,45,99,260,hair+'e8',hair),skinInk=gradient(-80,210,85,505,skin,skin+'ce'),dressInk=gradient(-78,240,70,430,dressColor+'cc',dressColor);
@@ -507,4 +508,5 @@ function race(p){
 }
 
 home();
+const warmStudio=()=>['style-head-atlas','style-outfit-atlas','style-extra-atlas','style-accessory-atlas','style-hand','studio-props','dress-boutique','dress-runway','pet-room-0','pet-room-1','pet-room-2','pet-room-3'].forEach(studioArt);if('requestIdleCallback' in window)requestIdleCallback(warmStudio,{timeout:1800});else setTimeout(warmStudio,600);
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
