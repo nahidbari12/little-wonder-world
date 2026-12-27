@@ -1,8 +1,8 @@
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=33';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=33';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=33';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=33';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=33';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=34';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=34';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=34';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=34';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=34';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -158,12 +158,13 @@ export function mountValley(p,api){
  if(elapsed>(a.type==='sleep'?7000:4800)){petActivity=null;petPlayer.happy=now+600;cheer(a.type==='fetch'?'Great fetch!':'Look at your happy pet!',petPlayer.x,petPlayer.z)}return true}
  function drawPetProps(b,t){if(!petActivity)return;const a=petActivity,x=a.type==='fetch'&&!a.phase?a.target.x:petPlayer.x,z=a.type==='fetch'&&!a.phase?a.target.z:petPlayer.z;if(a.type==='fetch')part(b,'silk','#f1b3cb',x,.15,z,.13,.13,.13);if(a.type==='feed'){part(b,'cylinder','#acd9cf',x+.35,.06,z,.23,.06,.23);for(let i=0;i<5;i++)part(b,'silk','#dbb184',x+.35+Math.sin(i)*.12,.14,z+Math.cos(i)*.12,.045,.045,.045)}if(a.type==='wash')for(let i=0;i<10;i++)part(b,'silk','#d4f1f1',x+Math.sin(t*2+i)*.4,.1+((t*.5+i*.17)%1.2),z+Math.cos(i)*.27,.07,.07,.07);if(a.type==='sleep'){part(b,'disc','#dfb8e5',x,.07,z,.60,.01,.45);for(let i=0;i<3;i++)part(b,'star','#f4d99a',x+.16*i,1+((t*.3+i*.3)%1),z,.08,.08,.08)}}
  function dismount(){if(ride==='walk')return;railTour=false;ferryUntil=0;goal=null;const water=ride==='boat'||ride==='swim';ride='walk';collision=roomId?roomCollision(scene):outdoorCollision;if(water){relocate(player,21,-6.6);player.y=player.vy=0}carryPet=false;resetPet();hint('Time to walk!');lastAct='';mark();save()}
-  function lifeChoice(id){
+  function snapView(){const desired=[player.x+Math.sin(yaw)*cameraDist,5.6,player.z+Math.cos(yaw)*cameraDist];eye=stableCamera([player.x,1.45,player.z],desired,collision.cameraBlocked);target=[player.x,1.12,player.z]}
+ function lifeChoice(id){
   if(id==='garden'){travel('garden');return}if(id==='home'){showHome();return}
   if(id==='eggs'){showCollection('egg');return}if(id==='butterflies'){showCollection('butterfly');return}
   if(id==='gifts'){showGift();return}if(id==='pet'){showCare();return}
   if(roomId)leaveRoom(false);if(build)endBuild();if(ride!=='walk')dismount();
-  const q=LANDMARKS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.x,q.z+1.0);resetPet();lastLoc='';lastAct='';mark();save();handleLife(id);
+  const q=LANDMARKS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.x,q.z+1.0);resetPet();snapView();lastLoc='';lastAct='';mark();save();handleLife(id);
  }
  function showVillage(){choices('🌈 Village adventures','Explore, discover and play at your own pace.',[
  option('eggs','🥚','Mystery eggs',life.eggs.length+' / '+EGGS.length+' hatched','#f4d2e2'),option('butterflies','🦋','Butterfly book',life.butterflies.length+' / '+BUTTERFLIES.length+' found','#d5c8f5'),
@@ -177,7 +178,7 @@ export function mountValley(p,api){
    const q=list.find(q=>q.id===id);if(!q)return;
    if(egg&&found.includes(id)){life.companion=id;cheer(q.name+' will explore with you!');return}
    if(!egg&&found.includes(id)){showCollection(kind);return}
-   if(roomId)leaveRoom(false);if(ride!=='walk')dismount();if(build)endBuild();stop();relocate(player,q.x,q.z+1.0);resetPet();moveTo(q.x,q.z,q.name);hint('Look for '+q.name+'!');mark();save()
+   if(roomId)leaveRoom(false);if(ride!=='walk')dismount();if(build)endBuild();stop();relocate(player,q.x,q.z+1.0);resetPet();snapView();moveTo(q.x,q.z,q.name);if(goal)goal.life=egg?{egg:q.id}:{butterfly:q.id};hint('Look for '+q.name+'!');mark();save()
   })}
  function showSeeds(i){choices('🌱 Choose a seed','Plant, water, watch it grow, then harvest.',SEEDS.map(q=>option(q.id,q.icon,q.name,life.harvests[q.id]+' grown',q.color)),id=>{life.seed[i]=id;life.cropAt[i]=0;state.crops[i]=1;mark();save();sound('pop');hint(seedById(id).name+' planted! Tap Water next.');lastAct=''})}
  function hatchEgg(q){if(life.eggs.includes(q.id))return;stop();selectModal('🥚 A mystery egg!','<div class="life-hatch"><div class="life-egg" style="--egg:'+q.color+'">🥚</div><p>Tap the egg three times to welcome a friend.</p><button class="primary" id="hatchTap">Tap egg · 0 / 3</button></div>',m=>{let taps=0;const b=m.querySelector('#hatchTap');b.onclick=()=>{taps++;sound('pop');m.querySelector('.life-egg').classList.remove('wobble');void m.querySelector('.life-egg').offsetWidth;m.querySelector('.life-egg').classList.add('wobble');if(taps<3){b.textContent='Tap egg · '+taps+' / 3';return}life.eggs.push(q.id);life.companion=q.id;reward(1);m.querySelector('.life-hatch').innerHTML='<img class="life-pet-portrait" src="assets/pet-mascot-'+q.animal+'.webp" alt=""><h3>'+q.name+'!</h3><p>Your new friend can follow you around.</p><button class="primary" id="hatchDone">Let’s explore!</button>';m.querySelector('#hatchDone').onclick=()=>closeModal();cheer('You hatched '+q.name+'!',q.x,q.z)}})}
@@ -188,7 +189,7 @@ export function mountValley(p,api){
  function showFestival(){let popped=0;selectModal('🎈 Balloon festival','<div class="life-activity"><div class="life-balloon-grid">'+COLORS.map((c,i)=>'<button class="life-balloon" data-balloon="'+i+'" aria-label="Pop balloon '+(i+1)+'" style="--balloon:'+c+'"></button>').join('')+'</div><p id="balloonStatus">Pop all six balloons!</p><button class="primary" id="festivalCelebrate" disabled>Celebrate!</button></div>',m=>{const done=m.querySelector('#festivalCelebrate');m.querySelectorAll('[data-balloon]').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;b.classList.add('popped');popped++;sound('pop');m.querySelector('#balloonStatus').textContent=popped+' / 6 balloons';done.disabled=popped!==6});done.onclick=()=>{closeModal();life.festival++;activeLife.fireworks=performance.now()+16000;pose={type:'dance',start:performance.now(),until:performance.now()+6000};reward(1);cheer('Festival celebration!')}})}
  function showMagic(){choices('🌈 Magic meadow','Choose a little magical surprise.',[option('rainbow','🌈','Rainbow','A glowing arch','#f7d4ee'),option('stars','✨','Shooting stars','A gentle star show','#d7d1f8'),option('treasure','🎁','Treasure','Find a surprise','#f3d8ae')],id=>{life.magic++;activeLife.magic=performance.now()+15000;if(id==='stars')activeLife.stars=performance.now()+15000;if(id==='treasure'){reward(1);confetti(player.x,player.z,'#f7da9c',12)}cheer(id==='rainbow'?'A beautiful rainbow!':id==='stars'?'Make a little wish!':'A magical surprise!')})}
  function startRail(){if(roomId)leaveRoom(false);if(ride!=='walk')dismount();stop();ride='train';railIndex=0;railTour=true;expansion.rides++;life.train++;hint('All aboard! Enjoy a ride around the village. Tap Stop ride anytime.');mark();save();lastAct=''}
- function beginFerry(){if(roomId)leaveRoom(false);if(ride!=='walk')dismount();stop();ride='boat';collision=waterCollision;player.x=POND.x-2;player.z=POND.z+1;ferryUntil=performance.now()+3500;resetPet();hint('Off to Whisper Shell Island!');sound('whoosh');mark();save()}
+ function beginFerry(){if(roomId)leaveRoom(false);if(ride!=='walk')dismount();stop();ride='boat';collision=waterCollision;player.x=POND.x-2;player.z=POND.z+1;ferryUntil=performance.now()+3500;resetPet();snapView();hint('Off to Whisper Shell Island!');sound('whoosh');mark();save()}
  function handleLife(id){if(id==='picnic')showPicnic();else if(id==='birdhouse')showBirdhouse();else if(id==='station')startRail();else if(id==='island')beginFerry();else if(id==='festival')showFestival();else if(id==='magic')showMagic();else if(id==='gift')showGift()}
 
  function showRides(){if(roomId||build){hint('Go outside to ride.');speak('Let’s go outside first.');return}choices('🚲 Let’s ride!','Choose a ride, then steer with your joystick.',VEHICLES.map(q=>option(q.id,q.icon,q.name,ride===q.id?'Selected':'Ready to ride')),id=>{dismount();if(id==='walk')return;stop();ride=id;expansion.rides++;if(id==='boat'||id==='swim'){collision=waterCollision;player.x=POND.x;player.z=POND.z;player.y=player.vy=0;eye=[player.x+Math.sin(yaw)*8.8,5.6,player.z+Math.cos(yaw)*8.8];target=[player.x,1.12,player.z];resetPet()}hint('Enjoy your '+VEHICLES.find(q=>q.id===id).name.toLowerCase()+'!');speak($('valleyHint').textContent);mark();save();lastAct=''})}
@@ -283,8 +284,8 @@ export function mountValley(p,api){
   if(!updatePetActivity(now,dt)&&!cuddleUpdate(now,dt)){
    if(petBlocked(petPlayer.x,petPlayer.z)){const q=nearestFree(petPlayer.x,petPlayer.z,petBlocked,PET_RADIUS,1.8);if(q){petPlayer.x=q.x;petPlayer.z=q.z;petRoute=[]}else resetPet()}
    cuddlePose=lerp(cuddlePose,0,Math.min(1,dt*9));cuddleStroke=0;
-   const idleTime=now-lastWalking;freePetMode=ride==='walk'&&!roomId&&idleTime>5500?((Math.floor(idleTime/6000)%4===3)?'sleep':'wander'):'';
-   const a=now*.00045+pet.animal;const trail=freePetMode==='sleep'?{x:petPlayer.x,z:petPlayer.z}:freePetMode==='wander'?{x:player.x+Math.sin(a)*1.82,z:player.z+Math.cos(a)*1.82}:{x:player.x-Math.sin(player.face)*.84+Math.cos(player.face)*1.02,z:player.z-Math.cos(player.face)*.84-Math.sin(player.face)*1.02};
+   const idleTime=now-lastWalking;freePetMode=ride==='walk'&&!roomId&&idleTime>5500?((Math.floor(idleTime/6000)%(pet.animal===3?2:4)===(pet.animal===3?1:3))?'sleep':'wander'):'';
+   const a=now*(pet.animal===1?.00075:.00045)+pet.animal;const flutter=freePetMode==='wander'&&pet.animal!==3?BUTTERFLIES.find(q=>!life.butterflies.includes(q.id)&&dist(player.x,player.z,q.x,q.z)<2.9):null;const flutterPos=flutter?butterflyPos(flutter,now/1000):null;const trail=freePetMode==='sleep'?{x:petPlayer.x,z:petPlayer.z}:flutterPos?{x:flutterPos.x,z:flutterPos.z}:freePetMode==='wander'?{x:player.x+Math.sin(a)*1.82,z:player.z+Math.cos(a)*1.82}:{x:player.x-Math.sin(player.face)*.84+Math.cos(player.face)*1.02,z:player.z-Math.cos(player.face)*.84-Math.sin(player.face)*1.02};
    const pl=dist(petPlayer.x,petPlayer.z,trail.x,trail.z);
    if(dist(petPlayer.x,petPlayer.z,player.x,player.z)>9){resetPet()}
    else if(pl>.22){

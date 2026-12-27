@@ -1,5 +1,5 @@
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=33';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=33';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=34';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=34';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);

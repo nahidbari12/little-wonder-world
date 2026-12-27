@@ -1,7 +1,7 @@
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
-import {batch,part,group,clamp} from './valley-engine.js?v=33';
-import {circle,rect} from './valley-physics.js?v=33';
-import {avatar,petModel,flower} from './valley-art.js?v=33';
+import {batch,part,group,clamp} from './valley-engine.js?v=34';
+import {circle,rect} from './valley-physics.js?v=34';
+import {avatar,petModel,flower} from './valley-art.js?v=34';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
@@ -92,11 +92,19 @@ export function drawLife(b,t,life,near,active={}){
 }
 export function makeIsland(life){
  const b=batch(),colliders=[],acts=[];
+ // An actual ocean horizon rather than a floating disc.
+ box(b,'#8dcfdb',0,-.12,0,35,.10,35);
+ for(let i=0;i<4;i++){const x=[-15,14,-21,20][i],z=[-18,-19,-5,-8][i];disc(b,'#aadbe0',x,z,3.5,2.0,.014);disc(b,'#ecd7a8',x,z,2.6,1.65,.024);disc(b,'#acd8ab',x,z-.1,1.85,1.28,.034);ball(b,'#9ccaae',x,.35,z-.2,1.7,.70,.90)}
  disc(b,'#8ed4e7',0,0,8.8,7.8);disc(b,'#aedfe7',0,0,7.5,6.9,.042);disc(b,'#f9dfac',0,0,5.55,4.75,.055);disc(b,'#d9edb6',0,-.75,3.85,3.4,.062);
- for(let i=0;i<6;i++){const a=i*TAU/6,x=Math.cos(a)*3.7,z=-.6+Math.sin(a)*2.75;cyl(b,'#cba276',x,.75,z,.16,.75);for(let j=0;j<5;j++){const g=group(null,x,1.64,z,j*TAU/5);ball(b,'#8acfae',0,.02,.40,.23,.10,.54,0,-.34,0,g)}colliders.push(circle(x,z,.26,1.7,'island palm'))}
+ for(let i=0;i<6;i++){const a=i*TAU/6,x=Math.cos(a)*3.7,z=-.6+Math.sin(a)*2.75;for(let ring=0;ring<7;ring++)cyl(b,ring%2?'#c99e75':'#dcb38a',x,.12+ring*.22,z,.16-ring*.003,.112);for(let j=0;j<7;j++){const g=group(null,x,1.64,z,j*TAU/7);ball(b,j%2?'#84c7a4':'#a0d9b3',0,.015,.36,.18,.085,.56,0,-.30,0,g);ball(b,'#8fcaa7',0,-.08,.65,.12,.06,.29,0,.25,0,g)}for(let j=0;j<3;j++)ball(b,'#bb8c6a',x+Math.sin(j*2.1)*.13,1.45,z+Math.cos(j*2.1)*.13,.10,.13,.10);colliders.push(circle(x,z,.26,1.7,'island palm'))}
  for(let i=0;i<7;i++){const x=-4+i*1.25,z=2.8+Math.sin(i)*.35;ball(b,colors[i%6],x,.13,z,.17,.10,.12)}
+ // Tiny beach pavilion, tropical flowers, shells and a moored ferry.
+ for(let side of [-1,1]){const x=side*3.65,z=1.30;cyl(b,'#d6b08a',x,.58,z,.035,.58);for(let i=0;i<10;i++){const a=i*TAU/10;ball(b,i%2?'#fff4d6':'#eab3d0',x+Math.cos(a)*.29,1.14,z+Math.sin(a)*.29,.30,.08,.20,a,.10)}ball(b,'#fff1db',x,1.20,z,.11,.14,.11);colliders.push(circle(x,z,.12,1.4,'beach parasol'))}
+ for(let i=0;i<15;i++){const a=i*TAU/15,x=Math.cos(a)*2.9,z=-.75+Math.sin(a)*2.2;flower(b,null,x,.13,z,colors[i%6],.12);if(i%3===0)ball(b,'#f1d6b6',x+.19,.11,z+.09,.18,.09,.13)}
+ for(let i=0;i<12;i++){const a=i*TAU/12,x=Math.cos(a)*4.64,z=Math.sin(a)*3.8;ball(b,i%2?'#f6e3cb':'#e8b5c6',x,.08,z,.13,.065,.10,a);if(i%2===0)ball(b,'#fff5e3',x,.105,z,.075,.045,.075,a)}
+ ball(b,'#bf9570',.95,.15,5.2,.62,.23,1.05,0);ball(b,'#fff1d6',.95,.32,5.2,.59,.075,.99);box(b,'#c5a2db',.95,.41,5.1,.48,.07,.29);cyl(b,'#e1bd93',.95,.95,5.25,.035,.65);box(b,'#e6b1cd',1.28,1.16,5.25,.31,.46,.025);
  chest(b,0,-2.6);colliders.push(rect(0,-2.6,.46,.32,0,.66,'island chest'));acts.push({kind:'islandchest',x:0,z:-1.7,r:1.6,label:'Treasure',icon:'🎁'});
  for(let j=0;j<4;j++)box(b,'#d8b485',0,.08,3.6+j*.29,.64,.08,.15);acts.push({kind:'exit',x:0,z:4.05,r:1.1,label:'Ferry home',icon:'⛵'});
  return{b,colliders,acts,island:true};
 }
-export function drawIsland(b,t){for(let i=0;i<9;i++){const a=i*TAU/9+t*.06;ball(b,'#f4fbf5',Math.cos(a)*6.15,.075,Math.sin(a)*5.7,.36,.018,.12,a)}for(let i=0;i<4;i++){const a=i*1.57+t*.48;star(b,'#fff0b7',Math.cos(a)*.48,.86+Math.sin(t*2+i)*.12,-2.6+Math.sin(a)*.32,.085,t)}}
+export function drawIsland(b,t){for(let j=0;j<22;j++){const a=j*2.4+t*.04,r=7.3+(j%5)*2.1;ball(b,'#b7e5e7',Math.cos(a)*r,.018,Math.sin(a)*r,.23+.12*Math.sin(t+j),.012,.055,a)}for(let i=0;i<9;i++){const a=i*TAU/9+t*.06;ball(b,'#f4fbf5',Math.cos(a)*6.15,.075,Math.sin(a)*5.7,.36,.018,.12,a)}for(let i=0;i<4;i++){const a=i*1.57+t*.48;star(b,'#fff0b7',Math.cos(a)*.48,.86+Math.sin(t*2+i)*.12,-2.6+Math.sin(a)*.32,.085,t)}}
