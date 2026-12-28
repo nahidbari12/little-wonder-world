@@ -1,14 +1,14 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=67';
-import {LOCATIONS,flower,butterflyModel} from './valley-art.js?v=67';
-import {DUCK_POND,farmContains} from './valley-farm.js?v=67';
-import {coastX} from './valley-layout.js?v=67';
+import {part,group,clamp} from './valley-engine.js?v=68';
+import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=68';
+import {DUCK_POND,farmContains} from './valley-farm.js?v=68';
+import {coastX,districtZone} from './valley-layout.js?v=68';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
 export function normalizePolish(raw={}){return {animals:ANIMAL_STICKERS.filter(q=>Array.isArray(raw?.animals)&&raw.animals.includes(q.id)).map(q=>q.id),cycle:raw?.cycle!==false}}
 export function discoverAnimal(state,id){if(!ANIMAL_STICKERS.some(q=>q.id===id)||state.animals.includes(id))return false;state.animals.push(id);return true}
-export function district(x,z){if(farmContains(x,z))return 'farm';return LOCATIONS.reduce((a,q)=>dist({x,z},q)<dist({x,z},a)?q:a,LOCATIONS[0]).id}
+export function district(x,z){if(farmContains(x,z))return 'farm';if(x>=HOME.minX&&x<=HOME.maxX&&z>=HOME.minZ&&z<=HOME.maxZ)return 'home';const zone=districtZone(x,z);if(zone)return zone.id;return LOCATIONS.reduce((a,q)=>dist({x,z},q)<dist({x,z},a)?q:a,LOCATIONS[0]).id}
 export const zoneSound=id=>id==='beach'?'coast':id==='farm'?'farm':'woods';
 export const zoneMusic=id=>({forest:'woods',grove:'woods',hill:'woods',beach:'coast',pond:'coast',farm:'farm',garden:'farm',meadow:'farm',play:'play',track:'play'})[id]||'home';
 export function daylightAt(seconds){ // Eight-minute, softly blended storybook day cycle.
@@ -22,8 +22,8 @@ export function animalActivity(a,t){const p=((t+(a.memberIndex||0)*3.7+(a.specie
 export function labelSlots(items,width,height){const taken=[];return items.slice().sort((a,b)=>a.distance-b.distance).filter(q=>{const w=Math.min(170,Math.max(72,26+q.name.length*7.8))/width,h=40/height;if(taken.some(p=>Math.abs(p.x-q.x)<(p.w+w)/2+.012&&Math.abs(p.y-q.y)<(p.h+h)/2+.008))return false;taken.push({...q,w,h});return true}).map(q=>q.id)}
 export function markWind(b,center,start,strength){for(const [k,items] of Object.entries(b))for(let i=start[k]||0;i<items.length;i++){const item=items[i];if(k==='shadow'||k==='ground'||k==='terrain')continue;item.wind={x:item.m[12],z:item.m[14],cx:center.x,cz:center.z,strength}}}
 export const windSnapshot=b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.length]));
-export function prepareWind(b){return Object.values(b).flat().filter(q=>q.wind)}
-export function swayWind(items,t,player){for(const q of items){const w=q.wind;const close=Math.abs(w.cx-player.x)<28&&Math.abs(w.cz-player.z)<28;if(close){q.m[12]=w.x+Math.sin(t*1.1+w.cx*.31+w.cz*.17)*w.strength;q.m[14]=w.z+Math.cos(t*.83+w.cz*.22)*w.strength*.55;w.active=true}else if(w.active){q.m[12]=w.x;q.m[14]=w.z;w.active=false}}}
+export function prepareWind(b){const items=Object.values(b).flat().filter(q=>q.wind);items.cells=new Map();items.active=new Set();for(const q of items){const w=q.wind,key=Math.floor(w.cx/24)+','+Math.floor(w.cz/24);if(!items.cells.has(key))items.cells.set(key,[]);items.cells.get(key).push(q)}return items}
+export function swayWind(items,t,player){const next=new Set(),move=q=>{const w=q.wind;if(Math.abs(w.cx-player.x)<28&&Math.abs(w.cz-player.z)<28){q.m[12]=w.x+Math.sin(t*1.1+w.cx*.31+w.cz*.17)*w.strength;q.m[14]=w.z+Math.cos(t*.83+w.cz*.22)*w.strength*.55;w.active=true;next.add(q)}};if(items.cells){for(let x=Math.floor((player.x-28)/24);x<=Math.floor((player.x+28)/24);x++)for(let z=Math.floor((player.z-28)/24);z<=Math.floor((player.z+28)/24);z++)for(const q of items.cells.get(x+','+z)||[])move(q)}else for(const q of items)move(q);for(const q of items.active||items){if(q.wind.active&&!next.has(q)){q.m[12]=q.wind.x;q.m[14]=q.wind.z;q.wind.active=false}}items.active=next}
 const P=(b,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0,p=null,mesh='sphere')=>part(b,mesh,c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const colors=['#f3b1c7','#f5d68d','#c4afea','#f8edc9','#9edacb'];
 // Fixed district-specific flower beds, reeds, clover, pebbles and woodland mushrooms.
@@ -31,8 +31,8 @@ const colors=['#f3b1c7','#f5d68d','#c4afea','#f8edc9','#9edacb'];
 export function makeStorybookGarden(blocked){
  const patches=[];
  for(const [i,q] of LOCATIONS.entries()){
-  for(let j=0;j<14;j++){const a=j*2.399963+i*.68,r=4.7+(j%4)*2.25,x=q.x+Math.sin(a)*r,z=q.z+Math.cos(a)*r;
-   if(x<coastX(z)+1.5||x>=-35&&x<=-15&&z>=11&&z<=28||blocked(x,z,.72))continue;
+  for(let j=0;j<22;j++){const a=j*2.399963+i*.68,r=5.0+(j%6)*2.9,x=q.x+Math.sin(a)*r,z=q.z+Math.cos(a)*r;
+   if(x<coastX(z)+1.5||x>=HOME.minX-1&&x<=HOME.maxX+1&&z>=HOME.minZ-1&&z<=HOME.maxZ+1||blocked(x,z,.72))continue;
    patches.push({x,z,id:q.id,seed:i*19+j});
   }
  }
@@ -54,7 +54,7 @@ export function drawStorybook(b,t,player,patches,quality=1){
   for(let k=0;k<3;k++)P(b,'#fff8e8',x+(k-1)*1.9,12+Math.sin(seed)*1.1+(k===1?.45:0),z,2.2,1.05,1.45);
  }
  // Small expanding wakes behind ducks, and ripples in the fishing pond.
- for(const [p,y] of [[DUCK_POND,.092],[{x:23,z:-12,rx:5,rz:3.5},.066]])if(near(p,23))for(let i=0;i<5;i++){const u=(t*.25+i*.19)%1,a=i*2.4,x=p.x+Math.sin(a)*p.rx*.53,z=p.z+Math.cos(a)*p.rz*.53;for(let j=0;j<5;j++){const ang=a+j*.36;P(b,'#c9efec',x+Math.cos(ang)*(.1+u*.46),y,z+Math.sin(ang)*(.1+u*.46),.095,.004,.023,Math.PI/2-ang,0,0,null,'sphere')}}
+ for(const [p,y] of [[DUCK_POND,.092],[POND,.066]])if(near(p,23))for(let i=0;i<5;i++){const u=(t*.25+i*.19)%1,a=i*2.4,x=p.x+Math.sin(a)*p.rx*.53,z=p.z+Math.cos(a)*p.rz*.53;for(let j=0;j<5;j++){const ang=a+j*.36;P(b,'#c9efec',x+Math.cos(ang)*(.1+u*.46),y,z+Math.sin(ang)*(.1+u*.46),.095,.004,.023,Math.PI/2-ang,0,0,null,'sphere')}}
 }
 function lerpTime(t,seed,land){return t*(1-land)+(seed*.13+.1)*land}
 // Rails follow the collision-checked journey rather than an unrelated fixed line.

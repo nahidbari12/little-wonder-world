@@ -1,12 +1,12 @@
-import {animalModel,bowModel} from './valley-animals.js?v=67';
-import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ} from './valley-layout.js?v=67';
-import {makeBarnRoom} from './valley-farm.js?v=67';
-import {makeCloudGarden} from './wonder-story.js?v=67';
+import {animalModel,bowModel} from './valley-animals.js?v=68';
+import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=68';
+import {makeBarnRoom} from './valley-farm.js?v=68';
+import {makeCloudGarden} from './wonder-story.js?v=68';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=67';
-import {rect,circle,makeCollision} from './valley-physics.js?v=67';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=67';
-import {makeIsland,drawIsland} from './valley-life.js?v=67';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=68';
+import {rect,circle,makeCollision} from './valley-physics.js?v=68';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=68';
+import {makeIsland,drawIsland} from './valley-life.js?v=68';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -37,9 +37,10 @@ export const COLORS=['#e9a8c8','#b6a3df','#9dd6c3','#f3cd88','#95c9e5','#f6e6d2'
 export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'cart',name:'Golf cart',icon:'🚙',speed:8.2},{id:'train',name:'Steam train',icon:'🚂',speed:7.0},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
 export const FINDS=[
  {id:'butterfly',icon:'🦋',name:'Rainbow butterfly',x:-6,z:-35+FOREST_SHIFT,col:'#eaa8d6'},
- {id:'shell',icon:'🐚',name:'Pearl shell',x:28,z:-5,col:'#f5dbc9'},
+ {id:'shell',icon:'🐚',name:'Pearl shell',x:28+POND_DX,z:-5,col:'#f5dbc9'},
  {id:'chest',icon:'🎁',name:'Golden treasure',x:-10,z:26,col:'#f4cd77'},
- {id:'crystal',icon:'💎',name:'Moon crystal',x:0,z:-40+FOREST_SHIFT,col:'#bbacee'}
+ {id:'crystal',icon:'💎',name:'Moon crystal',x:0,z:-40+FOREST_SHIFT,col:'#bbacee'},
+ ...EXPLORATION_STOPS.map(q=>({id:q.id,icon:q.icon,name:q.name+' treasure',x:q.x,z:q.z,col:q.col}))
 ];
 export const QUESTS=[
  {id:'shop',icon:'🏪',name:'Visit a shop',target:1,key:'rooms',hint:'Let’s visit a village shop!'},
@@ -55,7 +56,7 @@ export function normalizeExpansion(raw={}){
  return {rooms:ids(obj.rooms,Object.keys(ROOMS)),finds:ids(obj.finds,FINDS.map(q=>q.id)),claimed:ids(obj.claimed,QUESTS.map(q=>q.id)),decor,decorated:n(obj.decorated),care:n(obj.care),rides:n(obj.rides),activities:n(obj.activities),tricks:n(obj.tricks,5),weather:n(obj.weather,2),season:n(obj.season,3),slot:n(obj.slot,2),plots:Array.from({length:3},(_,i)=>Array.isArray(obj.plots?.[i])?obj.plots[i].slice(0,140):null)};
 }
 export function questProgress(state,q){const v=q.id==='shop'?state.rooms.filter(id=>!ROOMS[id]?.home&&id!=='cave'&&id!=='island'&&id!=='cloud'&&id!=='barn'):state[q.key];return Math.min(q.target,Array.isArray(v)?v.length:Number(v)||0)}
-export function roomCollision(scene){const c=makeCollision(scene.colliders,null);return {...c,blocked:(x,z,r=.36)=>Math.abs(x)>5.65-r||z<-4.45+r||z>4.8-r||scene.island&&((x/(5.25-r))**2+(z/(4.53-r))**2>1)||c.blocked(x,z,r),cameraBlocked:()=>false}}
+export function roomCollision(scene){const c=makeCollision(scene.colliders,null);return {...c,blocked:(x,z,r=.36)=>(scene.island?((x/(9.15-r))**2+(z/(7.9-r))**2>1):Math.abs(x)>5.65-r||z<-4.45+r||z>4.8-r)||c.blocked(x,z,r),cameraBlocked:()=>false}}
 function table(b,x,z,c,rx=1.1,rz=.66){shadow(b,x,z,rx+.1,rz+.1);box(b,'#e7c4a0',x,.67,z,rx,.075,rz);box(b,c,x,.77,z,rx+.06,.055,rz+.04);for(const dx of [-rx+.16,rx-.16])for(const dz of [-rz+.14,rz-.14])cyl(b,'#e4bd8f',x+dx,.32,z+dz,.07,.32)}
 function shelf(b,x,z,c){shadow(b,x,z,1.2,.40);box(b,'#fff1df',x,1.13,z,1.15,1.12,.28);box(b,c,x,1.13,z+.29,1.06,1.02,.04);for(let h of [.2,.72,1.25,1.79,2.25])box(b,'#e4c69e',x,h,z+.27,1.16,.045,.39);for(let dx of [-1.12,1.12])box(b,'#f8e8d1',x+dx,1.23,z+.26,.055,1.17,.39)}
 function cushion(b,x,y,z,c){ball(b,c,x,y,z,.32,.13,.27)}
@@ -175,7 +176,7 @@ export function atmosphere(b,t,state,player,indoor=false){
   butterflyModel(b,pos.x,pos.y,pos.z,pos.yaw,colors[seed%2],t,.34+(seed%3)*.035,seed);
  }
  if(state.weather)for(let i=0;i<30;i++){let x=player.x+Math.sin(i*139.1)*7,z=player.z+Math.cos(i*73.2)*7,y=(((i*.71-t*(state.weather===1?2.6:.6))%5)+5)%5;ball(b,state.weather===1?'#b4d9eb':'#fff8f2',x,y,z,state.weather===1?.014:.035,state.weather===1?.10:.035,.025)}
- for(const q of FINDS)if(!state.finds.includes(q.id)){shadow(b,q.x,q.z,.33,.26);star(b,q.col,q.x,.7+.13*Math.sin(t*2),q.z,.26,t*.9);ball(b,'#fff9df',q.x,.98,q.z,.06,.06,.06)}
+ for(const q of FINDS)if(!state.finds.includes(q.id)&&Math.hypot(player.x-q.x,player.z-q.z)<32){shadow(b,q.x,q.z,.33,.26);star(b,q.col,q.x,.7+.13*Math.sin(t*2),q.z,.26,t*.9);ball(b,'#fff9df',q.x,.98,q.z,.06,.06,.06)}
 
 }
 // Free-flying Bow birds use continuous, varied paths over the landscape.

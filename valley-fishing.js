@@ -31,13 +31,14 @@ export function recordCatch(book,session){
 
 // Actual dock activity geometry. A flexible-looking rod, taut line, ripples and
 // a little color-matched fish all live in the same 3D scene as the avatar.
-import {part,group} from './valley-engine.js?v=67';
-export const FISH_DOCK={x:21,z:-8.05};
+import {part,group} from './valley-engine.js?v=68';
+import {POND_DX} from './valley-layout.js?v=68';
+export const FISH_DOCK={x:21+POND_DX,z:-8.05};
 export function fishingRig(t,session){
  const p=Math.min(1,(session.reels||0)/REEL_STEPS),caught=session.phase==='recorded';
  const splash=session.phase==='reel',lift=caught?1:p*.26;
- return {grip:[21.34,1.26,-8.42],tip:[21.54,1.88+lift*.36,-9.49+lift*.30],
- bob:[21.55,caught?1.40+Math.sin(t*3)*.045:.145+Math.sin(t*(splash?9:2.5))*(splash?.055:.025),caught?-8.89:-11.6+p*2.0]};
+ return {grip:[21.34+POND_DX,1.26,-8.42],tip:[21.54+POND_DX,1.88+lift*.36,-9.49+lift*.30],
+ bob:[21.55+POND_DX,caught?1.40+Math.sin(t*3)*.045:.145+Math.sin(t*(splash?9:2.5))*(splash?.055:.025),caught?-8.89:-11.6+p*2.0]};
 }
 function segment(b,color,a,c,r){const dx=c[0]-a[0],dy=c[1]-a[1],dz=c[2]-a[2],l=Math.hypot(dx,dy,dz);if(l>.001)part(b,'box',color,(a[0]+c[0])/2,(a[1]+c[1])/2,(a[2]+c[2])/2,r,r,l/2,Math.atan2(dx,dz),-Math.atan2(dy,Math.hypot(dx,dz)))}
 export function drawFishing(b,t,session){

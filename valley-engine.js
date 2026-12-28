@@ -96,7 +96,22 @@ function fanTailMesh(){
  for(const side of [-1,1]){const start=g.p.length/3;for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const r=Math.max(.003,j/N),u=i/M,v=surface(r,u,side),a=surface(r+.001,u,side),b=surface(r,u+.001,side);let n=norm(cross(a.map((x,k)=>x-v[k]),b.map((x,k)=>x-v[k])));if(n[2]*side<0)n=n.map(x=>-x);g.vertex(v,n)}for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=start+j*(M+1)+i;g.quad(a,a+M+1,a+M+2,a+1)}}
  return g;
 }
-export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],pigeonWing:[],pigeonBands:[],fantail:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
+// A bird's open wing is a thin cambered feather surface, not an elongated ball.
+export function pigeonFlightWingMesh(primary=false){
+ const g=geometry(),N=24,M=24;
+ function surface(u,v,side){
+  const span=Math.max(.01,Math.sin(Math.PI*(.11+.89*u))**.60),leading=primary?.10-.36*u:.25-.18*u;
+  const trailing=(primary?-.49:-.47)-.06*Math.sin(Math.PI*u)+.055*Math.cos(u*5*TAU)*Math.sin(Math.PI*u)**.75;
+  const z=(leading*(1-v)+trailing*v)*span-.08*u;
+  const camber=.055*Math.sin(Math.PI*v)*span,thickness=.036*Math.sin(Math.PI*v)*span;
+  return[u,camber+side*thickness,z];
+ }
+ for(const side of [-1,1]){const start=g.p.length/3;for(let i=0;i<=N;i++)for(let j=0;j<=M;j++){
+  const u=i/N,v=j/M,p=surface(u,v,side),a=surface(Math.min(.99999,u+.001),v,side),c=surface(u,Math.min(.99999,v+.001),side);let no=norm(cross(a.map((x,k)=>x-p[k]),c.map((x,k)=>x-p[k])));if(no[1]*side<0)no=no.map(x=>-x);if(!Math.hypot(...no))no=[0,side,0];g.vertex(p,no);
+ }for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=start+i*(M+1)+j;g.quad(a,a+M+1,a+M+2,a+1)}}
+ return g;
+}
+export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
 export function part(b,mesh,color,x,y,z,sx=1,sy=1,sz=1,yaw=0,pitch=0,roll=0,parent=null){const m=trs(x,y,z,sx,sy,sz,yaw,pitch,roll);const matrix=parent?mul(parent,m):m;b[mesh].push({m:matrix,color:rgb(color),r:Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]))*1.8})}
 export function group(parent,x=0,y=0,z=0,yaw=0,pitch=0,roll=0,scale=1){const m=trs(x,y,z,scale,scale,scale,yaw,pitch,roll);return parent?mul(parent,m):m}
 // Keep a multi-part model visible or hidden as one unit. Bounds are computed
@@ -125,6 +140,20 @@ export function sceneryVisible(vp,x,y,z,r){
  const px=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],py=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];
  return Math.abs(px)<w+r*2.6&&Math.abs(py)<w+r*2.6;
 }
+// Static geometry is indexed once by locality. The enlarged valley need not
+// traverse every distant flower, tree or fence component every video frame.
+export function partitionStatic(b,size=24){
+ const cells=new Map();
+ for(const [mesh,items] of Object.entries(b)){
+  if(mesh==='ground'||mesh==='terrain')continue;
+  for(const o of items){const g=o.scenery,pt=g?.bounds?g.center:[o.m[12],o.m[13],o.m[14]],r=g?.bounds?g.radius:o.r||1;
+   const ix=Math.floor(pt[0]/size),iz=Math.floor(pt[2]/size),key=ix+','+iz;
+   if(!cells.has(key))cells.set(key,{center:[(ix+.5)*size,2,(iz+.5)*size],radius:0,items:{}});
+   const cell=cells.get(key);cell.radius=Math.max(cell.radius,Math.hypot(...pt.map((v,i)=>v-cell.center[i]))*2+r+.4);(cell.items[mesh]??=[]).push(o);
+  }
+ }return [...cells.values()];
+}
+export function visibleStaticChunks(chunks,vp){return chunks.filter(q=>sceneryVisible(vp,...q.center,q.radius))}
 // Ray segment / box intersection. Only scenery between the camera and a
 // subject point is concealed, never objects merely behind the train.
 export function blocksScenery(bounds,eye,point,pad=.12){
@@ -191,7 +220,7 @@ export function createRenderer(canvas,{transparent=false}={}){
   }
  }
  if(faceMode>2.5){
-  float shore=-88.0+2.0*sin(world.z*.07)+1.5*sin(world.z*.16);
+  float shore=-151.0+2.0*sin(world.z*.07)+1.5*sin(world.z*.16);
   float d=world.x-shore;
   float wave=sin(d*2.1+surfaceTime*1.45+sin(world.z*.34)*.9);
   float ripple=sin(world.z*.82+d*.42+surfaceTime*.85)*sin(world.z*.37-d*.65-surfaceTime*.52);
@@ -206,7 +235,7 @@ export function createRenderer(canvas,{transparent=false}={}){
   sand+=.012*sin(world.x*11.0+world.z*5.0)*sin(world.z*9.0);
   vec3 grass=color.rgb*(.95+.025*sin(world.z*.25)*sin(world.x*.21));
   if(season>.5)grass=mix(grass,season<1.5?vec3(.82,.84,.53):season<2.5?vec3(.94,.70,.38):vec3(.84,.89,.96),.58);
-  vec3 beach=mix(sand,grass,smoothstep(12.5,18.5,d));
+  vec3 beach=mix(sand,grass,smoothstep(19.0,26.0,d));
   vec3 surface=mix(sea,beach,smoothstep(-.15,.5,d))*warm;
   float haze=smoothstep(25.0,100.0,length(eye-world));
   gl_FragColor=vec4(mix(surface,fog,haze),1.0);return;
@@ -240,12 +269,12 @@ export function createRenderer(canvas,{transparent=false}={}){
 
  function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));['aPosition','aNormal','m0','m1','m2','m3','aColor'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
- const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh()};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
+ const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
  const textures={},faceStatus={};for(const [key,info] of Object.entries(FACE_MATERIALS)){const texture=gl.createTexture();textures[key]=texture;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const im=new Image();faceStatus[key]='loading';im.onload=()=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);faceStatus[key]='ready'};im.onerror=()=>faceStatus[key]='error';im.src=info.src;}gl.uniform1i(U.faceTexture,0);
 
  const buffers={};for(const [k,g] of Object.entries(shapes)){const v=gl.createBuffer(),n=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.p),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.ix),gl.STATIC_DRAW);buffers[k]={v,n,i,count:g.ix.length}}
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- let hidden=new Set(),visibleGroups=new Map();let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false,quality=1,instanceData=new Float32Array(0);
+ const staticIndex=new WeakMap();let hidden=new Set(),visibleGroups=new Map();let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false,quality=1,instanceData=new Float32Array(0);
  let viewSize=null,resizeObserver=null;if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(r)viewSize={width:r.width,height:r.height}});resizeObserver.observe(canvas)}
  function resize(){const r=viewSize||canvas.getBoundingClientRect(),d=Math.min(1.55,window.devicePixelRatio||1,Math.sqrt(1450000/Math.max(1,r.width*r.height)))*quality;const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;gl.viewport(0,0,w,h)}}
  function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const g=o.scenery;if(g?.bounds){if(hidden.has(g))return false;if(!visibleGroups.has(g))visibleGroups.set(g,sceneryVisible(vp,...g.center,g.radius));return visibleGroups.get(g)}return sceneryVisible(vp,o.m[12],o.m[13],o.m[14],o.r||1)})}if(!data.length)return;const material=FACE_MATERIALS[mesh];gl.uniform1f(U.faceMode,mesh==='terrain'?3:material?1:0);gl.uniform1f(U.materialMode,mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
@@ -253,7 +282,7 @@ export function createRenderer(canvas,{transparent=false}={}){
   else{for(let i=2;i<7;i++)gl.disableVertexAttribArray(i);for(const item of data){for(let i=0;i<4;i++)gl.vertexAttrib4fv(i+2,item.m.subarray(i*4,i*4+4));gl.vertexAttrib4fv(6,item.color);gl.drawElements(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0)}}
  }
  return {setQuality(value){quality=clamp(Math.round(value*20)/20,.65,1)},faceState(key){return faceStatus[key]},render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;hidden=camera.hideScenery||new Set();visibleGroups.clear();const dusk=camera.indoor?0:clamp(camera.sunset||0,0,1);const fog=camera.indoor?[.94,.89,.96]:[lerp(lerp(.72,.98,dusk*.48),.39,night),lerp(lerp(.87,.72,dusk*.46),.51,night),lerp(lerp(.98,.69,dusk*.42),.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,transparent?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);gl.uniform1f(U.sunset,dusk);gl.uniform1f(U.season,camera.indoor?0:(camera.season||0));
-  gl.uniform1f(U.surfaceTime,performance.now()/1000%4096);draw('terrain',staticB.terrain.concat(dynamicB.terrain));draw('ground',staticB.ground.concat(dynamicB.ground));gl.depthMask(false);draw('shadow',staticB.shadow.concat(dynamicB.shadow));gl.depthMask(true);
-  for(const k of ['disc','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','pigeonWing','pigeonBands','fantail',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?staticB[k].concat(dynamicB[k]):staticB[k]);
+  gl.uniform1f(U.surfaceTime,performance.now()/1000%4096);draw('terrain',staticB.terrain.concat(dynamicB.terrain));draw('ground',staticB.ground.concat(dynamicB.ground));if(!staticIndex.has(staticB))staticIndex.set(staticB,partitionStatic(staticB));const local=batch();for(const q of visibleStaticChunks(staticIndex.get(staticB),vp))for(const [k,items] of Object.entries(q.items))for(const item of items)local[k].push(item);gl.depthMask(false);draw('shadow',local.shadow.concat(dynamicB.shadow));gl.depthMask(true);
+  for(const k of ['disc','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
  },project(x,y,z){if(!vp)return null;let q=transform(vp,[x,y,z,1]);if(q[3]<=0)return null;return {x:(q[0]/q[3]+1)/2,y:(1-q[1]/q[3])/2,depth:q[3]}},groundAt(nx,ny){if(!ivp)return null;const point=z=>{const q=transform(ivp,[nx*2-1,1-ny*2,z,1]);return q.slice(0,3).map(v=>v/q[3])},a=point(-1),b=point(1),t=-a[1]/(b[1]-a[1]);return t>=0&&t<=1?{x:a[0]+(b[0]-a[0])*t,z:a[2]+(b[2]-a[2])*t}:null},dispose(){disposed=true;resizeObserver?.disconnect();for(const q of Object.values(buffers)){gl.deleteBuffer(q.v);gl.deleteBuffer(q.n);gl.deleteBuffer(q.i)}for(const tex of Object.values(textures))gl.deleteTexture(tex);gl.deleteBuffer(instance);gl.deleteProgram(prog);try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}};
 }

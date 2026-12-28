@@ -1,7 +1,7 @@
-import {animalActivity} from './valley-polish.js?v=67';
+import {animalActivity} from './valley-polish.js?v=68';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=67';
+import {part,group,shade,clamp} from './valley-engine.js?v=68';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -305,11 +305,9 @@ export function bowModel(b,q,t){
  for(const side of [-1,1])S(b,p,'#e8bc6b',side*.086,-.179,-.015,.036,.019,.059);
  for(const side of [-1,1]){
   const shoulder=group(p,side*.158,.024,-.005,side*.11,0,side*w.shoulder);
-  S(b,shoulder,wing,side*.155,0,-.035,.219,.063,.174);
+  part(b,'pigeonFlightWing',wing,0,0,0,side*.35,.88,.46,0,0,0,shoulder);
   const wrist=group(shoulder,side*.294,0,-.035,side*w.sweep,0,side*w.tip);
-  S(b,wrist,wing,side*.135,0,-.032,.174,.049,.133);
-  // Three overlapping rounded flight feathers, rather than rigid paddles.
-  for(let i=0;i<3;i++)S(b,wrist,feather,side*(.093+i*.058),-.005,-.136+i*.023,.108,.033,.085,side*(.13+i*.08));
+  part(b,'pigeonPrimary',feather,0,0,0,side*.32,.78,.40,0,0,0,wrist);
  }
 }
 export function gullModel(b,x,y,z,yaw,t,seed){
@@ -318,10 +316,9 @@ export function gullModel(b,x,y,z,yaw,t,seed){
  for(let j=-1;j<=1;j++)S(b,p,white,j*.045,.02,-.39,.065,.028,.19,0,.10,j*.10);
  for(const s of [-1,1]){
   const w=group(p,s*.13,.015,.04,0,0,s*(.14+Math.sin(t*5.8+seed)*.68));
-  S(b,w,grey,s*.25,0,-.04,.31,.046,.20,0,0,s*.03);
+  part(b,'pigeonFlightWing',grey,0,0,0,s*.52,.72,.53,0,0,0,w);
   const tip=group(w,s*.46,0,-.085,-s*.24,0,s*.15*Math.sin(t*5.8+seed-.4));
-  S(b,tip,grey,s*.19,0,-.035,.25,.037,.125);
-  for(let j=0;j<4;j++)S(b,tip,j>1?'#515968':'#8f9a9e',s*(.12+j*.075),-.005,-.12-j*.018,.12,.026,.105,0,0,s*.02);
+  part(b,'pigeonPrimary','#818d99',0,0,0,s*.44,.65,.36,0,0,0,tip);
   eye(b,p,s,.101,.082,.366,t,.045,.75,'#795338',false);
  }
 }
@@ -341,7 +338,7 @@ export function pigeonModel(b,q,t){
  S(b,p,bib,0,.36,.102,.218,.234,.229,0,.12);
  // Pigeon head follows the gait (hold phase then gentle forward bob) and pecks
  // toward ground by bending the entire neck, never separating from the chest.
- const gaitBob=walk*.034*Math.sin(phase*TAU*2),n=group(p,0,.414-peck*.095,.105+gaitBob,.018*Math.sin(t+seed),peck*1.24-.13);
+ const gaitBob=walk*.034*Math.sin(phase*TAU*2),n=group(p,0,.414-peck*.095-air*.105,.105+gaitBob+air*.08,.018*Math.sin(t+seed),peck*1.24-.13);
  S(b,n,neck,0,.079,.040,.159,.205,.169,0,-.08);
  if(!fan){
   S(b,n,v===1?'#c1a1b4':'#94c2b6',0,.081,.089,.151,.115,.133);
@@ -371,22 +368,17 @@ export function pigeonModel(b,q,t){
   part(b,'fantail',fan&&v===1?'#f1e1cf':'#eee9e1',0,0,-.045,.46-.29*air,.59-.13*air,.38,0,0,0,tail);
  }
  for(const side of [-1,1]){
-  // The shoulder uses a single sculpted tapered wing; markings are flush
-  // with the geometry rather than oval 'buttons'. Flight opens the shoulder
-  // and extends feather tips progressively from inside the same shape.
+  // The folded wing stays close to the body. As the bird takes off,
+  // a different aerodynamic feather mesh unfolds from the shoulder.
   const flap=Math.sin(t*TAU*3.05+seed*1.7);
-  const w=group(p,side*.154,.361,-.065,side*.05,0,side*air*flap*.77);
-  // A folded wing has vertical long axis angled towards the tail.
-  const fold=group(w,side*(.050+.174*air),-.015,-.018,0,1.17-air*1.01,side*(-.08-1.25*air));
-  part(b,'pigeonWing',wing,0,0,0,.091+.06*air,.29+.04*air,.166,0,0,0,fold);
-  if(!fan){
-   // Each side uses the identical curved wing mesh. Rotate the near-surface
-   // bar patch to the visible outside of that wing.
-   part(b,'pigeonBands',bar,0,0,0,side*(.091+.06*air),.29+.04*air,.166,0,0,0,fold);
-  }
+  const folded=group(p,side*.204,.346,-.083,0,1.17,side*-.08),foldScale=Math.max(.015,1-air);
+  part(b,'pigeonWing',wing,0,0,0,.091*foldScale,.29*foldScale,.166*foldScale,0,0,0,folded);
+  if(!fan)part(b,'pigeonBands',bar,0,0,0,side*.091*foldScale,.29*foldScale,.166*foldScale,0,0,0,folded);
   if(air>.002){
-   const wrist=group(w,side*(.405*air),-.035,-.10+air*.04,side*.10,0,side*air*Math.sin(t*TAU*3.05+seed*1.7-.7)*.30);
-   for(let j=0;j<5;j++)S(b,wrist,fan?coat:shade(wing,.83+j*.04),side*(.015+j*.022)*air,0,-.045-j*.037,.062*air,.022,.139*(.20+.80*air),-side*(.66+j*.09),0,side*.04);
+   const shoulder=group(p,side*.165,.425,-.036,0,0,side*air*(.10+flap*.76));
+   part(b,'pigeonFlightWing',wing,0,0,0,side*.39*air,1.0,.52*air,0,0,0,shoulder);
+   const wrist=group(shoulder,side*.32*air,.008,-.037,-side*.14,0,side*air*Math.sin(t*TAU*3.05+seed*1.7-.75)*.36);
+   part(b,'pigeonPrimary',fan?shade(coat,.95):bar,0,0,0,side*.38*air,.86,.43*air,0,0,0,wrist);
   }
   // Tapered rose feet under the belly, three tiny forward toes and a heel.
   const step=stride(phase,side,true,walk,.08),footY=.035+air*.23+(1-air)*step.lift,dz=step.dz*(1-air);
