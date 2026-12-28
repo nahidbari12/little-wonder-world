@@ -1,21 +1,21 @@
-import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=56';
-import {directTrainCamera} from './valley-train-camera.js?v=56';
-import {planTrain,makeTrain,stepTrain,trainExit,passengerPose,drawSteamTrain} from './valley-train.js?v=56';
-import {animalModel} from './valley-animals.js?v=56';
-import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=56';
-import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=56';
-import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=56';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=56';
-import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=56';
-import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=56';
-import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=56';
+import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=57';
+import {directTrainCamera} from './valley-train-camera.js?v=57';
+import {planTrain,makeTrain,stepTrain,trainExit,passengerPose,drawSteamTrain} from './valley-train.js?v=57';
+import {animalModel} from './valley-animals.js?v=57';
+import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=57';
+import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=57';
+import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=57';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=57';
+import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=57';
+import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=57';
+import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=57';
 import {AVATAR_KEY,BOY_KEY,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=56';
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=56';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=56';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=56';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=56';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=56';
+import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=57';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=57';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=57';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=57';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=57';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=57';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -180,7 +180,7 @@ export function mountValley(p,api){
  let steamRide=null,railDestination=null,trainCamera={};
  function showTrain(){if(roomId)leaveRoom(false);if(build)endBuild();choices('🚂 Rainbow railway','Choose a station. Take a little steam train with your pets.',LOCATIONS.map(q=>option(q.id,'🚉',q.name,'Ride to this station',q.color)),id=>{
   const q=LOCATIONS.find(q=>q.id===id);if(!q)return;if(ride!=='walk')dismount();stop();
-  const dest=stationFor(q),plan=planTrain(player,{x:dest.x,z:dest.z+1},blocked);
+  const dest=stationFor(q),plan=planTrain(player,{x:dest.x,z:dest.z+3.4},blocked);
   if(!plan){hint('Try boarding from another spot.');return}
   resetJump(motion);player.y=player.vy=0;carryPet=false;pose=null;petActivity=null;ride='train';
   steamRide=makeTrain(plan,player,petPlayer,friendBody,q);steamRide.features=chooseRailFeatures(steamRide,blocked);trainCamera={};player.x=steamRide.x;player.z=steamRide.z;player.face=steamRide.face;

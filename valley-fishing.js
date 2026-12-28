@@ -31,7 +31,7 @@ export function recordCatch(book,session){
 
 // Actual dock activity geometry. A flexible-looking rod, taut line, ripples and
 // a little color-matched fish all live in the same 3D scene as the avatar.
-import {part,group} from './valley-engine.js?v=56';
+import {part,group} from './valley-engine.js?v=57';
 export const FISH_DOCK={x:21,z:-8.05};
 export function fishingRig(t,session){
  const p=Math.min(1,(session.reels||0)/REEL_STEPS),caught=session.phase==='recorded';

@@ -1,8 +1,8 @@
-import {FOREST_SHIFT,PLAY_DX,GARDEN_DX} from './valley-layout.js?v=56';
+import {FOREST_SHIFT,PLAY_DX,GARDEN_DX} from './valley-layout.js?v=57';
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
-import {batch,part,group,clamp} from './valley-engine.js?v=56';
-import {circle,rect} from './valley-physics.js?v=56';
-import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=56';
+import {batch,part,group,clamp} from './valley-engine.js?v=57';
+import {circle,rect} from './valley-physics.js?v=57';
+import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=57';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
@@ -70,7 +70,7 @@ export function lifeScenery(){
  const b=batch(),colliders=[];
  const p=LANDMARKS[0];disc(b,'#dbe9ad',p.x,p.z,2.1,1.65);for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)box(b,(i+j)%2?'#f7dce3':'#f1b4c9',p.x+i*.4,.05,p.z+j*.4,.199,.012,.199);
  const h=LANDMARKS[1];disc(b,'#d6eab9',h.x,h.z,1.7);cyl(b,'#d5ad82',h.x,.63,h.z,.09,.63);colliders.push(circle(h.x,h.z,.26,1.9,'birdhouse'));
- const station=LANDMARKS[2];disc(b,'#f3d8b0',station.x,station.z,1.7,1.15);box(b,'#e9c6a0',station.x,.10,station.z,1.5,.10,.85);for(let sign of [-1,1]){cyl(b,'#d8b8e1',station.x+sign*1.35,1.12,station.z-.6,.09,1.0);colliders.push(circle(station.x+sign*1.35,station.z-.6,.09,2.1,'station post'))}box(b,'#b5a3e6',station.x,2.19,station.z-.52,1.58,.12,.85);
+ const station=LANDMARKS[2];disc(b,'#f3d8b0',station.x,station.z,1.7,1.15);box(b,'#e9c6a0',station.x,.10,station.z,1.5,.10,.85);for(let sign of [-1,1]){cyl(b,'#d8b8e1',station.x+sign*1.35,1.12,station.z-.6,.09,1.0);colliders.push(circle(station.x+sign*1.35,station.z-.6,.09,2.1,'station post'))}box(b,'#b5a3e6',station.x,2.19,station.z-.52,1.58,.12,.85);colliders.push(rect(station.x,station.z-.52,1.58,.85,0,2.31,'station shelter'));
  const f=LANDMARKS[4];disc(b,'#f5deb8',f.x,f.z,2.05,1.8);for(let s of [-1,1]){cyl(b,'#e9bb94',f.x+s*1.55,.95,f.z-.75,.12,.95);colliders.push(circle(f.x+s*1.55,f.z-.75,.13,2.1,'festival post'))}for(let i=0;i<9;i++)ball(b,colors[i%6],f.x+(i-4)*.36,1.96-Math.sin(i*Math.PI/8)*.22,f.z-.75,.18,.10,.12);
  const g=LANDMARKS[6];disc(b,'#f1dfb9',g.x,g.z,1.25);gift(b,g.x,g.z,'#dcb7ed',1.1);colliders.push(circle(g.x,g.z,.4,.65,'gift box'));
  // Garden windmill: a handcrafted toy-like tower, trim and slowly turning sails.

@@ -1,9 +1,9 @@
 // All new progression is profile-local and independent of older save counts.
-import {batch,part,group} from './valley-engine.js?v=56';
-import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=56';
-import {FARM} from './valley-farm.js?v=56';
-import {avatar,LOCATIONS} from './valley-art.js?v=56';
-import {circle,rect} from './valley-physics.js?v=56';
+import {batch,part,group} from './valley-engine.js?v=57';
+import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=57';
+import {FARM} from './valley-farm.js?v=57';
+import {avatar,LOCATIONS} from './valley-art.js?v=57';
+import {circle,rect} from './valley-physics.js?v=57';
 export const FINAL_KEY='wonder-valley-adventures-v1',PHOTO_KEY='wonder-valley-scrapbook-v1';
 export const MATERIALS=[
  {id:'wood',name:'Wood',icon:'🪵'},{id:'acorn',name:'Acorns',icon:'🌰'},{id:'pinecone',name:'Pinecones',icon:'🌲'},{id:'shell',name:'Seashells',icon:'🐚'},{id:'flower',name:'Flowers',icon:'🌷'},
@@ -46,7 +46,7 @@ const WIND_TREES=[{x:FOREST.x-8,z:FOREST.z+6},{x:SCENIC[0].x+8,z:SCENIC[0].z+4},
 export const WATERFALL={x:SCENIC[1].x-4,z:SCENIC[1].z-8};
 export function finaleScenery(){
  const b=batch(),colliders=[];
- for(const q of stations()){const p=group(null,q.x,0,q.z);D(b,'#f1deb1',q.x,q.z,1.3,.9);B(b,'#e5c6a1',0,.12,0,.91,.12,.47,0,0,0,p);for(const side of [-1,1])B(b,'#eac5a6',side*.82,.86,-.26,.07,.85,.07,0,0,0,p);B(b,'#bca9dc',0,1.68,-.1,1.03,.10,.65,0,0,0,p);B(b,'#fff8e5',0,1.33,-.25,.61,.22,.08,0,0,0,p);S(b,'#8ec9df',0,1.35,-.15,.17,.16,.05,p);for(const side of [-1,1])colliders.push(circle(q.x+side*.82,q.z-.26,.07,1.6,'station post'))}
+ for(const q of stations()){const p=group(null,q.x,0,q.z);D(b,'#f1deb1',q.x,q.z,1.3,.9);B(b,'#e5c6a1',0,.12,0,.91,.12,.47,0,0,0,p);for(const side of [-1,1])B(b,'#eac5a6',side*.82,.86,-.26,.07,.85,.07,0,0,0,p);B(b,'#bca9dc',0,1.68,-.1,1.03,.10,.65,0,0,0,p);B(b,'#fff8e5',0,1.33,-.25,.61,.22,.08,0,0,0,p);S(b,'#8ec9df',0,1.35,-.15,.17,.16,.05,p);colliders.push(rect(q.x,q.z-.10,1.03,.65,0,1.80,'station shelter'));for(const side of [-1,1])colliders.push(circle(q.x+side*.82,q.z-.26,.07,1.6,'station post'))}
  // Water pours from a rounded rocky ledge into the little pool.
  const {x,z}=WATERFALL;D(b,'#e5d7ae',x,z+1.3,3.0,2);D(b,'#86cbd9',x,z+1.3,2.7,1.7,.05);
  for(let i=0;i<5;i++){const dx=(i-2)*.64,y=1.2+(2-Math.abs(i-2))*.2;S(b,'#9eada6',x+dx,y,z-1.2,.72,y,.76);colliders.push(circle(x+dx,z-1.2,.55,y*2,'waterfall rock'))}
