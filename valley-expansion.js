@@ -1,12 +1,12 @@
-import {animalModel} from './valley-animals.js?v=53';
-import {FOREST_SHIFT} from './valley-layout.js?v=53';
-import {makeBarnRoom} from './valley-farm.js?v=53';
-import {makeCloudGarden} from './wonder-story.js?v=53';
+import {animalModel} from './valley-animals.js?v=54';
+import {FOREST_SHIFT} from './valley-layout.js?v=54';
+import {makeBarnRoom} from './valley-farm.js?v=54';
+import {makeCloudGarden} from './wonder-story.js?v=54';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=53';
-import {rect,circle,makeCollision} from './valley-physics.js?v=53';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=53';
-import {makeIsland,drawIsland} from './valley-life.js?v=53';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=54';
+import {rect,circle,makeCollision} from './valley-physics.js?v=54';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=54';
+import {makeIsland,drawIsland} from './valley-life.js?v=54';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -34,7 +34,7 @@ export const ROOMS={
  cave:{name:'Crystal Cloud Cave',icon:'💎',color:'#a9a6e1',floor:'#d8d6eb',activity:'Discover a crystal',prop:'cave'}
 };
 export const COLORS=['#e9a8c8','#b6a3df','#9dd6c3','#f3cd88','#95c9e5','#f6e6d2'];
-export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'cart',name:'Golf cart',icon:'🚙',speed:8.2},{id:'train',name:'Mini train',icon:'🚂',speed:11.5},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
+export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'cart',name:'Golf cart',icon:'🚙',speed:8.2},{id:'train',name:'Steam train',icon:'🚂',speed:7.0},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
 export const FINDS=[
  {id:'butterfly',icon:'🦋',name:'Rainbow butterfly',x:-6,z:-35+FOREST_SHIFT,col:'#eaa8d6'},
  {id:'shell',icon:'🐚',name:'Pearl shell',x:28,z:-5,col:'#f5dbc9'},
@@ -157,7 +157,7 @@ export function vehicleMesh(b,id,x,y,z,angle,t,walk){
  if(id==='pony'){animalModel(b,{kind:'pony',x,y,z,face:angle,walk,gaitPhase:(t*2)%1,saddle:true,scale:.92},t);return}
  if(id==='boat'){P('silk','#d4a87b',0,.10,0,.65,.23,1.13);P('silk','#fff0d8',0,.29,0,.62,.08,1.03);P('box','#e5c09a',0,.37,.1,.51,.06,.25);P('cylinder','#e0bf91',.50,.59,.05,.035,.35,.035,0,0,.25);P('silk','#c2a2e6',.66,.88,.05,.07,.27,.23,0,0,.25);return}
  if(id==='cart'){P('box','#b5d9d1',0,.28,0,.57,.20,.78);P('silk','#f3d9be',0,.58,-.22,.52,.19,.35);P('box','#8dbab9',0,.61,.50,.51,.29,.15);for(let side of [-1,1]){for(let z of [-.58,.58])P('silk','#65596b',side*.58,.23,z,.13,.24,.24);P('box','#eadbc4',side*.52,.89,-.53,.04,.55,.045)}P('box','#e5b8db',0,1.45,0,.67,.06,.85);P('silk','#efcf9a',0,.9,.44,.22,.06,.20);return}
- if(id==='train'){P('silk','#a7cce8',0,.35,0,.52,.28,.83);P('silk','#d3b5e8',0,.61,.42,.40,.35,.38);P('cylinder','#f6ce93',0,.99,.49,.12,.20,.12);P('box','#ffefcc',0,.58,-.38,.45,.07,.29);for(let z of [-.58,.05,.58])for(let s of [-1,1])P('silk','#776890',s*.49,.21,z,.12,.21,.21);return}
+ if(id==='train')return;
  const c=id==='scooter'?'#b8a0e4':'#8dcfbe';for(let Z of [-.52,.58]){P('silk','#60566e',0,.24,Z,.08,.24,.24);P('silk','#f4dca4',0,.24,Z,.092,.15,.15)}
  P('box',c,0,.37,0,.13,.065,.47);P('cylinder',c,0,.68,.51,.035,.40,.035,0,-.12);P('cylinder','#f7d9bc',0,1.08,.48,.045,.33,.045,0,0,PI/2);if(id==='bike'){P('cylinder',c,0,.52,-.26,.045,.27,.045);P('silk','#edd3bf',0,.79,-.27,.18,.06,.19);P('cylinder',c,0,.49,.12,.05,.40,.05,0,1.05)}
 }
