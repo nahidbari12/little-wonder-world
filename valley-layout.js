@@ -37,6 +37,8 @@ function migrateV3(x,z){
  const zone=zones.filter(q=>Math.abs(x-q[0])<q[3]&&Math.abs(z-q[1])<q[4]).sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))[0];return zone?{x:x+zone[2][0],z:z+zone[2][1]}:{x,z};
 }
 
+// One source of truth for Bow's home, accessible approach, gift display and flight.
+export const BOW_HOUSE={x:-28,z:7,tx:-28,tz:8.6,flightX:-28,flightZ:7.15,giftX:-29.4,giftZ:7.6};
 export const stationPosition=q=>q.id==='zoo'?{x:-67,z:49}:q.id==='garden'?{x:-106,z:-11}:q.id==='pond'?{x:58,z:-5}:({x:q.x+(q.id==='farm'?1:2),z:q.z-(q.id==='farm'?11.5:2.5)});
 
 // Walkable district envelopes and three named discoveries per enlarged district.

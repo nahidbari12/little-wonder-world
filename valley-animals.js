@@ -1,9 +1,9 @@
-import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=72';
-import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=72';
-import {animalActivity} from './valley-polish.js?v=72';
+import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=73';
+import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=73';
+import {animalActivity} from './valley-polish.js?v=73';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=72';
+import {part,group,shade,clamp} from './valley-engine.js?v=73';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);

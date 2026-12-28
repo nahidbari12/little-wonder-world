@@ -1,8 +1,8 @@
-import {FOREST_SHIFT,PLAY_DX,GARDEN_DX,POND_DX} from './valley-layout.js?v=72';
+import {BOW_HOUSE,FOREST_SHIFT,PLAY_DX,GARDEN_DX,POND_DX} from './valley-layout.js?v=73';
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
-import {batch,part,group,clamp} from './valley-engine.js?v=72';
-import {circle,rect} from './valley-physics.js?v=72';
-import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=72';
+import {batch,part,group,clamp} from './valley-engine.js?v=73';
+import {circle,rect} from './valley-physics.js?v=73';
+import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=73';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
@@ -31,7 +31,7 @@ export const BUTTERFLIES=[
 ];
 export const LANDMARKS=[
  {id:'picnic',name:'Picnic meadow',icon:'🧺',x:-12,z:10,r:2.4,color:'#f4b4c8'},
- {id:'birdhouse',name:'Bow’s birdhouse',icon:'🕊️',x:-19,z:8,r:2.4,color:'#b4d7a8'},
+ {id:'birdhouse',name:'Bow’s birdhouse',icon:'🕊️',x:BOW_HOUSE.x,z:BOW_HOUSE.z,tx:BOW_HOUSE.tx,tz:BOW_HOUSE.tz,r:2.4,color:'#b4d7a8'},
  {id:'station',name:'Rainbow railway',icon:'🚂',x:9,z:9,r:2.7,color:'#b6b0eb'},
  {id:'island',name:'Island ferry',icon:'⛵',x:27+POND_DX,z:-5,r:2.5,color:'#9cdae4'},
  {id:'festival',name:'Balloon festival',icon:'🎈',x:24,z:15,r:2.6,color:'#f4b1cb'},
@@ -71,7 +71,7 @@ function gift(b,x,z,col,scale=1){box(b,col,x,.30*scale,z,.31*scale,.28*scale,.32
 export function lifeScenery(){
  const b=batch(),colliders=[];
  const p=LANDMARKS[0];disc(b,'#dbe9ad',p.x,p.z,2.1,1.65);for(let i=-2;i<=2;i++)for(let j=-1;j<=1;j++)box(b,(i+j)%2?'#f7dce3':'#f1b4c9',p.x+i*.4,.05,p.z+j*.4,.199,.012,.199);
- const h=LANDMARKS[1];disc(b,'#d6eab9',h.x,h.z,1.7);cyl(b,'#d5ad82',h.x,.63,h.z,.09,.63);colliders.push(circle(h.x,h.z,.26,1.9,'birdhouse'));
+ const h=LANDMARKS[1];disc(b,'#d6eab9',h.x,h.z,1.7);disc(b,'#efdfbc',h.x,h.z+.9,.62,.70,.06);cyl(b,'#d5ad82',h.x,.63,h.z,.09,.63);colliders.push(circle(h.x,h.z,.26,1.9,'birdhouse'));
  const station=LANDMARKS[2];disc(b,'#f3d8b0',station.x,station.z,1.7,1.15);box(b,'#e9c6a0',station.x,.10,station.z,1.5,.10,.85);for(let sign of [-1,1]){cyl(b,'#d8b8e1',station.x+sign*1.35,1.12,station.z-.6,.09,1.0);colliders.push(circle(station.x+sign*1.35,station.z-.6,.09,2.1,'station post'))}box(b,'#b5a3e6',station.x,2.19,station.z-.52,1.58,.12,.85);colliders.push(rect(station.x,station.z-.52,1.58,.85,0,2.31,'station shelter'));
  const f=LANDMARKS[4];disc(b,'#f5deb8',f.x,f.z,2.05,1.8);for(let s of [-1,1]){cyl(b,'#e9bb94',f.x+s*1.55,.95,f.z-.75,.12,.95);colliders.push(circle(f.x+s*1.55,f.z-.75,.13,2.1,'festival post'))}for(let i=0;i<9;i++)ball(b,colors[i%6],f.x+(i-4)*.36,1.96-Math.sin(i*Math.PI/8)*.22,f.z-.75,.18,.10,.12);
  const g=LANDMARKS[6];disc(b,'#f1dfb9',g.x,g.z,1.25);gift(b,g.x,g.z,'#dcb7ed',1.1);colliders.push(circle(g.x,g.z,.4,.65,'gift box'));
@@ -91,7 +91,7 @@ export function drawLife(b,t,life,near,active={}){
  const m=LANDMARKS[5];if(active.magic&&nearEnough(m)){for(let i=0;i<6;i++)for(let j=0;j<=20;j++){const a=j*Math.PI/20,r=2-i*.21;ball(b,colors[i],m.x+Math.cos(a)*r,Math.sin(a)*r+1.25,m.z,.12,.12,.17)}for(let i=0;i<8;i++){const a=t*.8+i*.78;star(b,colors[i%6],m.x+Math.cos(a)*2.1,1.2+Math.sin(t+i)*.72,m.z+Math.sin(a)*1.3,.10,t)}}
  if(active.stars){for(let i=0;i<6;i++){const phase=(t*.32+i*.17)%1;for(let j=0;j<3;j++)star(b,colors[i],m.x-2+phase*4-j*.17,4.9-phase*2+j*.12,m.z+i*.25,.12-j*.025,t)}}
  if(active.fireworks){for(let i=0;i<16;i++){const a=t*.25+i*TAU/16,phase=(t*.48+i*.073)%1,r=phase*2.2;star(b,colors[i%6],f.x+Math.cos(a)*r,4.2+Math.sin(a)*r,f.z-2,.09+.10*(1-phase),t)}}
- if(life.giftDecor){const q=GIFTS.find(q=>q.id===life.giftDecor),x=-19,z=9.4;cyl(b,'#d5b28c',x,.39,z,.075,.38);ball(b,q.color,x,.90,z,.26,.32,.26);star(b,'#fff2cc',x,.90,z+.24,.13)}
+ if(life.giftDecor){const q=GIFTS.find(q=>q.id===life.giftDecor),x=BOW_HOUSE.giftX,z=BOW_HOUSE.giftZ;cyl(b,'#d5b28c',x,.39,z,.075,.38);ball(b,q.color,x,.90,z,.26,.32,.26);star(b,'#fff2cc',x,.90,z+.24,.13)}
 }
 export function makeIsland(life){
  const b=batch(),colliders=[],acts=[];

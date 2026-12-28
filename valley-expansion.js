@@ -1,13 +1,13 @@
-import {RIDING_SCALE,HORSE_SPEED} from './valley-horse.js?v=72';
-import {animalModel,bowModel} from './valley-animals.js?v=72';
-import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=72';
-import {makeBarnRoom} from './valley-farm.js?v=72';
-import {makeCloudGarden} from './wonder-story.js?v=72';
+import {RIDING_SCALE,HORSE_SPEED} from './valley-horse.js?v=73';
+import {animalModel,bowModel} from './valley-animals.js?v=73';
+import {BOW_HOUSE,FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=73';
+import {makeBarnRoom} from './valley-farm.js?v=73';
+import {makeCloudGarden} from './wonder-story.js?v=73';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=72';
-import {rect,circle,makeCollision} from './valley-physics.js?v=72';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=72';
-import {makeIsland,drawIsland} from './valley-life.js?v=72';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=73';
+import {rect,circle,makeCollision} from './valley-physics.js?v=73';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=73';
+import {makeIsland,drawIsland} from './valley-life.js?v=73';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -184,7 +184,7 @@ export function atmosphere(b,t,state,player,indoor=false){
 
 }
 // Free-flying Bow birds use continuous, varied paths over the landscape.
-const BOW_PATHS=[[-19,8.15,6,4.4]];
+const BOW_PATHS=[[BOW_HOUSE.flightX,BOW_HOUSE.flightZ,6,4.4]];
 export function bowFlightPose(t,path,index=0){
  const [cx,cz,r,h]=path,speed=.19+index%4*.025,a=t*speed+index*2.13,k=index*.7;
  const vx=r*speed*(Math.cos(a)+.24*Math.cos(2*a+k)),vz=r*speed*(-.82*Math.sin(a)-.24*Math.sin(3*a+k));
@@ -197,7 +197,7 @@ export function bowFlightPose(t,path,index=0){
 export function bowFlights(t){return BOW_PATHS.map((path,i)=>bowFlightPose(t,path,i))}
 export function bowHouseFlight(t,feeding=false){
  const a=t*.62,r=1.32,rx=r,rz=.96,vy=-.24*.62*Math.sin(a),vx=rx*.62*Math.cos(a),vz=-rz*.62*Math.sin(a);
- return {x:-19+rx*Math.sin(a),z:8.15+rz*Math.cos(a),y:2.26+.24*Math.cos(a),vx,vz,vy,yaw:Math.atan2(vx,vz),pitch:clamp(-Math.atan2(vy,Math.hypot(vx,vz)),-.28,.28),bank:.26,seed:19,scale:.83,feeding};
+ return {x:BOW_HOUSE.flightX+rx*Math.sin(a),z:BOW_HOUSE.flightZ+rz*Math.cos(a),y:2.26+.24*Math.cos(a),vx,vz,vy,yaw:Math.atan2(vx,vz),pitch:clamp(-Math.atan2(vy,Math.hypot(vx,vz)),-.28,.28),bank:.26,seed:19,scale:.83,feeding};
 }
 export function drawBow(b,t,eye,target,birdhouse=false,feeding=false){
  const length=Math.hypot(...target.map((v,i)=>v-eye[i]))||1,forward=target.map((v,i)=>(v-eye[i])/length);

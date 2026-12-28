@@ -1,26 +1,26 @@
-import {riderBase,horseLocal,RIDER_OFFSET_Z,HORSE_RADIUS,HORSE_SPEED,ponyCamera} from './valley-horse.js?v=72';
-import {MARKET_KEY,MARKET_STALLS,MARKET_GOODS,MARKET_TRADES,MARKET_PLANTS,normalizeMarket,collectMarket,canExchange,exchangeMarket} from './valley-market.js?v=72';
-import {ZOO_KEY,EXHIBITS,normalizeZoo,discoverZoo,makeZooHerd,updateZoo,drawZoo} from './valley-zoo.js?v=72';
-import {ZOO} from './valley-layout.js?v=72';
-import {makePigeons,updatePigeons,drawPigeons} from './valley-birds.js?v=72';
-import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=72';
-import {directTrainCamera,trainFramingPoints,blendRailShot} from './valley-train-camera.js?v=72';
-import {planTrain,makeTrain,stepTrain,trainExit,requestTrainStop,passengerPose,drawSteamTrain} from './valley-train.js?v=72';
-import {animalModel} from './valley-animals.js?v=72';
-import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=72';
-import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=72';
-import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=72';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=72';
-import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=72';
-import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,MAZE,MAZE_ITEMS,farmContains,collectMazeItem,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=72';
-import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=72';
+import {riderBase,horseLocal,RIDER_OFFSET_Z,HORSE_RADIUS,HORSE_SPEED,ponyCamera} from './valley-horse.js?v=73';
+import {MARKET_KEY,MARKET_STALLS,MARKET_GOODS,MARKET_TRADES,MARKET_PLANTS,normalizeMarket,collectMarket,canExchange,exchangeMarket} from './valley-market.js?v=73';
+import {ZOO_KEY,EXHIBITS,normalizeZoo,discoverZoo,makeZooHerd,updateZoo,drawZoo} from './valley-zoo.js?v=73';
+import {ZOO} from './valley-layout.js?v=73';
+import {makePigeons,updatePigeons,drawPigeons} from './valley-birds.js?v=73';
+import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=73';
+import {directTrainCamera,trainFramingPoints,blendRailShot} from './valley-train-camera.js?v=73';
+import {planTrain,makeTrain,stepTrain,trainExit,requestTrainStop,passengerPose,drawSteamTrain} from './valley-train.js?v=73';
+import {animalModel} from './valley-animals.js?v=73';
+import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=73';
+import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=73';
+import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=73';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=73';
+import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=73';
+import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,MAZE,MAZE_ITEMS,farmContains,collectMazeItem,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=73';
+import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=73';
 import {AVATAR_KEY,BOY_KEY,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=72';
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=72';
-import {batch,part,createRenderer,clamp,lerp,angleLerp,prepareScenery,hiddenScenery} from './valley-engine.js?v=72';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=72';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=72';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=72';
+import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=73';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=73';
+import {batch,part,createRenderer,clamp,lerp,angleLerp,prepareScenery,hiddenScenery} from './valley-engine.js?v=73';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=73';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=73';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=73';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -264,7 +264,7 @@ export function mountValley(p,api){
   if(id==='eggs'){showCollection('egg');return}if(id==='butterflies'){showCollection('butterfly');return}
   if(id==='gifts'){showGift();return}if(id==='pet'){showCare();return}
   if(roomId)leaveRoom(false);if(build)endBuild();if(ride!=='walk')dismount();
-  const q=LANDMARKS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.x,q.z+1.0);resetPet();snapView();lastLoc='';lastAct='';mark();save();handleLife(id);
+  const q=LANDMARKS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.tx??q.x,q.tz??q.z+1.0);resetPet();snapView();lastLoc='';lastAct='';mark();save();handleLife(id);
  }
  function showVillage(){choices('🌈 Village adventures','Explore, discover and play at your own pace.',[
  option('eggs','🥚','Mystery eggs',life.eggs.length+' / '+EGGS.length+' hatched','#f4d2e2'),option('butterflies','🦋','Butterfly book',life.butterflies.length+' / '+BUTTERFLIES.length+' found','#d5c8f5'),
@@ -278,7 +278,7 @@ export function mountValley(p,api){
    const q=list.find(q=>q.id===id);if(!q)return;
    if(egg&&found.includes(id)){life.companion=id;cheer(q.name+' will explore with you!');return}
    if(!egg&&found.includes(id)){showCollection(kind);return}
-   if(roomId)leaveRoom(false);if(ride!=='walk')dismount();if(build)endBuild();stop();relocate(player,q.x,q.z+1.0);resetPet();snapView();moveTo(q.x,q.z,q.name);if(goal)goal.life=egg?{egg:q.id}:{butterfly:q.id};hint('Look for '+q.name+'!');mark();save()
+   if(roomId)leaveRoom(false);if(ride!=='walk')dismount();if(build)endBuild();stop();relocate(player,q.tx??q.x,q.tz??q.z+1.0);resetPet();snapView();moveTo(q.x,q.z,q.name);if(goal)goal.life=egg?{egg:q.id}:{butterfly:q.id};hint('Look for '+q.name+'!');mark();save()
   })}
  function showSeeds(i){choices('🌱 Choose a seed','Plant, water, watch it grow, then harvest.',SEEDS.filter(q=>!q.market||market.plants.includes(q.id)).map(q=>option(q.id,q.icon,q.name,life.harvests[q.id]+' grown',q.color)),id=>{life.seed[i]=id;life.cropAt[i]=0;state.crops[i]=1;mark();save();sound('pop');hint(seedById(id).name+' planted! Tap Water next.');lastAct=''})}
  function hatchEgg(q){if(life.eggs.includes(q.id))return;stop();selectModal('🥚 A mystery egg!','<div class="life-hatch"><div class="life-egg" style="--egg:'+q.color+'">🥚</div><p>Tap the egg three times to welcome a friend.</p><button class="primary" id="hatchTap">Tap egg · 0 / 3</button></div>',m=>{let taps=0;const b=m.querySelector('#hatchTap');b.onclick=()=>{taps++;sound('pop');m.querySelector('.life-egg').classList.remove('wobble');void m.querySelector('.life-egg').offsetWidth;m.querySelector('.life-egg').classList.add('wobble');if(taps<3){b.textContent='Tap egg · '+taps+' / 3';return}life.eggs.push(q.id);life.companion=q.id;reward(1);m.querySelector('.life-hatch').innerHTML='<img class="life-pet-portrait" src="assets/pet-mascot-'+q.animal+'.webp" alt=""><h3>'+q.name+'!</h3><p>Your new friend can follow you around.</p><button class="primary" id="hatchDone">Let’s explore!</button>';m.querySelector('#hatchDone').onclick=()=>closeModal();cheer('You hatched '+q.name+'!',q.x,q.z)}})}
@@ -416,7 +416,7 @@ export function mountValley(p,api){
  labelObjects.push(...FOREST_ITEMS.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z,y:1,name:q.name,icon:q.icon,forestItem:q.id})),{x:TRACK.x,z:TRACK.z,y:2.8,tx:TRACK.x,tz:TRACK.z,name:'Rainbow Speedway',icon:'🏁',raceTrack:true},{x:RIDING.x,z:RIDING.z,y:1.25,tx:RIDING.tx,tz:RIDING.tz,name:'Horse riding',icon:'🐴',horseRide:true},{x:BARN.x,z:BARN.z,y:3.65,tx:BARN.tx,tz:BARN.tz,name:'Red barn',icon:'🏠',barn:true},{x:PIG_PEN.x,z:PIG_PEN.gateZ,y:1.1,tx:PIG_PEN.x,tz:PIG_PEN.gateZ+1.1,name:'Mud pig pen',icon:'🐷'},...FARM_CROPS.map(c=>({x:c.x,z:c.z,y:.9,tx:c.x,tz:c.z+1.15,name:c.name,icon:c.icon,farmCrop:c.id})),{x:FARM.x,z:FARM.z,y:1.2,tx:FARM.x,tz:FARM.z,name:FARM.name,icon:FARM.icon,dest:'farm'},...ANIMALS.map(q=>({x:q.x,z:q.z,y:q.id==='pony'?2.15:q.id==='duck'?1.25:1.70,tx:q.x,tz:q.az,name:q.species,icon:q.icon,farmAnimal:q.id})));
  labelObjects.push({x:MAZE.entrance.x,z:MAZE.entrance.z,y:2.6,tx:MAZE.entrance.x,tz:MAZE.entrance.z,name:'Corn maze',icon:'🌽'});
  labelObjects.push({x:TREE.x,z:TREE.z,y:2.8,tx:TREE.tx,tz:TREE.tz,name:'Treehouse',icon:'🌳',storyTree:true},...WOOD.map(q=>({x:q.x,z:q.z,y:.95,tx:q.x,tz:q.z,name:q.name,icon:'🪵',storyWood:q.id})));
- labelObjects.push(...LANDMARKS.map(q=>({x:q.x,z:q.z,y:1.65,tx:q.x,tz:q.z,name:q.name,icon:q.icon,lifeId:q.id})),...EGGS.map(q=>({x:q.x,z:q.z,y:1.1,tx:q.x,tz:q.z,name:'Mystery egg',icon:'🥚',egg:q.id})),...BUTTERFLIES.map(q=>({x:q.x,z:q.z,y:1.3,tx:q.x,tz:q.z,name:q.name,icon:'🦋',butterfly:q.id})));
+ labelObjects.push(...LANDMARKS.map(q=>({x:q.x,z:q.z,y:q.id==='birdhouse'?2.35:1.65,tx:q.tx??q.x,tz:q.tz??q.z,name:q.name,icon:q.icon,lifeId:q.id})),...EGGS.map(q=>({x:q.x,z:q.z,y:1.1,tx:q.x,tz:q.z,name:'Mystery egg',icon:'🥚',egg:q.id})),...BUTTERFLIES.map(q=>({x:q.x,z:q.z,y:1.3,tx:q.x,tz:q.z,name:q.name,icon:'🦋',butterfly:q.id})));
  labelObjects.push(...VILLAGERS.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+1.05,y:2.25,name:q.name,icon:q.icon,finalAction:'neighbor',finalId:q.id})),...TREASURE_SPOTS.map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z,y:.85,name:'Treasure',icon:'✨',finalAction:'treasure',finalId:q.id})),...stations().map(q=>({x:q.x,z:q.z,tx:q.x,tz:q.z+1,y:1.95,name:'Train station',icon:'🚉',finalAction:'station',finalId:q.id})),{x:SECRET.x,z:SECRET.z,tx:SECRET.x,tz:SECRET.z,y:1.8,name:'Secret grotto',icon:'💎',finalAction:'secret'});
  labelObjects.push({x:ZOO.x,z:54,y:4.45,tx:ZOO.x,tz:57,name:ZOO.name,icon:ZOO.icon,finalAction:'zooPassport'},...EXHIBITS.map(q=>({x:q.tx,z:q.tz,y:1.55,tx:q.tx,tz:q.tz,name:q.habitat,icon:q.icon,finalAction:'zoo',finalId:q.id})));
  labelObjects.push(...MARKET_STALLS.map(q=>({x:q.x,z:q.z-.5,tx:q.tx,tz:q.tz,y:2.95,name:q.name,icon:q.icon,finalAction:'market',finalId:q.id})));

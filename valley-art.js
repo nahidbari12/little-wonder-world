@@ -1,16 +1,16 @@
-import {riderLeg,riderArm} from './valley-horse.js?v=72';
-import {MARKET_STALLS} from './valley-market.js?v=72';
-import {zooScenery} from './valley-zoo.js?v=72';
-import {ZOO,zooContains} from './valley-layout.js?v=72';
-import {markWind,windSnapshot} from './valley-polish.js?v=72';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=72';
-import {finaleScenery} from './valley-finale.js?v=72';
-import {beachScenery,beachContains} from './valley-beach.js?v=72';
-import {forestScenery} from './valley-forest.js?v=72';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=72';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=72';
-import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=72';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=72';
+import {riderLeg,riderArm} from './valley-horse.js?v=73';
+import {MARKET_STALLS} from './valley-market.js?v=73';
+import {zooScenery} from './valley-zoo.js?v=73';
+import {ZOO,zooContains} from './valley-layout.js?v=73';
+import {markWind,windSnapshot} from './valley-polish.js?v=73';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=73';
+import {finaleScenery} from './valley-finale.js?v=73';
+import {beachScenery,beachContains} from './valley-beach.js?v=73';
+import {forestScenery} from './valley-forest.js?v=73';
+import {BOW_HOUSE,WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=73';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=73';
+import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=73';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=73';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -314,7 +314,7 @@ export function buildWorld(){
  const inDistrict=(x,z)=>zooContains(x,z)||x<coastX(z)+30||beachContains(x,z)||farmContains(x,z)||!!districtZone(x,z);
  const nearStation=(x,z)=>LOCATIONS.some(q=>{const p=stationPosition(q);return Math.hypot(x-p.x,z-p.z-1.3)<5.2});
  const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<3.1});
- for(let i=0;i<530;i++){let x=rand()*(WORLD_LIMIT*2-6)-WORLD_LIMIT+3,z=rand()*(WORLD_LIMIT*2-6)-WORLD_LIMIT+3;if(inDistrict(x,z)||onPath(x,z)||nearStation(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<2.6))continue;const size=.85+rand()*.80;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ for(let i=0;i<530;i++){let x=rand()*(WORLD_LIMIT*2-6)-WORLD_LIMIT+3,z=rand()*(WORLD_LIMIT*2-6)-WORLD_LIMIT+3;if(inDistrict(x,z)||onPath(x,z)||nearStation(x,z)||Math.hypot(x-BOW_HOUSE.x,z-BOW_HOUSE.z)<3.5||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<2.6))continue;const size=.85+rand()*.80;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  // Scenic resting spots and flower fields, connected by the larger trail network.
  for(const [j,q] of SCENIC.entries()){
   D(b,null,['#d9e7ad','#efdfb5','#c4e0c1'][j],q.x,.025,q.z,13.6,11.2);
@@ -335,7 +335,7 @@ export function buildWorld(){
 // Distinct walkable subareas rather than scaled-up copies of the old plaza.
 function addExplorationScenery(b,colliders,path){
  const base=makeCollision(colliders,POND),added=[],near=(p,x,z,r)=>Math.hypot(p.x-x,p.z-z)<r;
- const reserved=[...EXPLORATION_STOPS,...LOCATIONS,...LOCATIONS.map(stationPosition),...PORTALS.map(p=>({x:p.tx,z:p.tz})),...GARDEN.map(p=>({x:p.x,z:p.z+1.9})),...TREASURES.map(([x,z])=>({x,z}))];
+ const reserved=[BOW_HOUSE,{x:BOW_HOUSE.tx,z:BOW_HOUSE.tz},...EXPLORATION_STOPS,...LOCATIONS,...LOCATIONS.map(stationPosition),...PORTALS.map(p=>({x:p.tx,z:p.tz})),...GARDEN.map(p=>({x:p.x,z:p.z+1.9})),...TREASURES.map(([x,z])=>({x,z}))];
  const safe=(x,z,r=.6)=>!base.blocked(x,z,r)&&!added.some(c=>overlaps(c,x,z,r))&&!reserved.some(p=>near(p,x,z,r+1.55))&&!(x>HOME.minX-.55&&x<HOME.maxX+.55&&z>HOME.minZ-.55&&z<HOME.maxZ+.55);
  const solid=(x,z,r,h,name)=>{const c=circle(x,z,r,h,name);added.push(c);colliders.push(c)};
  const rock=(x,z,size=1)=>{if(!safe(x,z,.5*size))return;H(b,null,'#a9b2ad',x,.25*size,z,.55*size,.31*size,.46*size);solid(x,z,.48*size,.6*size,'trail rock')};
