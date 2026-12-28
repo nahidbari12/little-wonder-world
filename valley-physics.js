@@ -1,6 +1,6 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-import {WORLD_LIMIT,coastX} from './valley-layout.js?v=66';
+import {WORLD_LIMIT,coastX} from './valley-layout.js?v=67';
 export {WORLD_LIMIT};
 export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});

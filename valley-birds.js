@@ -1,7 +1,7 @@
-import {pigeonModel,advanceAnimalGait} from './valley-animals.js?v=66';
-import {clamp,angleLerp} from './valley-engine.js?v=66';
-import {moveBody,clearLine,nearestFree} from './valley-physics.js?v=66';
-import {DUCK_POND} from './valley-farm.js?v=66';
+import {pigeonModel,advanceAnimalGait} from './valley-animals.js?v=67';
+import {clamp,angleLerp} from './valley-engine.js?v=67';
+import {moveBody,clearLine,nearestFree} from './valley-physics.js?v=67';
+import {DUCK_POND} from './valley-farm.js?v=67';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
 const sites=[[7,7,false],[-7,5,true],[-20,8,true],[-24,5,false],[5,70,true],[9,72,false],[-63,-10,false],[-65,-8,true]];
 function rand(q){q.rng=(q.rng*1664525+1013904223)>>>0;return q.rng/4294967296}
