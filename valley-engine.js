@@ -1,3 +1,4 @@
+import {ponyHeadMesh} from './valley-pony-face.js?v=72';
 // Original miniature-world renderer. No external network resources or libraries.
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -139,7 +140,7 @@ export function pigeonFlightWingMesh(primary=false){
  }for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=start+i*(M+1)+j;g.quad(a,a+M+1,a+M+2,a+1)}}
  return g;
 }
-export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],zooZebra:[],zooTiger:[],zooGiraffe:[],zooTrunk:[],zooTail:[],zooTailBands:[],zooCatTail:[],zooCatBands:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
+export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],ponyHead:[],ponyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],zooZebra:[],zooTiger:[],zooGiraffe:[],zooTrunk:[],zooTail:[],zooTailBands:[],zooCatTail:[],zooCatBands:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
 export function part(b,mesh,color,x,y,z,sx=1,sy=1,sz=1,yaw=0,pitch=0,roll=0,parent=null){const m=trs(x,y,z,sx,sy,sz,yaw,pitch,roll);const matrix=parent?mul(parent,m):m;b[mesh].push({m:matrix,color:rgb(color),r:Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]))*1.8})}
 export function group(parent,x=0,y=0,z=0,yaw=0,pitch=0,roll=0,scale=1){const m=trs(x,y,z,scale,scale,scale,yaw,pitch,roll);return parent?mul(parent,m):m}
 // Keep a multi-part model visible or hidden as one unit. Bounds are computed
@@ -208,7 +209,19 @@ export function createRenderer(canvas,{transparent=false}={}){
  varying vec4 color;varying vec3 normal,world,local;
  uniform vec3 eye,fog;uniform float daylight,faceMode,season,surfaceTime,materialMode,sunset;uniform sampler2D faceTexture;uniform vec4 faceUV,eyeCenters;uniform vec2 eyeRadius;
  void main(){
- if(materialMode>2.5){
+ if(materialMode>4.5){
+  vec2 p=local.xy;float r=length(p);
+  vec3 base=mix(vec3(.23,.125,.085),color.rgb,1.0-smoothstep(.73,.98,r));
+  float iris=length((p-vec2(.025,-.035))/vec2(.85,.93));
+  base=mix(base,color.rgb*(.77+.35*clamp(.55-p.y,0.,1.)),1.-smoothstep(.87,1.,iris));
+  base=mix(base,vec3(.085,.041,.032),1.-smoothstep(.56,.67,iris));
+  base=mix(base,vec3(.16,.075,.053),smoothstep(.84,.99,r)*(.52+.48*smoothstep(.0,.5,p.y)));
+  float hi=1.-smoothstep(.12,.19,length((p-vec2(-.24,.34))/vec2(1.,1.15)));
+  float hi2=1.-smoothstep(.045,.085,length(p-vec2(.25,-.22)));
+  base=mix(base,vec3(1.,.97,.91),max(hi,hi2*.75));
+  gl_FragColor=vec4(mix(base*mix(vec3(.75,.78,.91),vec3(1.),daylight),fog,smoothstep(25.,82.,length(eye-world))),1.);return;
+ }
+ if(materialMode>2.5&&materialMode<3.5){
   // Hand-painted glossy eye on a shallow curved lens, with iris, pupil,
   // upper lash and two catchlights. The entire expression stays on the head.
   vec2 p=local.xy;float edge=length(p);
@@ -225,7 +238,7 @@ export function createRenderer(canvas,{transparent=false}={}){
   base*=mix(vec3(.75,.78,.91),vec3(1.),daylight);
   gl_FragColor=vec4(mix(base,fog,smoothstep(25.,82.,length(eye-world))),1.);return;
  }
- if(materialMode>1.5){
+ if(materialMode>1.5&&materialMode<2.5){
   float r=length(local.xz);float a=(1.0-smoothstep(.25,1.0,r))*color.a;
   gl_FragColor=vec4(color.rgb,a);return;
  }
@@ -235,9 +248,19 @@ export function createRenderer(canvas,{transparent=false}={}){
  vec3 warm=mix(vec3(.71,.77,1.0),vec3(1.0,.97,.90),daylight);
  float rim=pow(1.0-max(0.0,dot(n,v)),3.0)*.045; vec3 fill=mix(vec3(.90,.93,1.0),vec3(1.0),max(0.0,n.y));
  vec3 lit=color.rgb*(.45+hemi+lam*.37)*warm*fill+(spec+rim)*daylight;lit*=mix(vec3(1.),vec3(1.10,.94,.87),sunset*.6);
+ if(materialMode>3.5&&materialMode<4.5){
+  // A soft muzzle tint and a tapered cream blaze painted onto the continuous skin.
+  float nose=smoothstep(.34,.60,local.z);
+  vec3 fur=mix(color.rgb,vec3(.78,.57,.40),nose*.55);
+  float width=.045+.022*sin(local.z*10.);
+  float dorsal=smoothstep(.05,.22,local.y+local.z*.49);
+  float blaze=(1.-smoothstep(width,width+.012,abs(local.x+.009*sin(local.z*15.))))*dorsal*smoothstep(-.10,.015,local.z)*(1.-smoothstep(.33,.46,local.z));
+  fur=mix(fur,vec3(.93,.79,.60),blaze*.87);
+  lit=fur*(.45+hemi+lam*.37)*warm*fill+(spec+rim)*daylight;
+ }
  // Low-frequency terrain variation and fine, distance-faded detail. No large
  // image textures or extra draw calls needed on mobile.
- if(materialMode>.5&&faceMode<.5&&n.y>.75){
+ if(materialMode>.5&&materialMode<1.5&&faceMode<.5&&n.y>.75){
   float distanceFade=1.0-smoothstep(10.0,37.0,length(eye-world));
   float detail=sin(world.x*8.6+sin(world.z*3.1))*sin(world.z*10.8+world.x*4.6);
   float patch=sin(world.x*.64+sin(world.z*.42))*sin(world.z*.53);
@@ -297,7 +320,7 @@ export function createRenderer(canvas,{transparent=false}={}){
 
  function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));['aPosition','aNormal','m0','m1','m2','m3','aColor'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
- const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true),zooZebra:zooStripeMesh(),zooTiger:zooStripeMesh(true),zooGiraffe:zooGiraffeMesh(),zooTrunk:zooTrunkMesh(),zooTail:zooTailMesh(),zooTailBands:zooTailMesh(true),zooCatTail:zooTailMesh(false,true),zooCatBands:zooTailMesh(true,true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
+ const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),ponyHead:ponyHeadMesh(),ponyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true),zooZebra:zooStripeMesh(),zooTiger:zooStripeMesh(true),zooGiraffe:zooGiraffeMesh(),zooTrunk:zooTrunkMesh(),zooTail:zooTailMesh(),zooTailBands:zooTailMesh(true),zooCatTail:zooTailMesh(false,true),zooCatBands:zooTailMesh(true,true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
  const textures={},faceStatus={};for(const [key,info] of Object.entries(FACE_MATERIALS)){const texture=gl.createTexture();textures[key]=texture;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const im=new Image();faceStatus[key]='loading';im.onload=()=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);faceStatus[key]='ready'};im.onerror=()=>faceStatus[key]='error';im.src=info.src;}gl.uniform1i(U.faceTexture,0);
 
  const buffers={};for(const [k,g] of Object.entries(shapes)){const v=gl.createBuffer(),n=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.p),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.ix),gl.STATIC_DRAW);buffers[k]={v,n,i,count:g.ix.length}}
@@ -305,12 +328,12 @@ export function createRenderer(canvas,{transparent=false}={}){
  const staticIndex=new WeakMap();let hidden=new Set(),visibleGroups=new Map();let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false,quality=1,instanceData=new Float32Array(0);
  let viewSize=null,resizeObserver=null;if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(r)viewSize={width:r.width,height:r.height}});resizeObserver.observe(canvas)}
  function resize(){const r=viewSize||canvas.getBoundingClientRect(),d=Math.min(1.55,window.devicePixelRatio||1,Math.sqrt(1450000/Math.max(1,r.width*r.height)))*quality;const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;gl.viewport(0,0,w,h)}}
- function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const g=o.scenery;if(g?.bounds){if(hidden.has(g))return false;if(!visibleGroups.has(g))visibleGroups.set(g,sceneryVisible(vp,...g.center,g.radius));return visibleGroups.get(g)}return sceneryVisible(vp,o.m[12],o.m[13],o.m[14],o.r||1)})}if(!data.length)return;const material=FACE_MATERIALS[mesh];gl.uniform1f(U.faceMode,mesh==='terrain'?3:material?1:0);gl.uniform1f(U.materialMode,mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
+ function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const g=o.scenery;if(g?.bounds){if(hidden.has(g))return false;if(!visibleGroups.has(g))visibleGroups.set(g,sceneryVisible(vp,...g.center,g.radius));return visibleGroups.get(g)}return sceneryVisible(vp,o.m[12],o.m[13],o.m[14],o.r||1)})}if(!data.length)return;const material=FACE_MATERIALS[mesh];gl.uniform1f(U.faceMode,mesh==='terrain'?3:material?1:0);gl.uniform1f(U.materialMode,mesh==='ponyHead'?4:mesh==='ponyEye'?5:mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
   if(hasInst){const count=data.length*20;if(instanceData.length<count)instanceData=new Float32Array(Math.max(count,Math.ceil(instanceData.length*1.5),1024));const flat=instanceData.subarray(0,count);for(let j=0;j<data.length;j++){flat.set(data[j].m,j*20);flat.set(data[j].color,j*20+16)}gl.bindBuffer(gl.ARRAY_BUFFER,instance);gl.bufferData(gl.ARRAY_BUFFER,flat,gl.DYNAMIC_DRAW);for(let i=0;i<5;i++){let l=i+2;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,80,i*16);ext.vertexAttribDivisorANGLE(l,1)}ext.drawElementsInstancedANGLE(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0,data.length)}
   else{for(let i=2;i<7;i++)gl.disableVertexAttribArray(i);for(const item of data){for(let i=0;i<4;i++)gl.vertexAttrib4fv(i+2,item.m.subarray(i*4,i*4+4));gl.vertexAttrib4fv(6,item.color);gl.drawElements(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0)}}
  }
  return {setQuality(value){quality=clamp(Math.round(value*20)/20,.65,1)},faceState(key){return faceStatus[key]},render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;hidden=camera.hideScenery||new Set();visibleGroups.clear();const dusk=camera.indoor?0:clamp(camera.sunset||0,0,1);const fog=camera.indoor?[.94,.89,.96]:[lerp(lerp(.72,.98,dusk*.48),.39,night),lerp(lerp(.87,.72,dusk*.46),.51,night),lerp(lerp(.98,.69,dusk*.42),.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,transparent?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);gl.uniform1f(U.sunset,dusk);gl.uniform1f(U.season,camera.indoor?0:(camera.season||0));
   gl.uniform1f(U.surfaceTime,performance.now()/1000%4096);draw('terrain',staticB.terrain.concat(dynamicB.terrain));draw('ground',staticB.ground.concat(dynamicB.ground));if(!staticIndex.has(staticB))staticIndex.set(staticB,partitionStatic(staticB));const local=batch();for(const q of visibleStaticChunks(staticIndex.get(staticB),vp))for(const [k,items] of Object.entries(q.items))for(const item of items)local[k].push(item);gl.depthMask(false);draw('shadow',local.shadow.concat(dynamicB.shadow));gl.depthMask(true);
-  for(const k of ['disc','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary','zooZebra','zooTiger','zooGiraffe','zooTrunk','zooTail','zooTailBands','zooCatTail','zooCatBands',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
+  for(const k of ['disc','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','ponyHead','ponyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary','zooZebra','zooTiger','zooGiraffe','zooTrunk','zooTail','zooTailBands','zooCatTail','zooCatBands',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
  },project(x,y,z){if(!vp)return null;let q=transform(vp,[x,y,z,1]);if(q[3]<=0)return null;return {x:(q[0]/q[3]+1)/2,y:(1-q[1]/q[3])/2,depth:q[3]}},groundAt(nx,ny){if(!ivp)return null;const point=z=>{const q=transform(ivp,[nx*2-1,1-ny*2,z,1]);return q.slice(0,3).map(v=>v/q[3])},a=point(-1),b=point(1),t=-a[1]/(b[1]-a[1]);return t>=0&&t<=1?{x:a[0]+(b[0]-a[0])*t,z:a[2]+(b[2]-a[2])*t}:null},dispose(){disposed=true;resizeObserver?.disconnect();for(const q of Object.values(buffers)){gl.deleteBuffer(q.v);gl.deleteBuffer(q.n);gl.deleteBuffer(q.i)}for(const tex of Object.values(textures))gl.deleteTexture(tex);gl.deleteBuffer(instance);gl.deleteProgram(prog);try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}};
 }

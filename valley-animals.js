@@ -1,8 +1,9 @@
-import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=71';
-import {animalActivity} from './valley-polish.js?v=71';
+import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=72';
+import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=72';
+import {animalActivity} from './valley-polish.js?v=72';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=71';
+import {part,group,shade,clamp} from './valley-engine.js?v=72';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -182,6 +183,42 @@ function ponyLegs(b,p,col,hoof,phase,walk){
   S(b,p,shade(col,1.07),x,.155+q.lift,z+q.dz,.081,.095,.082);part(b,'farmHoof',hoof,x,.081+q.lift,z+q.dz+.023,.098,.081,.125,0,0,0,p)
  }
 }
+// The whole face is a single sculpt. Eyes, nostrils, lips and tack attach
+// to positions sampled on exactly that surface rather than floating in space.
+function sculptPonyFace(b,h,neck,a,t,phase,walk,col,v){
+ const mane=v?'#573c35':'#78503b';
+ part(b,'ponyHead',col,0,0,0,1,1,1,0,0,0,h);
+ S(b,neck,mane,0,.28,-.16,.145,.43,.16,0,-.20);
+ for(let j=0;j<4;j++)S(b,neck,shade(mane,1.07+j*.014),.105,.44-j*.105,-.17-j*.022,.105,.19,.11,0,-.20,-.16);
+ // A close-fitting, swept forelock with tapered strands, not a separate ball.
+ S(b,h,mane,-.032,.327,-.055,.232,.083,.23,0,-.10,-.12);
+ for(let j=0;j<4;j++){const x=-.14+j*.078;part(b,'lock',shade(mane,1.03+j*.021),x,.305-j*.015,.115+j*.014,.089,.162,.089,0,-.71,-.43,h)}
+ const blink=((t+7)%5.3),open=blink<.16?Math.max(.075,Math.abs(blink-.08)/.08):1;
+ for(const side of [-1,1]){
+  // Pointed ears and recessed inner ear are rooted behind the brow.
+  ear(b,h,col,'#d8a08e',side*.206,.315,-.15,.098,.193,.074,side,.23+Math.sin(t*1.9+side)*.045);
+  const aEye=side===1?.28:Math.PI-.28,q=ponyFaceAnchor(.113,aEye,-.001),e=group(h,...q.p,q.yaw,q.pitch,-side*.09);
+  // Softer warm-brown eyes with no thick white ring or separate painted brows.
+  S(b,e,shade(col,.76),0,0,0,.104,.103,.020);
+  part(b,'ponyEye','#9c6540',0,.001,.012,.094,.096*open,.026,0,0,0,e);
+  // upper eyelid follows the eye's top curve, giving a gentle expression.
+  for(let j=0;j<5;j++){const u=(j-2)/2;S(b,e,shade(col,.64),u*.073,.075*Math.sqrt(Math.max(0,1-u*u))+.005,.022,.024,.010,.012,0,0,-u*.46)}
+  const nostril=ponyFaceAnchor(.547,side===1?.39:Math.PI-.39,.001);
+  S(b,h,'#76513f',...nostril.p,.032,.021,.010,nostril.yaw,nostril.pitch,side*.38);
+  // A subtle mouth crease on each side, no wide grin.
+  let previous=null;for(let j=0;j<=8;j++){const u=j/8,z=.47+.097*u,angle=side===1?-.82-.15*u:Math.PI+.82+.15*u,q=ponyFaceSurface(z,angle,.001).p;if(previous)rod(b,h,shade(col,.78),previous,q,.0045);previous=q}
+ }
+ if(a.saddle){
+  // Slim leather noseband follows the skin rather than forming a bulbous lip.
+  for(let j=0;j<40;j++){const rad=j/40*TAU,next=(j+1)/40*TAU,p1=ponyFaceSurface(.405,rad,.009).p,p2=ponyFaceSurface(.405,next,.009).p;rod(b,h,'#805943',p1,p2,.012)}
+  for(const side of [-1,1]){
+   const points=[[side*.192,.28,-.211],ponyFaceSurface(-.16,side===1?.25:Math.PI-.25,.014).p,ponyFaceSurface(-.095,side===1?-.58:Math.PI+.58,.014).p,ponyFaceSurface(.11,side===1?-.78:Math.PI+.78,.014).p,ponyFaceSurface(.24,side===1?-.57:Math.PI+.57,.014).p,ponyFaceSurface(.397,side===1?-.32:Math.PI+.32,.021).p];
+   for(let i=1;i<points.length;i++)rod(b,h,'#805943',points[i-1],points[i],.013);
+   const bit=points.at(-1);S(b,h,'#d8bf8e',...bit,.028,.03,.026);
+   const point=[h[0]*bit[0]+h[4]*bit[1]+h[8]*bit[2]+h[12],h[1]*bit[0]+h[5]*bit[1]+h[9]*bit[2]+h[13],h[2]*bit[0]+h[6]*bit[1]+h[10]*bit[2]+h[14]],grip=horseGrip(a.x,a.z,a.face||0,phase,walk,side),mid=point.map((v,i)=>(v+grip[i])*.5-(i===1?.07:0));rod(b,null,'#805943',point,mid,.012);rod(b,null,'#805943',mid,grip,.012);
+  }
+ }
+}
 function mammal(b,p,a,t,phase,walk,kind){
  const v=a.memberIndex||0,horse=kind==='pony',cow=kind==='cow',sheep=kind==='sheep',pig=kind==='pig',deer=kind==='deer';
  const col=horse?(v?'#a66b49':'#cd9765'):cow?'#f6efe1':sheep?(v?'#e5dace':'#f4e8d6'):pig?(v?'#e8a1b0':'#f2b0bb'):v?'#b78459':'#c79a68', cream=horse?'#e6bc8f':deer?'#f0d6ae':sheep?'#c7b3a0':pig?'#f8c0c7':'#f3cabd';
@@ -206,6 +243,8 @@ function mammal(b,p,a,t,phase,walk,kind){
  S(b,neck,col,0,hy*.56,.064,horse?.22:deer?.18:.28,horse?.44:deer?.36:.28,horse?.26:.28,0,-.26);
  const h=group(neck,0,hy,hz,Math.sin(t*.85)*.065+(a.alert||0),-.13,Math.sin(t*1.34)*.045);
  const headRx=horse?.36:deer?.34:sheep?.37:pig?.41:.43,headRy=horse?.39:deer?.32:sheep?.34:.36,headRz=horse?.34:deer?.30:.35;
+ if(horse)sculptPonyFace(b,h,neck,a,t,phase,walk,col,v);
+ else{
  S(b,h,sheep?'#d7c3ad':col,0,0,0,headRx,headRy,headRz,0,horse?.13:0);
  if(horse||deer){
   S(b,h,col,0,-.155,.208,headRx*.76,horse?.23:.195,horse?.29:.25,0,.26);
@@ -213,16 +252,6 @@ function mammal(b,p,a,t,phase,walk,kind){
   
   for(const side of [-1,1])ear(b,h,col,'#d69e8f',side*(horse?.22:.27),horse?.33:.27,-.04,horse?.118:.185,horse?.21:.26,.092,side,horse?.24:.90);
   if(deer){S(b,h,'#f6dfbb',0,-.11,.229,.235,.18,.092);for(const side of [-1,1])S(b,h,'#f7e0b9',side*.19,.095,.238,.118,.17,.018,side*.55);for(let j=0;j<3;j++)S(b,h,shade(col,1.11),-.07+j*.067,.286,.16,.084,.065,.14,0,.28,-.26+j*.13)}
-  if(horse){
-   const mane=v?'#573c35':'#78503b';
-   S(b,neck,mane,0,.28,-.16,.145,.43,.16,0,-.20);
-   for(let j=0;j<4;j++)S(b,neck,shade(mane,1.07+j*.014),.105,.44-j*.105,-.17-j*.022,.105,.19,.11,0,-.20,-.16);
-   S(b,h,mane,-.05,.334,.15,.23,.14,.20,0,0,.25);
-   for(let j=0;j<3;j++)S(b,h,shade(mane,1.08),-.17+j*.105,.275+j*.018,.25,.086,.13,.095,0,.17,-.24);
-   S(b,h,'#f1d7ae',0,.105,.339,.061,.14,.022,0,.26);
-   if(a.saddle){S(b,h,'#8b6250',0,-.14,.38,.273,.037,.185,0,.25);for(const side of [-1,1]){rod(b,h,'#8b6250',[side*.24,.22,-.06],[side*.27,-.17,.35],.025);const bit=[side*.27,-.20,.40];S(b,h,'#d8bf8e',...bit,.038,.04,.032);const point=[h[0]*bit[0]+h[4]*bit[1]+h[8]*bit[2]+h[12],h[1]*bit[0]+h[5]*bit[1]+h[9]*bit[2]+h[13],h[2]*bit[0]+h[6]*bit[1]+h[10]*bit[2]+h[14]],grip=horseGrip(a.x,a.z,a.face||0,phase,walk,side),mid=point.map((v,i)=>(v+grip[i])*.5-(i===1?.07:0));rod(b,null,'#8b6250',point,mid,.018);rod(b,null,'#8b6250',mid,grip,.018)}}
-
-  }
   pairEyes(b,h,headRx*.57,.042,.285,t,.135,.52);cheeks(b,h,headRx*.69,-.109,.252,.069,.82);
  }else{
   for(const side of [-1,1])ear(b,h,col,pig?'#d88498':'#daaa9e',side*(sheep?.37:.38),sheep?.10:.26,-.01,pig?.18:.16,sheep?.23:.21,.105,side,sheep?1.72:cow?1.15:.39);
@@ -235,6 +264,7 @@ function mammal(b,p,a,t,phase,walk,kind){
  const muzzleZ=horse||deer?.496:pig?.438:cow?.425:.427,muzzleY=horse||deer?-.195:-.126;
  if(deer){S(b,h,'#765049',0,-.164,.498,.072,.046,.019);S(b,h,'#b08a70',-.019,-.151,.515,.024,.012,.007)}else for(const s of [-1,1])D(b,h,pig?'#a76272':'#80564b',s*(cow?.105:.075),muzzleY,muzzleZ,.027,.019,.009);
  mouth(b,h,'#8f5556',muzzleY-.080,muzzleZ-.018,pig?.09:.108);
+ }
  if(a.saddle){
   S(b,p,'#bfa4e3',0,1.15,-.12,.39,.105,.43);S(b,p,'#fff1dc',0,1.20,-.12,.35,.045,.40);S(b,p,'#92694d',0,1.25,-.12,.32,.066,.34);S(b,p,'#79513e',0,1.30,-.40,.29,.09,.105);S(b,p,'#a77d59',0,1.30,.18,.22,.09,.10);
   for(const side of [-1,1]){const st=stirrupPoint(side);rod(b,p,'#86604c',[side*.30,1.21,-.10],[st[0],st[1]+.04,st[2]],.028);for(const zz of [-.085,.085])rod(b,p,'#d7b779',[st[0],st[1]+.09,st[2]+zz],[st[0],st[1],st[2]+zz],.023);rod(b,p,'#d7b779',[st[0],st[1],st[2]-.085],[st[0],st[1],st[2]+.085],.024)}

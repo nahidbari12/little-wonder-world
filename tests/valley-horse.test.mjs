@@ -16,7 +16,7 @@ assert(Math.abs(riderBase(0,0)+.66-(SADDLE_Y*RIDING_SCALE+.055))<1e-6);
 for(const walk of [0,.45,1])for(let i=0;i<48;i++){
  const phase=i/48,t=i/12,yaw=i*.31,x=4,z=-8,p=horseLocal(x,z,yaw,[0,0,RIDER_OFFSET_Z]),b=batch();
  vehicleMesh(b,'pony',x,0,z,yaw,t,walk,phase);
- assert.equal(b.farmHoof.length,4);assert.equal(b.farmLeg.length,4);assert.equal(b.storyEye.length,2);
+ assert.equal(b.farmHoof.length,4);assert.equal(b.farmLeg.length,4);assert.equal(b.ponyEye.length,2);
  if(!walk)for(const hoof of b.farmHoof)assert(Math.abs(hoof.m[13]-.081*RIDING_SCALE)<1e-6);
  for(const boy of [false,true]){
   const r=batch();avatar(r,p[0],riderBase(phase,walk),p[2],yaw,{boy,skin:i%6,hair:i%5,hairColor:i%6,shoes:i%5,outfit:i%12,accessory:i%6},t,0,{horseSeat:true});
@@ -36,6 +36,6 @@ for(const portrait of [false,true]){
 }
 const w=buildWorld(),c=makeCollision(w.colliders,POND),spawn=nearestFree(RIDING.x,RIDING.z,c.blocked,HORSE_RADIUS,6);assert(spawn);assert(!c.blocked(spawn.x,spawn.z,HORSE_RADIUS));assert.equal(VEHICLES.find(q=>q.id==='pony').speed,HORSE_SPEED);
 for(let i=0;i<240;i++){moveBody(spawn,Math.cos(i/40)*.06,Math.sin(i/40)*.06,c.blocked,HORSE_RADIUS);assert(!c.blocked(spawn.x,spawn.z,HORSE_RADIUS))}
-for(const memberIndex of [0,1]){const b=batch();animalModel(b,{kind:'pony',x:0,z:0,walk:1,gaitPhase:.5,memberIndex},0);assert.equal(b.farmHoof.length,4);assert.equal(b.storyEye.length,2)}
+for(const memberIndex of [0,1]){const b=batch();animalModel(b,{kind:'pony',x:0,z:0,walk:1,gaitPhase:.5,memberIndex},0);assert.equal(b.farmHoof.length,4);assert.equal(b.ponyEye.length,2)}
 const source=readFileSync(new URL('../valley.js',import.meta.url),'utf8');for(const marker of ["horseSeat:ride==='pony'","ride==='pony'?HORSE_RADIUS:PLAYER_RADIUS","ponyCamera(player.x,player.z","ride==='pony'?ponyWeight:player.walk"])assert(source.includes(marker));
 console.log('PASS: 288 mounted wardrobe poses with matching rein/hand and stirrup/foot geometry, grounded horse hooves, clear paddock movement and portrait/landscape framing.');
