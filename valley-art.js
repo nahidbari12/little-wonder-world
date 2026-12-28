@@ -1,11 +1,12 @@
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=55';
-import {finaleScenery} from './valley-finale.js?v=55';
-import {beachScenery,beachContains} from './valley-beach.js?v=55';
-import {forestScenery} from './valley-forest.js?v=55';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=55';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=55';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=55';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=55';
+import {markWind,windSnapshot} from './valley-polish.js?v=56';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=56';
+import {finaleScenery} from './valley-finale.js?v=56';
+import {beachScenery,beachContains} from './valley-beach.js?v=56';
+import {forestScenery} from './valley-forest.js?v=56';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=56';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=56';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=56';
+import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=56';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -101,8 +102,8 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  }
  if(boy){H(b,body,accent,0,.83,0,.277,.034,.20);if([0,6,7,11].includes(style.outfit)){H(b,body,'#fff2d7',0,.98,.19,.148,.215,.029);for(const side of [-1,1])H(b,body,shade(cloth,.87),side*.137,.98,.197,.045,.20,.023);star(b,body,accent,0,1.01,.23,.076)}else if(style.outfit===3){H(b,body,shade(cloth,.9),0,1.2,-.06,.20,.09,.16);H(b,body,accent,0,.9,.199,.118,.072,.027)}else if(![4,8].includes(style.outfit)){star(b,body,accent,0,1.0,.203,.09);if(style.outfit===2)for(let j=0;j<3;j++)H(b,body,'#fff5e6',0,.87+j*.07,.19,.20,.018,.026)}}else{H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);}
  if(!boy&&[0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,jump?jump.arm+side*jump.asym:-Math.sin(step)*walk*(.36+.28*run)*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)*(1-railSeat)-railSeat*.23-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0),side,boy?skin:nail,t,walk,cuddle,stroke,jump);
- const h=group(body,0,1.66,0,Math.sin(t*.9)*.025,-.29+Math.sin(t*1.5)*.012+(jump?jump.head:walk*.14)+ .39*cuddle*(1-railSeat),Math.sin(t*2.4)*(.015+walk*.025));
+ for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,jump?jump.arm+side*jump.asym:-Math.sin(step)*walk*(.36+.28*run)*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)*(1-railSeat)-railSeat*.23-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0)-(pose.stretch||0)*2.5,side,boy?skin:nail,t,walk,cuddle,stroke,jump);
+ const h=group(body,0,1.66,0,Math.sin(t*.9)*.025+(pose.look||0),-.29+Math.sin(t*1.5)*.012+(jump?jump.head:walk*.14)+ .39*cuddle*(1-railSeat),Math.sin(t*2.4)*(.015+walk*.025));
  if(boy)boyHair(b,h,hair,style.hair||0);else hairStyle(b,h,hair,style.hair||0,accent,t,jump?.weight||walk);
  const cyc=(t+.4)%4.6,blink=pose.sleep?.10:cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];
  // Actual facial art is curved over a sculpted 3D mesh. Skin tone is still chosen live.
@@ -113,7 +114,7 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  if(style.accessory===5){const q=group(body,.47,.62,.17,0,0,-.32);C(b,q,'#e3b26d',0,.22,0,.025,.24,.025);star(b,q,'#ffdf76',0,.49,0,.14)}
 }
 export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose='',gait=null){
- const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=(gait?Math.abs(Math.sin(gait.phase*TAU*2))*gait.weight*.025:Math.abs(Math.sin(t*9))*walk*.058)+(happy&&!beingPet?Math.abs(Math.sin(t*8))*.13:0),p=group(null,x,y+hop+(pose==='sleep'?-.14:0),z,yaw+(pose==='trick'?Math.sin(t*4)*.38:0),pose==='sleep'?.14:0,pose==='sleep'?.19:0);
+ const a=clamp(pet.animal|0,0,4),col=PET_COLORS[a],pale=PET_PALE[a],dark=a===3?'#574b51':shade(col,.91),hop=(gait?Math.abs(Math.sin(gait.phase*TAU*2))*gait.weight*.025:Math.abs(Math.sin(t*9))*walk*.058)+(happy&&!beingPet?Math.abs(Math.sin(t*8))*.13:0),p=group(null,x,y+hop+(pose==='sleep'?-.14:pose==='stretch'?-.045:0),z,yaw+(pose==='trick'?Math.sin(t*4)*.38:0),pose==='sleep'?.14:0,pose==='sleep'?.19:0);
  shadow(b,x,z,.43,.31);H(b,p,col,0,.30,-.12,.28,.28,.36);H(b,p,pale,0,.35,.16,.209,.233,.155);
  for(const side of [-1,1])for(const d of [-1,1]){
   const step=gait?petPaw(gait,side,d):null;
@@ -123,7 +124,7 @@ export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose='',gai
   H(b,q,a===3?dark:pale,0,-.11,.038,.131,.082,.135);
   if(d===1)for(let i=0;i<2;i++)H(b,q,shade(a===3?dark:pale,.86),(i-.5)*.041,-.105,.144,.008,.027,.008)
  }
- const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,-.32+Math.sin(t*1.9)*.035+walk*.18-.14*beingPet,Math.sin(t*2.2)*(.025+(happy?.08:0))+beingPet*.08);
+ const h=group(p,0,.72,.12,Math.sin(t*1.65)*.04,-.32+Math.sin(t*1.9)*.035+walk*.18-.14*beingPet+(pose==='curious'?.22:pose==='stretch'?.14:0),Math.sin(t*2.2)*(.025+(happy?.08:0))+beingPet*.08);
  const cyc=(t+.8)%4.8,blink=pose==='sleep'?.10:beingPet>.65?(.24+.76*Math.abs(Math.sin(t*2.5))):cyc<.16?Math.max(.10,Math.abs(cyc-.08)/.08):1;
  part(b,'petface'+a,[...rgb(col).slice(0,3),blink],0,0,.025,.422,.353,.323,0,0,0,h);
  for(const side of [-1,1]){
@@ -136,7 +137,7 @@ export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose='',gai
   if(a===3)H(b,h,dark,side*.283,.276,-.035,.15,.152,.12);
   if(a===4){for(let i=0;i<2;i++)H(b,h,'#f5ce99',side*(.298+i*.08),.20-i*.16,-.035,.096,.148,.099,0,0,side*.50);H(b,h,'#f6d09c',side*.20,.32,-.04,.091,.123,.093,0,0,side*.33);}
  }
- if(a===0||a===1){const q=group(p,0,.32,-.42,Math.sin(t*3.2)*.28,0,Math.sin(t*3)*.13);part(b,'tail',col,0,0,0,.26,.245,.30,0,0,-.16,q)}
+ if(a===0||a===1){const q=group(p,0,.32,-.42,Math.sin(t*3.2)*(pose==='curious'?.63:.28),0,Math.sin(t*3)*.13);part(b,'tail',col,0,0,0,.26,.245,.30,0,0,-.16,q)}
  if(a===2||a===3)H(b,p,pale,0,.31,-.42,.14,.13,.13);
  if(a===4){for(const side of [-1,1]){const q=group(p,side*.22,.42,-.17,side*Math.sin(t*3)*.15,0,-side*.47);H(b,q,col,side*.20,.09,0,.24,.18,.055);H(b,q,'#f2baac',side*.22,.09,.041,.18,.13,.026);H(b,q,col,side*.15,.18,.02,.17,.034,.043,0,0,-side*.37)}for(let i=0;i<3;i++)H(b,p,'#f4cd99',0,.54-i*.045,-.30-i*.12,.06,.078,.065);H(b,p,col,0,.27,-.48,.125,.112,.23);H(b,h,'#f5cd9b',0,.32,-.025,.079,.12,.084)}
  const st=pet.style??5;
@@ -147,8 +148,8 @@ export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose='',gai
  if(st===4){C(b,p,'#eba3b6',0,.47,.16,.248,.06,.24);H(b,p,'#eba3b6',.12,.32,.32,.09,.14,.036,0,0,-.25)}
  if(happy)for(let i=0;i<3;i++)star(b,p,'#ffe4a2',Math.sin(t*3+i*2)*.48,1.20+Math.sin(t*3+i)*.16,Math.cos(t*3+i*2)*.35,.065,t);
 }
-export function tree(b,x,z,s=1,kind=0){const p=group(null,x,0,z,0,0,0,s);shadow(b,x,z,.87*s,.65*s);C(b,p,'#b58d66',0,.69,0,.19,.71,.20);C(b,p,'#c8a177',.08,1.03,.06,.12,.49,.12,0,0,-.35);const colors=kind===1?['#efb6c9','#f4c8da','#db9cc2']:kind===2?['#86cb99','#95d9a7','#6db683']:['#70bc84','#96d398','#83c98c'];for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,colors[i%3],Math.cos(a)*.40,1.58+(i%2)*.16,Math.sin(a)*.37,.65,.66,.61)}S(b,p,colors[1],0,2.13,0,.68,.64,.66);if(kind===2)for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,'#f6a0a8',Math.cos(a)*.69,1.7,Math.sin(a)*.69,.12,.13,.12)}}
-export function flowers(b,x,z,s=1,seed=0){const p=group(null,x,0,z,0,0,0,s),cols=['#ffb6d0','#f9d979','#b6a4ed','#f9e6e0','#93d9d5'];for(let i=0;i<4;i++){let a=i*2.4,xx=Math.cos(a)*.28,zz=Math.sin(a)*.28,h=.20+(i%2)*.15;C(b,p,'#75b879',xx,h/2,zz,.022,h/2,.022);S(b,p,'#83c78e',xx+.07,h*.4,zz,.10,.035,.06,0,0,.4);const q=group(p,xx,h,zz,a,Math.PI/2);flower(b,q,0,0,0,cols[(seed+i)%5],.12)}}
+export function tree(b,x,z,s=1,kind=0){const p=group(null,x,0,z,0,0,0,s);shadow(b,x,z,.87*s,.65*s);C(b,p,'#b58d66',0,.69,0,.19,.71,.20);C(b,p,'#c8a177',.08,1.03,.06,.12,.49,.12,0,0,-.35);const wind=windSnapshot(b);const colors=kind===1?['#efb6c9','#f4c8da','#db9cc2']:kind===2?['#86cb99','#95d9a7','#6db683']:['#70bc84','#96d398','#83c98c'];for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,colors[i%3],Math.cos(a)*.40,1.58+(i%2)*.16,Math.sin(a)*.37,.65,.66,.61)}S(b,p,colors[1],0,2.13,0,.68,.64,.66);if(kind===2)for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,'#f6a0a8',Math.cos(a)*.69,1.7,Math.sin(a)*.69,.12,.13,.12)}markWind(b,{x,z},wind,.065*s)}
+export function flowers(b,x,z,s=1,seed=0){const wind=windSnapshot(b),p=group(null,x,0,z,0,0,0,s),cols=['#ffb6d0','#f9d979','#b6a4ed','#f9e6e0','#93d9d5'];for(let i=0;i<4;i++){let a=i*2.4,xx=Math.cos(a)*.28,zz=Math.sin(a)*.28,h=.20+(i%2)*.15;C(b,p,'#75b879',xx,h/2,zz,.022,h/2,.022);S(b,p,'#83c78e',xx+.07,h*.4,zz,.10,.035,.06,0,0,.4);const q=group(p,xx,h,zz,a,Math.PI/2);flower(b,q,0,0,0,cols[(seed+i)%5],.12)}markWind(b,{x,z},wind,.025*s)}
 export function fence(b,p,x,y,z,color='#f9e6c7',yaw=0){let q=group(p,x,y,z,yaw);for(let i of [-1,0,1]){B(b,q,color,i*.41,.25,0,.055,.25,.055);K(b,q,color,i*.41,.54,0,.08,.09,.08)}for(let h of [.17,.38])B(b,q,color,0,h,0,.5,.04,.04)}
 export function bench(b,p,x,y,z,col='#e6b181',yaw=0){const q=group(p,x,y,z,yaw);B(b,q,col,0,.42,0,.66,.08,.29);B(b,q,col,0,.74,-.23,.66,.20,.055);for(let s of [-1,1]){B(b,q,'#b9a58f',s*.47,.21,0,.06,.21,.21);B(b,q,col,s*.60,.60,0,.05,.06,.28)}}
 export function lamp(b,p,x,y,z){const q=group(p,x,y,z);C(b,q,'#a898ba',0,.75,0,.045,.75,.045);C(b,q,'#a898ba',0,.03,0,.23,.04,.23);S(b,q,'#fff2b6',0,1.51,0,.18,.22,.18);K(b,q,'#987caa',0,1.77,0,.25,.15,.25);C(b,q,'#987caa',0,1.31,0,.20,.05,.20)}

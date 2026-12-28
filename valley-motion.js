@@ -105,7 +105,7 @@ export function petRoamTarget(r,player,pet,now,enabled,reachable,random=Math.ran
  }
  if(r.target){
   if(d(r.target,pet)>.26&&now<r.until&&reachable(r.target))return {target:r.target,mode:'walk'};
-  r.target=null;r.mode='pause';r.until=now+1100+random()*2600;
+  r.target=null;r.mode=random()<.22?'sleep':'pause';r.until=now+1100+random()*2600;
  }
  if(now<r.until)return {target:null,mode:r.mode};
  const returning=r.stops>=3||d(pet,player)>3.5;

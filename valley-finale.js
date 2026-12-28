@@ -1,9 +1,9 @@
 // All new progression is profile-local and independent of older save counts.
-import {batch,part,group} from './valley-engine.js?v=55';
-import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=55';
-import {FARM} from './valley-farm.js?v=55';
-import {avatar,LOCATIONS} from './valley-art.js?v=55';
-import {circle,rect} from './valley-physics.js?v=55';
+import {batch,part,group} from './valley-engine.js?v=56';
+import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=56';
+import {FARM} from './valley-farm.js?v=56';
+import {avatar,LOCATIONS} from './valley-art.js?v=56';
+import {circle,rect} from './valley-physics.js?v=56';
 export const FINAL_KEY='wonder-valley-adventures-v1',PHOTO_KEY='wonder-valley-scrapbook-v1';
 export const MATERIALS=[
  {id:'wood',name:'Wood',icon:'🪵'},{id:'acorn',name:'Acorns',icon:'🌰'},{id:'pinecone',name:'Pinecones',icon:'🌲'},{id:'shell',name:'Seashells',icon:'🐚'},{id:'flower',name:'Flowers',icon:'🌷'},
@@ -59,7 +59,7 @@ export function drawFinale(b,t,player,final,night=0,season=0){
  const near=(x,z,r=26)=>Math.hypot(x-player.x,z-player.z)<r;
  for(const q of WIND_TREES){if(!near(q.x,q.z,32))continue;const p=group(null,q.x,1.65,q.z,0,Math.sin(t*.8+q.x)*.04,Math.sin(t*1.1+q.z)*.065);S(b,'#8fc9a2',0,.52,0,.88,.85,.82,p);S(b,'#a5d9a9',-.59,.27,.08,.60,.68,.59,p);S(b,'#b9dda8',.54,.38,-.12,.57,.62,.56,p)}
  for(const q of VILLAGERS){if(!near(q.x,q.z,20))continue;const face=Math.atan2(player.x-q.x,player.z-q.z),pose={wave:Math.max(0,Math.sin(t*1.3+q.x))*.25};avatar(b,q.x,Math.sin(t*2+q.z)*.015,q.z,face,{skin:1,hair:0,hairColor:0,outfit:0,shoes:0,accessory:0,...q.style},t+q.x*.2,0,pose)}
- for(const q of TREASURE_SPOTS){if(final.treasures.includes(q.id)||!near(q.x,q.z))continue;D(b,'#d7b37e',q.x,q.z,.56,.43,.08);for(let i=0;i<3;i++)S(b,'#ddbd88',q.x+(i-1)*.22,.11,q.z,.25,.13,.22);part(b,'star','#fff0ad',q.x,.7+Math.sin(t*2+q.x)*.12,q.z,.17,.17,.17,t)}
+ for(const q of TREASURE_SPOTS){if(final.treasures.includes(q.id)||!near(q.x,q.z))continue;D(b,'#d7b37e',q.x,q.z,.56,.43,.08);for(let i=0;i<3;i++)S(b,'#ddbd88',q.x+(i-1)*.22,.11,q.z,.25,.13,.22);B(b,'#bf8d5d',q.x,.23,q.z,.31,.14,.22);S(b,'#e7b973',q.x,.36,q.z,.33,.14,.23);for(const side of [-1,1])B(b,'#f1d283',q.x+side*.20,.29,q.z,.026,.19,.24);B(b,'#fff0ac',q.x,.29,q.z+.23,.065,.08,.02);part(b,'star','#fff0ad',q.x,.7+Math.sin(t*2+q.x)*.12,q.z,.17,.17,.17,t)}
  if(secretOpen(final)&&near(SECRET.x,SECRET.z)){D(b,'#c9acdf',SECRET.x,SECRET.z,.65,.62,.055);for(let i=0;i<5;i++){let a=i*Math.PI/4;S(b,'#b8a2d8',SECRET.x+Math.cos(a)*.8,.55+Math.sin(a)*.7,SECRET.z,.25,.40,.26)}part(b,'star','#fff0be',SECRET.x,1.5+Math.sin(t*2)*.12,SECRET.z,.2,.2,.2,t)}
  if(near(WATERFALL.x,WATERFALL.z)){const {x,z}=WATERFALL;for(let i=0;i<8;i++){let y=2.4-((t*.8+i*.15)%1)*2.25;S(b,i%2?'#b4edf0':'#e5f9ed',x+(i%3-1)*.28,y,z-.4,.16,.33,.13);D(b,'#d3f5ee',x+Math.sin(i)*.8,z+.55+Math.cos(i)*.6,.14,.10,.075)}}
  // Fireflies at evening and a few falling leaves; anchored to the landscape.

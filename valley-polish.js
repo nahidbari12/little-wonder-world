@@ -1,0 +1,109 @@
+// Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
+import {part,group,clamp} from './valley-engine.js?v=56';
+import {LOCATIONS,flower,butterflyModel} from './valley-art.js?v=56';
+import {DUCK_POND} from './valley-farm.js?v=56';
+import {gullModel} from './valley-animals.js?v=56';
+import {coastX} from './valley-layout.js?v=56';
+const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+export const POLISH_KEY='wonder-valley-storybook-v1';
+export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
+export function normalizePolish(raw={}){return {animals:ANIMAL_STICKERS.filter(q=>Array.isArray(raw?.animals)&&raw.animals.includes(q.id)).map(q=>q.id),cycle:raw?.cycle!==false}}
+export function discoverAnimal(state,id){if(!ANIMAL_STICKERS.some(q=>q.id===id)||state.animals.includes(id))return false;state.animals.push(id);return true}
+export function district(x,z){return LOCATIONS.reduce((a,q)=>dist({x,z},q)<dist({x,z},a)?q:a,LOCATIONS[0]).id}
+export const zoneSound=id=>id==='beach'?'coast':id==='farm'?'farm':'woods';
+export const zoneMusic=id=>({forest:'woods',grove:'woods',hill:'woods',beach:'coast',pond:'coast',farm:'farm',garden:'farm',meadow:'farm',play:'play',track:'play'})[id]||'home';
+export function daylightAt(seconds){ // Eight-minute, softly blended storybook day cycle.
+ const p=((seconds%480)+480)%480;
+ const dusk=smooth((p-270)/55),dawn=smooth((p-410)/55);
+ return {night:.68*dusk*(1-dawn),sunset:Math.max(Math.sin(Math.PI*smooth((p-248)/90)),Math.sin(Math.PI*smooth((p-385)/90)))};
+}
+export function idleGesture(t,seed=0){const v=((t+seed)%13+13)%13;return {wave:v>8&&v<10?Math.sin((v-8)*Math.PI/2)*(.60+.15*Math.sin(v*12)):0,look:Math.sin(t*.75+seed)*.09,stretch:v>3&&v<5?Math.sin((v-3)*Math.PI/2):0}}
+export function petIdle(t,seed=0){const p=((t+seed)%17+17)%17;return p>11&&p<15?'sleep':p>6&&p<8?'stretch':p>2&&p<4?'curious':''}
+export function animalActivity(a,t){const p=((t+(a.memberIndex||0)*3.7+(a.speciesIndex||0)*1.2)%11+11)%11;return {dip:!a.walk&&(a.kind||a.id)==='duck'?smooth((p-5)/.65)*(1-smooth((p-6.6)/.65)):0,alert:!a.walk?Math.sin(t*1.25+(a.memberIndex||0))*.10:0}}
+export function labelSlots(items,width,height){const taken=[];return items.slice().sort((a,b)=>a.distance-b.distance).filter(q=>{const w=Math.min(170,Math.max(72,26+q.name.length*7.8))/width,h=40/height;if(taken.some(p=>Math.abs(p.x-q.x)<(p.w+w)/2+.012&&Math.abs(p.y-q.y)<(p.h+h)/2+.008))return false;taken.push({...q,w,h});return true}).map(q=>q.id)}
+export function markWind(b,center,start,strength){for(const [k,items] of Object.entries(b))for(let i=start[k]||0;i<items.length;i++){const item=items[i];if(k==='shadow'||k==='ground'||k==='terrain')continue;item.wind={x:item.m[12],z:item.m[14],cx:center.x,cz:center.z,strength}}}
+export const windSnapshot=b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.length]));
+export function prepareWind(b){return Object.values(b).flat().filter(q=>q.wind)}
+export function swayWind(items,t,player){for(const q of items){const w=q.wind;const close=Math.abs(w.cx-player.x)<28&&Math.abs(w.cz-player.z)<28;if(close){q.m[12]=w.x+Math.sin(t*1.1+w.cx*.31+w.cz*.17)*w.strength;q.m[14]=w.z+Math.cos(t*.83+w.cz*.22)*w.strength*.55;w.active=true}else if(w.active){q.m[12]=w.x;q.m[14]=w.z;w.active=false}}}
+const P=(b,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0,p=null,mesh='sphere')=>part(b,mesh,c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
+const colors=['#f3b1c7','#f5d68d','#c4afea','#f8edc9','#9edacb'];
+// Fixed district-specific flower beds, reeds, clover, pebbles and woodland mushrooms.
+// Only place on clear ground outside player-built home plot and existing obstacles.
+export function makeStorybookGarden(blocked){
+ const patches=[];
+ for(const [i,q] of LOCATIONS.entries()){
+  for(let j=0;j<14;j++){const a=j*2.399963+i*.68,r=4.7+(j%4)*2.25,x=q.x+Math.sin(a)*r,z=q.z+Math.cos(a)*r;
+   if(x<coastX(z)+1.5||x>=-35&&x<=-15&&z>=11&&z<=28||blocked(x,z,.72))continue;
+   patches.push({x,z,id:q.id,seed:i*19+j});
+  }
+ }
+ return patches;
+}
+export function drawStorybook(b,t,player,patches,quality=1){
+ const near=(q,r)=>dist(q,player)<r;
+ const visible=patches.filter(q=>near(q,17)).sort((a,b)=>dist(a,player)-dist(b,player)).slice(0,quality<.8?8:14);
+ for(const q of visible){
+  const {x,z,seed}=q,coast=q.id==='beach',forest=['forest','grove','hill'].includes(q.id);
+  if(coast){for(let i=0;i<3;i++)P(b,i%2?'#e4caa5':'#f8ede0',x+Math.sin(seed+i)*.36,.06,z+Math.cos(i)*.38,.15,.06,.09,seed+i);continue}
+  if(forest){for(let i=0;i<3;i++){let a=i*2.4+seed,xx=x+Math.cos(a)*.48,zz=z+Math.sin(a)*.48,h=.16+i*.06;P(b,'#f0dbbb',xx,h/2,zz,.042,h/2,.042,0,0,0,null,'cylinder');P(b,i%2?'#d89bb5':'#d3af8c',xx,h,zz,.145,.08,.145);P(b,'#fff0d1',xx-.04,h+.06,zz+.03,.03,.018,.03)}}
+  for(let i=0;i<3;i++){const a=i*2.4+seed,xx=x+Math.sin(a)*.34,zz=z+Math.cos(a)*.34,h=.20+(i%2)*.10,g=group(null,xx,0,zz,0,Math.sin(t*1.2+seed)*.13,Math.sin(t*1.4+i)*.14);P(b,'#78ad77',0,h/2,0,.018,h/2,.018,0,0,0,g,'cylinder');P(b,'#8dc28a',.065,h*.47,0,.092,.027,.046,0,0,.45,g);flower(b,g,0,h,0,colors[(seed+i)%colors.length],.105)}
+  if(seed%4===0){const u=((t*.13+seed*.19)%1+1)%1,land=smooth((u-.50)/.12)*(1-smooth((u-.85)/.12)),a=t*.9+seed;butterflyModel(b,x+Math.cos(a)*.75*(1-land),.33+(1-land)*(.6+.16*Math.sin(a)),z+Math.sin(a)*.75*(1-land),a,colors[seed%5],lerpTime(t,seed,land),.29,seed)}
+ }
+ // Clouds and small birds are anchored to streamed world cells, not the camera.
+ const cx=Math.floor(player.x/32),cz=Math.floor(player.z/32);
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const seed=(cx+i)*31+(cz+j)*57,x=(cx+i)*32+16+Math.sin(seed)*8+Math.sin(t*.025+seed)*4,z=(cz+j)*32+16+Math.cos(seed)*7;
+  for(let k=0;k<3;k++)P(b,'#fff8e8',x+(k-1)*1.9,12+Math.sin(seed)*1.1+(k===1?.45:0),z,2.2,1.05,1.45);
+ }
+ if(quality>.72&&district(player.x,player.z)!=='beach'){for(let i=0;i<3;i++){const a=t*.24+i*.45,x=cx*32+16+Math.sin(a)*11,z=cz*32+16+Math.cos(a)*11;gullModel(b,x,5.7+i*.38,z,Math.atan2(Math.cos(a),-Math.sin(a)),t,i)}}
+ // Small expanding wakes behind ducks, and ripples in the fishing pond.
+ for(const [p,y] of [[DUCK_POND,.092],[{x:23,z:-12,rx:5,rz:3.5},.066]])if(near(p,23))for(let i=0;i<5;i++){const u=(t*.25+i*.19)%1,a=i*2.4,x=p.x+Math.sin(a)*p.rx*.53,z=p.z+Math.cos(a)*p.rz*.53;for(let j=0;j<5;j++){const ang=a+j*.36;P(b,'#c9efec',x+Math.cos(ang)*(.1+u*.46),y,z+Math.sin(ang)*(.1+u*.46),.095,.004,.023,Math.PI/2-ang,0,0,null,'sphere')}}
+}
+function lerpTime(t,seed,land){return t*(1-land)+(seed*.13+.1)*land}
+// Rails follow the collision-checked journey rather than an unrelated fixed line.
+// Generate near-field segments only; rails are flush with ground and walkable.
+export function railGeometry(r,b){
+ if(!r?.nodes?.length)return;
+ const begin=Math.max(0,r.distance-16),end=Math.min(r.total,r.distance+32);
+ for(let i=1;i<r.nodes.length;i++){
+  const start=r.lengths[i-1],stop=r.lengths[i];if(stop<begin||start>end)continue;
+  const a=r.nodes[i-1],z=r.nodes[i],len=stop-start;if(len<.02)continue;
+  const ux=(z.x-a.x)/len,uz=(z.z-a.z)/len,angle=Math.atan2(ux,uz),lo=Math.max(start,begin),hi=Math.min(stop,end);
+  const point=d=>({x:a.x+ux*(d-start),z:a.z+uz*(d-start)});
+  const mid=point((lo+hi)/2);
+  P(b,'#c9ad86',mid.x,.023,mid.z,1.0,.018,(hi-lo)/2,angle,0,0,null,'box');
+  for(const s of [-1,1])P(b,'#796c70',mid.x+uz*s*.64,.067,mid.z-ux*s*.64,.043,.037,(hi-lo)/2+.035,angle,0,0,null,'box');
+  for(let d=Math.ceil(lo/.56)*.56;d<hi;d+=.56){const p=point(d);P(b,'#9c7861',p.x,.042,p.z,.85,.022,.085,angle,0,0,null,'box')}
+ }
+}
+// A journey can cross a tiny ornamental creek and pass through an open stone
+// tunnel portal on wide, straight, collision-free sections. The tracks remain
+// level; no teleportation or changes to the established rail camera envelope.
+export function chooseRailFeatures(r,blocked){
+ const features=[];if(!r?.nodes?.length)return features;
+ for(let i=1;i<r.nodes.length;i++){
+  const a=r.nodes[i-1],b=r.nodes[i],len=r.lengths[i]-r.lengths[i-1];
+  if(len<14)continue;const ux=(b.x-a.x)/len,uz=(b.z-a.z)/len;
+  for(const fraction of [.35,.65]){
+   const d=r.lengths[i-1]+len*fraction,x=a.x+ux*len*fraction,z=a.z+uz*len*fraction;
+   if(d<8||r.total-d<8||features.some(q=>Math.abs(q.distance-d)<12)||x<coastX(z)+3)continue;
+   if([-3,-1.8,0,1.8,3].some(side=>[-2,0,2].some(forward=>blocked(x+uz*side+ux*forward,z-ux*side+uz*forward,.48))))continue;
+   features.push({kind:features.length?'tunnel':'bridge',x,z,distance:d,face:Math.atan2(ux,uz)});
+   if(features.length>=2)return features;
+  }
+ }return features;
+}
+export function drawRailFeatures(b,r){
+ for(const q of r?.features||[]){if(Math.abs(q.distance-r.distance)>29)continue;const g=group(null,q.x,0,q.z,q.face);
+  if(q.kind==='bridge'){
+   // A shallow decorative creek and low timber deck: passing train stays on the same plane.
+   P(b,'#8bcfd2',0,.025,0,3.0,.01,.78,0,0,0,g,'box');
+   P(b,'#c69b70',0,.034,0,1.03,.015,1.15,0,0,0,g,'box');
+   for(const s of [-1,1]){P(b,'#b18260',s*1.05,.18,0,.065,.10,1.20,0,0,0,g,'box');for(const z of [-1,0,1])P(b,'#e9c59a',s*1.05,.17,z,.08,.17,.08,0,0,0,g,'box')}
+  }else{
+   // Open, rounded stone portal framing a short cut through the woodland.
+   // No roof extending along the route, so the cinematic camera has clear views.
+   for(const side of [-1,1])for(let j=0;j<4;j++)P(b,j%2?'#aca9b3':'#bcb6bf',side*1.65,.36+j*.66,0,.39,.36,.34,0,0,0,g);
+   for(let j=0;j<=8;j++){const a=j*Math.PI/8;P(b,j%2?'#ada9b3':'#c2bbc6',1.65*Math.cos(a),2.38+1.46*Math.sin(a),0,.39,.40,.36,0,0,0,g)}
+  }
+ }
+}

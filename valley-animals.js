@@ -1,6 +1,7 @@
+import {animalActivity} from './valley-polish.js?v=56';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=55';
+import {part,group,shade,clamp} from './valley-engine.js?v=56';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -53,7 +54,7 @@ function bird(b,p,a,t,phase,walk,duck){
   if(!duck){const q=stride(phase,s,true,walk,.13);rod(b,p,'#ce9146',[s*.13,.30,.05],[s*.13,.105+q.lift,.08+q.dz],.035);for(let j=-1;j<=1;j++)S(b,p,'#d99746',s*.13+j*.055,.058+q.lift,.17+q.dz,.033,.037,.12,j*.25)}
  }
  for(let j=-1;j<=1;j++)S(b,p,shade(body,.91),j*.09,.51,-.56,.095,.105,.25,0,duck?.28:.66,j*.18);
- const neck=group(p,0,.51,.25,0,Math.sin(t*1.8)*.035+(a.grazing||0)*(duck?.035:.25));
+ const neck=group(p,0,.51,.25,0,Math.sin(t*1.8)*.035+(a.grazing||0)*(duck?.035:.25)+(a.dip||0)*.76);
  S(b,neck,headCol,0,.10,.03,.23,.24,.24);
  if(mallard)S(b,neck,'#fff1e5',0,.031,.02,.209,.045,.214);
  const h=group(neck,0,.29,.11,0,-.17+Math.sin(t*2)*.04,Math.sin(t*1.3)*.04);
@@ -94,7 +95,7 @@ function mammal(b,p,a,t,phase,walk,kind){
  const neck=group(p,0,horse?.86:deer?.77:.73,.32,0,(a.grazing||0)*(horse?.38:deer?.22:.20)+Math.sin(t*1.7)*.035);
  const hy=horse?.49:deer?.39:sheep?.25:.22,hz=horse?.22:deer?.21:.19;
  S(b,neck,col,0,hy*.56,.064,horse?.22:deer?.18:.28,horse?.44:deer?.36:.28,horse?.26:.28,0,-.26);
- const h=group(neck,0,hy,hz,Math.sin(t*.85)*.065,-.13,Math.sin(t*1.34)*.045);
+ const h=group(neck,0,hy,hz,Math.sin(t*.85)*.065+(a.alert||0),-.13,Math.sin(t*1.34)*.045);
  const headRx=horse?.34:deer?.34:sheep?.37:pig?.41:.43,headRy=horse?.36:deer?.32:sheep?.34:.36,headRz=horse?.34:deer?.30:.35;
  S(b,h,sheep?'#d7c3ad':col,0,0,0,headRx,headRy,headRz,0,horse?.13:0);
  if(horse||deer){
@@ -141,8 +142,8 @@ function smallMammal(b,p,a,t,phase,walk,squirrel){
  if(!squirrel)for(const s of [-1,1])for(let j=0;j<2;j++)rod(b,h,'#9c8b81',[s*.15,-.126,.26],[s*.28,-.106-j*.052,.266],.006,'sphere');
 }
 export function animalModel(b,a,t){
- const kind=a.kind||a.id,walk=a.walk||0,phase=a.gaitPhase??((t*.8)%1),isDuck=kind==='duck',small=kind==='rabbit'||kind==='squirrel';
- const lift=isDuck?.015*Math.sin(t*2.8):Math.abs(Math.sin(phase*TAU))*walk*(kind==='rabbit'?.045:.018),base=group(null,a.x,(a.y||0)+lift-(isDuck?.09:0),a.z,a.face||0,0,isDuck?Math.sin(t*2.5)*.045:0,a.scale||1);
+ a={...a,...animalActivity(a,t)};const kind=a.kind||a.id,walk=a.walk||0,phase=a.gaitPhase??((t*.8)%1),isDuck=kind==='duck',small=kind==='rabbit'||kind==='squirrel';
+ const lift=isDuck?.015*Math.sin(t*2.8):Math.abs(Math.sin(phase*Math.PI))*walk*(kind==='rabbit'?.145:.018),base=group(null,a.x,(a.y||0)+lift-(isDuck?.09:0),a.z,a.face||0,0,isDuck?Math.sin(t*2.5)*.045:0,a.scale||1);
  if(!a.saddle)part(b,'shadow',[.18,.30,.22,.23],a.x,isDuck?.094:.069,a.z,a.r||.55,.01,(a.r||.55)*.78);
  if(kind==='chicken'||isDuck)bird(b,base,a,t,phase,walk,isDuck);
  else if(small)smallMammal(b,base,a,t,phase,walk,kind==='squirrel');

@@ -1,12 +1,12 @@
-import {animalModel} from './valley-animals.js?v=55';
-import {FOREST_SHIFT} from './valley-layout.js?v=55';
-import {makeBarnRoom} from './valley-farm.js?v=55';
-import {makeCloudGarden} from './wonder-story.js?v=55';
+import {animalModel} from './valley-animals.js?v=56';
+import {FOREST_SHIFT} from './valley-layout.js?v=56';
+import {makeBarnRoom} from './valley-farm.js?v=56';
+import {makeCloudGarden} from './wonder-story.js?v=56';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=55';
-import {rect,circle,makeCollision} from './valley-physics.js?v=55';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=55';
-import {makeIsland,drawIsland} from './valley-life.js?v=55';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=56';
+import {rect,circle,makeCollision} from './valley-physics.js?v=56';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=56';
+import {makeIsland,drawIsland} from './valley-life.js?v=56';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -151,10 +151,10 @@ export function makeRoom(id,decor={}){
  }
  return {b,colliders,acts};
 }
-export function vehicleMesh(b,id,x,y,z,angle,t,walk){
+export function vehicleMesh(b,id,x,y,z,angle,t,walk,gaitPhase=(t*2)%1){
  if(id==='walk'||id==='swim')return;
  const p=group(null,x,y,z,angle),P=(m,c,X,Y,Z,a,h,d,r=0,pitch=0,roll=0)=>part(b,m,c,X,Y,Z,a,h,d,r,pitch,roll,p);
- if(id==='pony'){animalModel(b,{kind:'pony',x,y,z,face:angle,walk,gaitPhase:(t*2)%1,saddle:true,scale:.92},t);return}
+ if(id==='pony'){animalModel(b,{kind:'pony',x,y,z,face:angle,walk,gaitPhase,saddle:true,scale:.92},t);return}
  if(id==='boat'){P('silk','#d4a87b',0,.10,0,.65,.23,1.13);P('silk','#fff0d8',0,.29,0,.62,.08,1.03);P('box','#e5c09a',0,.37,.1,.51,.06,.25);P('cylinder','#e0bf91',.50,.59,.05,.035,.35,.035,0,0,.25);P('silk','#c2a2e6',.66,.88,.05,.07,.27,.23,0,0,.25);return}
  if(id==='cart'){P('box','#b5d9d1',0,.28,0,.57,.20,.78);P('silk','#f3d9be',0,.58,-.22,.52,.19,.35);P('box','#8dbab9',0,.61,.50,.51,.29,.15);for(let side of [-1,1]){for(let z of [-.58,.58])P('silk','#65596b',side*.58,.23,z,.13,.24,.24);P('box','#eadbc4',side*.52,.89,-.53,.04,.55,.045)}P('box','#e5b8db',0,1.45,0,.67,.06,.85);P('silk','#efcf9a',0,.9,.44,.22,.06,.20);return}
  if(id==='train')return;
