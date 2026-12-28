@@ -1,7 +1,7 @@
 // A camera director for the steam railway. Frame the actual vehicle rather than
 // the player pivot, with dolly tracking in moving train space, not world lag.
-import {clamp,angleLerp,lookAt,perspective,mul,transform} from './valley-engine.js?v=63';
-import {trainPoint,passengerPose} from './valley-train.js?v=63';
+import {clamp,angleLerp,lookAt,perspective,mul,transform} from './valley-engine.js?v=64';
+import {trainPoint,passengerPose} from './valley-train.js?v=64';
 const PI=Math.PI, dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 const delta=(a,b)=>a.map((v,i)=>v-b[i]);
 const at=(r,x,y,z)=>{const p=trainPoint(r,x,z);return [p.x,y,p.z]};
@@ -52,14 +52,14 @@ export function directTrainCamera(r,state,dt,{aspect=1,top=.24,bottom=.84,hasFri
  const center=at(r,0,1.64,1.11),points=trainFramingPoints(r,hasFriend);
  // Board/arrival: slightly wider profile. Travel: front-three-quarter tracking,
  // with the character's face and the smoke stack both visible.
- const desired=r.face+(r.phase==='travel'?.92:1.04);
+ const desired=r.face+(r.phase==='travel'||r.phase==='brake'?.92:1.04);
  const az=state.az===undefined?desired:angleLerp(state.az,desired,1-Math.exp(-dt*3.0));
  const idealPitch=portrait?.38:.35,pitch=state.elev===undefined?idealPitch:state.elev+(idealPitch-state.elev)*(1-Math.exp(-dt*2.5)), fov=portrait?PI/3.02:PI/3.30;
  // If the needed distance grows on a turn, expand immediately to prevent
  // clipping; ease inward slowly. Translation stays locked to the train.
- const check=shot=>!cameraBlocked(...shot.eye,.30)&&lineVisible(at(r,0,1.59,.72),shot.eye,cameraBlocked)&&lineVisible(at(r,0,1.52,2.72),shot.eye,cameraBlocked);
+ const check=shot=>!cameraBlocked(...shot.eye,.30);
  let shot=null;
- const candidates=[[0,pitch],[0,pitch+.18],[0,pitch+.36],[.36,pitch+.12],[-.36,pitch+.12],[.72,pitch+.20],[-.72,pitch+.20],[0,pitch+.60],[1.3,pitch+.4],[-1.3,pitch+.4],[0,1.29]];
+ const candidates=[[0,pitch],[0,pitch+.10],[0,pitch+.18],[0,pitch+.36],[.36,pitch+.12],[-.36,pitch+.12],[.72,pitch+.20],[-.72,pitch+.20],[0,pitch+.60],[1.3,pitch+.4],[-1.3,pitch+.4],[0,1.29]];
  for(const [offset,elev] of candidates){
   const a=az+offset,e=clamp(elev,.29,1.35),needed=fitted(points,center,a,e,aspect,fov,rect);
   const d=state.distance===undefined?needed.distance:Math.max(needed.distance,state.distance+(needed.distance-state.distance)*(1-Math.exp(-dt*2.6)));
@@ -70,4 +70,12 @@ export function directTrainCamera(r,state,dt,{aspect=1,top=.24,bottom=.84,hasFri
  // obstructed or close-in view. Neither mode uses world-space lerp lag.
  if(!shot)shot=fitted(points,center,az,1.30,aspect,fov,rect,Math.max(17,state.distance||0));
  state.az=shot.az;state.elev=shot.elev;state.distance=shot.distance;return shot;
+}
+
+// Interpolate a camera as an orbit rather than taking a straight line through
+// the character. Eased FOV, target and radius have zero velocity at either end.
+export function blendRailShot(from,to,progress){
+ const u=clamp(progress,0,1),w=u*u*(3-2*u),mix=(a,b)=>a+(b-a)*w,offset=q=>q.eye.map((v,i)=>v-q.target[i]),a=offset(from),b=offset(to);
+ const az=angleLerp(Math.atan2(a[0],a[2]),Math.atan2(b[0],b[2]),w),el=mix(Math.atan2(a[1],Math.hypot(a[0],a[2])),Math.atan2(b[1],Math.hypot(b[0],b[2]))),radius=mix(Math.hypot(...a),Math.hypot(...b)),target=from.target.map((v,i)=>mix(v,to.target[i]));
+ return {target,eye:[target[0]+Math.sin(az)*Math.cos(el)*radius,target[1]+Math.sin(el)*radius,target[2]+Math.cos(az)*Math.cos(el)*radius],fov:mix(from.fov,to.fov)};
 }

@@ -1,21 +1,21 @@
-import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=63';
-import {directTrainCamera,trainFramingPoints} from './valley-train-camera.js?v=63';
-import {planTrain,makeTrain,stepTrain,trainExit,passengerPose,drawSteamTrain} from './valley-train.js?v=63';
-import {animalModel} from './valley-animals.js?v=63';
-import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=63';
-import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=63';
-import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=63';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=63';
-import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=63';
-import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=63';
-import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=63';
+import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=64';
+import {directTrainCamera,trainFramingPoints,blendRailShot} from './valley-train-camera.js?v=64';
+import {planTrain,makeTrain,stepTrain,trainExit,requestTrainStop,passengerPose,drawSteamTrain} from './valley-train.js?v=64';
+import {animalModel} from './valley-animals.js?v=64';
+import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=64';
+import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=64';
+import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=64';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=64';
+import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=64';
+import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=64';
+import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=64';
 import {AVATAR_KEY,BOY_KEY,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=63';
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=63';
-import {batch,part,createRenderer,clamp,lerp,angleLerp,prepareScenery,hiddenScenery} from './valley-engine.js?v=63';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=63';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=63';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=63';
+import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=64';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=64';
+import {batch,part,createRenderer,clamp,lerp,angleLerp,prepareScenery,hiddenScenery} from './valley-engine.js?v=64';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=64';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=64';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=64';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -137,12 +137,12 @@ export function mountValley(p,api){
  function buildGeometry(){construction=batch();for(const item of state.builds)buildItem(construction,item);constructionGroups=prepareScenery(construction);constructionDirty=false;collision.setBuilds(state.builds)}
  function moveTo(x,z,wish=null){if(steamRide)return;endFishing();cancelCuddle();pose=null;petActivity=null;const route=routeTo(player,{x,z},blocked);if(!route.length){hint('Try another spot.');return}goal={route,wish};hint(wish?'Let’s go to '+wish+'!':'Let’s explore!')}
  function stop(){cancelCuddle();goal=null;keys.clear();joystick.x=joystick.y=0;joystick.id=null;$('valleyStick').style.transform='translate(-50%,-50%)'}
- function travel(id){endFishing();if(roomId)leaveRoom(false);if(ride!=='walk')dismount();const q=LOCATIONS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.x,q.z);if(id==='beach'){desiredYaw=yaw=Math.PI/2;player.face=-Math.PI/2}player.y=player.vy=0;resetPet();eye=[q.x+Math.sin(yaw)*cameraDist,4.4,q.z+Math.cos(yaw)*cameraDist];target=[q.x,1,q.z];if(!state.visited.includes(id))state.visited.push(id);lastLoc='';hint('Welcome to '+q.name+'!');sound('whoosh');confetti(player.x,player.z,'#d9c5f5',6);mark();save()}
+ function travel(id){railHandoff=railEnter=parkedTrain=null;endFishing();if(roomId)leaveRoom(false);if(ride!=='walk')dismount();const q=LOCATIONS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.x,q.z);if(id==='beach'){desiredYaw=yaw=Math.PI/2;player.face=-Math.PI/2}player.y=player.vy=0;resetPet();eye=[q.x+Math.sin(yaw)*cameraDist,4.4,q.z+Math.cos(yaw)*cameraDist];target=[q.x,1,q.z];if(!state.visited.includes(id))state.visited.push(id);lastLoc='';hint('Welcome to '+q.name+'!');sound('whoosh');confetti(player.x,player.z,'#d9c5f5',6);mark();save()}
  const outdoorBenches=LOCATIONS.filter(q=>['meadow','hill','grove'].includes(q.id)).map(q=>({x:q.x-3,z:q.z+3,yaw:.5})).concat([{x:26,z:-6,yaw:.4}]);
  for(let i=0;i<4;i++){const a=i*TAU/4+.55,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;outdoorBenches.push({x:x+Math.cos(a+.7)*1.2,z:z+Math.sin(a+.7)*1.2,yaw:-a})}
  function getNearest(){
   if(roomId)return scene.acts.filter(q=>dist(player.x,player.z,q.x,q.z)<q.r).sort((a,b)=>dist(player.x,player.z,a.x,a.z)-dist(player.x,player.z,b.x,b.z))[0]||null;
-  if(ride==='train')return {kind:'dismount',label:steamRide?.phase==='exit'?'Getting off':'Stop train',icon:'🚉'};
+  if(ride==='train')return {kind:'dismount',label:steamRide?.phase==='exit'||steamRide?.phase==='brake'?'Getting off':'Stop train',icon:'🚉'};
   if(ride!=='walk'&&ride!=='swim'&&ride!=='boat')return {kind:'dismount',label:'Stop ride',icon:'👟'};
   if(ride==='boat'||ride==='swim')return {kind:'dismount',label:ferryUntil?'Cancel ferry':'Shore',icon:'🏖️'};
   const choices=PORTALS.map(q=>({kind:'portal',x:q.tx,z:q.tz,label:'Enter',icon:q.icon,portal:q,r:2.3}));
@@ -177,17 +177,28 @@ export function mountValley(p,api){
  function showFriends(){choices('👋 Meet the neighbors','Say hello and help your new friends.',VILLAGERS.map(q=>option(q.id,q.icon,q.name,finale.friends.includes(q.id)?'✓ Mission complete':'Little mission')),id=>{const q=VILLAGERS.find(q=>q.id===id);if(q){goStorySpot(q.x,q.z+1.2,'Say hello to '+q.name+'!');showVillager(q)}})}
  function dig(q){if(!q||!digTreasure(finale,q.id))return;stop();pose={type:'dig',start:performance.now(),until:performance.now()+1100};reward(2);cheer('You found the '+q.name+'! '+finale.treasures.length+' / '+TREASURE_SPOTS.length,q.x,q.z);mark();save();if(secretOpen(finale)&&finale.treasures.length===3)speak('A secret crystal grotto has opened in the woods!')}
  function showTreasureHunt(){choices('🗺️ Treasure hunt','Find three treasures to unlock a secret grotto.',TREASURE_SPOTS.map(q=>option(q.id,q.icon,q.name,finale.treasures.includes(q.id)?'✓ Found':'Look for a sparkly mound')).concat(option('secret','💎','Secret crystal grotto',secretOpen(finale)?'Ready to explore':'Find three treasures')),id=>{if(id==='secret'){if(secretOpen(finale)){goStorySpot(SECRET.x,SECRET.z+1.2,'A hidden passage!');enterRoom('secret')}else showTreasureHunt();return}const q=TREASURE_SPOTS.find(q=>q.id===id);if(q){goStorySpot(q.x,q.z+1.65,'Look for the treasure mound.');if(!finale.treasures.includes(id))moveTo(q.x,q.z,q.name)}})}
- let steamRide=null,railDestination=null,trainCamera={};
+ let steamRide=null,railDestination=null,trainCamera={},railEnter=null,railHandoff=null,parkedTrain=null,renderedFov=Math.PI/3;
  function showTrain(){if(roomId)leaveRoom(false);if(build)endBuild();choices('🚂 Rainbow railway','Choose a station. Take a little steam train with your pets.',LOCATIONS.map(q=>option(q.id,'🚉',q.name,'Ride to this station',q.color)),id=>{
   const q=LOCATIONS.find(q=>q.id===id);if(!q)return;if(ride!=='walk')dismount();stop();
   const dest=stationFor(q),plan=planTrain(player,{x:dest.x,z:dest.z+3.4},blocked);
   if(!plan){hint('Try boarding from another spot.');return}
   resetJump(motion);player.y=player.vy=0;carryPet=false;pose=null;petActivity=null;ride='train';
-  steamRide=makeTrain(plan,player,petPlayer,friendBody,q);steamRide.features=chooseRailFeatures(steamRide,blocked);trainCamera={};player.x=steamRide.x;player.z=steamRide.z;player.face=steamRide.face;
+  steamRide=makeTrain(plan,player,petPlayer,friendBody,q);steamRide.features=chooseRailFeatures(steamRide,blocked);trainCamera={};railHandoff=null;parkedTrain=null;railEnter={eye:[...eye],target:[...target],fov:renderedFov,elapsed:0};
   expansion.rides++;life.train++;hint('All aboard for '+q.name+'!');speak('All aboard!');sound('whistle');mark();save()
  })}
- function finishSteamRide(){const r=steamRide;if(!r)return;const arrived=r.arrived,destination=r.destination;const exit=r.exit||r.origins[0];steamRide=null;dismount();relocate(player,exit.x,exit.z);resetPet();mark();save();if(arrived)cheer('Welcome to '+destination.name+' station!');else hint('Time to explore!')}
- function stopSteamRide(){if(!steamRide)return;if(steamRide.phase==='board'){steamRide.exit=steamRide.origins[0];finishSteamRide();return}if(steamRide.phase==='travel'){trainExit(steamRide,blocked);hint('Time to hop off!')}}
+ function finishSteamRide(){
+  const r=steamRide;if(!r)return;const arrived=r.arrived,destination=r.destination,child=passengerPose(r,0),kitty=passengerPose(r,1),friend=passengerPose(r,2);
+  // The final rendered positions become the real walking bodies, not a new
+  // spawn location. Preserve facing and hand the camera off from its last shot.
+  parkedTrain=r;railHandoff={eye:[...eye],target:[...target],fov:renderedFov,elapsed:0,x:child.x,z:child.z};railEnter=null;
+  yaw=desiredYaw=Math.atan2(eye[0]-target[0],eye[2]-target[2]);steamRide=null;railDestination=null;railTour=false;ride='walk';goal=null;carryPet=false;
+  Object.assign(player,{x:child.x,z:child.z,y:0,vy:0,face:child.face,walk:0});resetJump(motion);motion.speed=motion.weight=0;
+  Object.assign(petPlayer,{x:kitty.x,z:kitty.z,face:kitty.face,walk:0,gait:makePetGait(),roam:makePetRoam()});
+  Object.assign(friendBody,{x:friend.x,z:friend.z,face:friend.face,walk:0,gait:makePetGait(),roam:makePetRoam()});
+  displayFace=child.face;displayPetFace=kitty.face;petRoute=[];petPlanAt=0;lastWalking=performance.now();lastAct='';
+  mark();save();if(arrived){hint('Welcome to '+destination.name+' station!');sound('chime')}else hint('Time to explore!');
+ }
+ function stopSteamRide(){if(!steamRide)return;requestTrainStop(steamRide,blocked);hint('Time to hop off!')}
  let photos=normalizePhotos(get(PHOTO_KEY,[])),photoPending=false;
  function takePhoto(){closeMenu();closeModal();if(photos.length>=8){showScrapbook();hint('Your scrapbook is full.');return}photoPending=true;hint('Smile!');sound('pop')}
  function savePhoto(){if(!photoPending)return;photoPending=false;try{const c=document.createElement('canvas');const scale=Math.min(1,800/Math.max(canvas.width,canvas.height));c.width=Math.max(1,Math.round(canvas.width*scale));c.height=Math.max(1,Math.round(canvas.height*scale));c.getContext('2d').drawImage(canvas,0,0,c.width,c.height);const image=c.toDataURL('image/jpeg',.78),name=roomId?ROOMS[roomId].name:$('valleyLoc').textContent;const next=normalizePhotos([{image,name},...photos]);if(next.length<=photos.length||put(PHOTO_KEY,next)===false){toast('Not enough device storage for another photo.');return}photos=next;sound('chime');hint('Saved to your scrapbook!');showScrapbook()}catch{toast('Photo could not be saved on this device.')}}
@@ -208,7 +219,7 @@ export function mountValley(p,api){
  function updatePetActivity(now,dt){if(carryPet||ride==='boat'||ride==='swim'){petPlayer.x=player.x;petPlayer.z=player.z;petPlayer.walk=0;return true}const a=petActivity;if(!a)return false;const elapsed=now-a.start,goal=a.phase?a.home:a.target,d=dist(petPlayer.x,petPlayer.z,goal.x,goal.z);if(d>.13&&elapsed<5500){const route=clearLine(petPlayer,goal,petBlocked,PET_RADIUS)?[goal]:routeTo(petPlayer,goal,petBlocked,PET_RADIUS),q=route[0];if(q){const l=dist(petPlayer.x,petPlayer.z,q.x,q.z)||1;moveBody(petPlayer,(q.x-petPlayer.x)/l*Math.min(l,dt*4),(q.z-petPlayer.z)/l*Math.min(l,dt*4),petBlocked,PET_RADIUS);petPlayer.face=Math.atan2(q.x-petPlayer.x,q.z-petPlayer.z);petPlayer.walk=.85}}else{petPlayer.walk=0;petPlayer.face=Math.atan2(player.x-petPlayer.x,player.z-petPlayer.z);if(a.type==='fetch'&&!a.phase){a.phase=1;petPlayer.happy=now+900;sound('pop')}if(a.type==='trick')petPlayer.happy=now+350}
  if(elapsed>(a.type==='sleep'?7000:4800)){petActivity=null;petPlayer.happy=now+600;cheer(a.type==='fetch'?'Great fetch!':'Look at your happy pet!',petPlayer.x,petPlayer.z)}return true}
  function drawPetProps(b,t){if(!petActivity)return;const a=petActivity,x=a.type==='fetch'&&!a.phase?a.target.x:petPlayer.x,z=a.type==='fetch'&&!a.phase?a.target.z:petPlayer.z;if(a.type==='fetch')part(b,'silk','#f1b3cb',x,.15,z,.13,.13,.13);if(a.type==='feed'){part(b,'cylinder','#acd9cf',x+.35,.06,z,.23,.06,.23);for(let i=0;i<5;i++)part(b,'silk','#dbb184',x+.35+Math.sin(i)*.12,.14,z+Math.cos(i)*.12,.045,.045,.045)}if(a.type==='wash')for(let i=0;i<10;i++)part(b,'silk','#d4f1f1',x+Math.sin(t*2+i)*.4,.1+((t*.5+i*.17)%1.2),z+Math.cos(i)*.27,.07,.07,.07);if(a.type==='sleep'){part(b,'disc','#dfb8e5',x,.07,z,.60,.01,.45);for(let i=0;i<3;i++)part(b,'star','#f4d99a',x+.16*i,1+((t*.3+i*.3)%1),z,.08,.08,.08)}}
- function dismount(){if(ride==='walk')return;steamRide=null;railDestination=null;railTour=false;ferryUntil=0;goal=null;const water=ride==='boat'||ride==='swim';ride='walk';collision=roomId?roomCollision(scene):outdoorCollision;if(water){relocate(player,21,-6.6);player.y=player.vy=0}carryPet=false;resetPet();hint('Time to walk!');lastAct='';mark();save()}
+ function dismount(){if(ride==='walk')return;steamRide=null;railHandoff=railEnter=null;railDestination=null;railTour=false;ferryUntil=0;goal=null;const water=ride==='boat'||ride==='swim';ride='walk';collision=roomId?roomCollision(scene):outdoorCollision;if(water){relocate(player,21,-6.6);player.y=player.vy=0}carryPet=false;resetPet();hint('Time to walk!');lastAct='';mark();save()}
   function snapView(){const desired=[player.x+Math.sin(yaw)*cameraDist,5.6,player.z+Math.cos(yaw)*cameraDist];eye=stableCamera([player.x,1.45,player.z],desired,collision.cameraBlocked);target=[player.x,1.12,player.z]}
  function startTrackRace(){if(roomId)leaveRoom(false);if(build)endBuild();if(ride!=='walk')dismount();stop();relocate(player,TRACK.x,TRACK.z);mark();save(true);openGame('race','competition')}
  function horseRide(){goStorySpot(RIDING.tx,RIDING.tz,'Ride your pony around the paddock!');ride='pony';expansion.rides++;hint('Ride your pony! Use the joystick to steer.');mark();save()}
@@ -382,7 +393,7 @@ export function mountValley(p,api){
   let trainDistance=0;
   if(steamRide&&!modal&&menu.hidden){
    const r=steamRide,prior=r.phase,previous=r.distance;stepTrain(r,dt,blocked);
-   player.x=r.x;player.z=r.z;player.face=r.face;trainDistance=r.distance-previous;
+   const child=passengerPose(r,0);player.x=child.x;player.z=child.z;player.face=child.face;trainDistance=r.distance-previous;
    if(r.phase!==prior){if(r.phase==='travel'){hint('Enjoy the ride to '+r.destination.name+'!');sound('whistle')}else if(r.phase==='exit'){hint('We’ve arrived! Hop off the train.');sound('chime')}}
    if(r.phase==='done')finishSteamRide();else if(trainDistance>0)mark();
   }
@@ -444,7 +455,7 @@ export function mountValley(p,api){
  }
  let lastRender=0,lastQuality=0,frameAverage=16.7,quality=1;let stepTravel=0,chugTravel=0,ponyPhase=0,dayClock=0,sunWarm=0,locationTick=0;
  function draw(now){if(!alive)return;if(document.hidden){last=now;raf=requestAnimationFrame(draw);return}
-  const active=petPlayer.gait.speed>.02||friendBody.gait.speed>.02||!!motion.jump||motion.weight>.06||!!castSession||!!goal||Math.hypot(joystick.x,joystick.y)>.05||keys.size>0||!!pointer?.moved||!!pose||!!cuddleState||photoPending||build||ride!=='walk';
+  const active=petPlayer.gait.speed>.02||friendBody.gait.speed>.02||!!motion.jump||motion.weight>.06||!!castSession||!!goal||Math.hypot(joystick.x,joystick.y)>.05||keys.size>0||!!pointer?.moved||!!pose||!!cuddleState||photoPending||build||ride!=='walk'||!!railHandoff;
   const renderEvery=active?1000/60:modal||!menu.hidden?1000/20:1000/30;
   if(now-lastRender<renderEvery-2){raf=requestAnimationFrame(draw);return}
   const elapsed=now-last;const dt=Math.min(.075,Math.max(.001,elapsed/1000));last=now;lastRender=now;
@@ -453,7 +464,7 @@ export function mountValley(p,api){
   const t=now/1000;update(now,dt);if(!alive)return;const portrait=canvas.clientHeight>canvas.clientWidth*.87,distCam=roomId?(portrait?12:10):build?(portrait?19:20.5):cameraDist+(portrait?1.5:0),height=roomId?7.5:build?19.0:6.4+(portrait?1.1:0);
   let tx=roomId?player.x*.55:build?-25:player.x-Math.sin(yaw)*1.2,tz=roomId?player.z*.40-1:build?19.5:player.z-Math.cos(yaw)*1.2;
   let nextEye=[tx+Math.sin(yaw)*distCam,height,tz+Math.cos(yaw)*distCam];
- let trainFov=null;
+ let trainFov=null;const walkingFov=build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15;
  if(steamRide){
   const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
   if(!trainCamera.viewport||Math.abs(trainCamera.viewport.aspect-aspect)>.001||now-trainCamera.viewport.at>250){
@@ -461,13 +472,16 @@ export function mountValley(p,api){
    trainCamera.viewport={aspect,at:now,top:(hud.bottom-rect.top)/Math.max(1,rect.height),bottom:(controls.top-rect.top)/Math.max(1,rect.height)};
   }
   const shot=directTrainCamera(steamRide,trainCamera,dt,{...trainCamera.viewport,hasFriend:!!life.companion,cameraBlocked:collision.cameraBlocked});
-  eye=shot.eye;target=shot.target;trainFov=shot.fov;
+  if(railEnter)railEnter.elapsed+=dt;const view=railEnter?blendRailShot(railEnter,shot,railEnter.elapsed/1.5):shot;if(railEnter&&railEnter.elapsed>=1.5)railEnter=null;eye=view.eye;target=view.target;trainFov=view.fov;
  }else{
   const origin=[player.x,1.45,player.z];if(!build&&!roomId)nextEye=stableCamera(origin,nextEye,collision.cameraBlocked);
   const nextTarget=castSession?[21.15,.95,-9.12]:[tx,build?0:1.12+player.y*.13,tz];if(castSession)nextEye=stableCamera([player.x,1.45,player.z],[25.2,3.5,-6.55],collision.cameraBlocked);
-  if(!build&&!roomId)eye=followCamera(origin,eye,nextEye,collision.cameraBlocked,dt);
+  if(railHandoff&&!roomId&&!build){
+   railHandoff.elapsed+=dt;const dx=player.x-railHandoff.x,dz=player.z-railHandoff.z,offset=v=>[v[0]+dx,v[1],v[2]+dz],view=blendRailShot({eye:offset(railHandoff.eye),target:offset(railHandoff.target),fov:railHandoff.fov},{eye:nextEye,target:nextTarget,fov:walkingFov},railHandoff.elapsed/1.65);
+   eye=view.eye;target=view.target;trainFov=view.fov;if(railHandoff.elapsed>=1.65)railHandoff=null;
+  }else if(!build&&!roomId)eye=followCamera(origin,eye,nextEye,collision.cameraBlocked,dt);
   else eye=eye.map((v,i)=>lerp(v,nextEye[i],1-Math.exp(-dt*(i===1?3.4:5.2))));
-  target=target.map((v,i)=>lerp(v,nextTarget[i],1-Math.exp(-dt*5.2)));
+  if(!railHandoff)target=target.map((v,i)=>lerp(v,nextTarget[i],1-Math.exp(-dt*5.2)));
  }
 
   if(!roomId&&constructionDirty)buildGeometry();const dyn=batch();if(!roomId){swayWind(windItems,t,player);drawStorybook(dyn,t,player,storybookPatches,quality);for(const k of Object.keys(dyn))dyn[k].push(...construction[k]);drawStory(dyn,t,story);drawFarm(dyn,t,player,farmHappy,farmHerd,farm);drawForest(dyn,t,player,forest,woodland);drawBeach(dyn,t,player,forest,beachHerd);drawFinale(dyn,t,player,finale,night,expansion.season);dynamicWorld(dyn,state,t,castSession?{stage:0}:fish,particles,life.seed.map((id,i)=>({...seedById(id),progress:cropProgress(life,i)})));drawLife(dyn,t,life,player,Object.fromEntries(Object.entries(activeLife).map(([k,v])=>[k,v>now])));for(const item of state.builds){if(item.type!=='door'||dist(item.x,item.z,player.x,player.z)>15)continue;const a=item.rotation||0,open=dist(item.x,item.z,player.x,player.z)<2.1?Math.PI*.47:0;const hingeX=item.x-Math.cos(a)*.43,hingeZ=item.z+Math.sin(a)*.43;part(dyn,'box','#c29b71',hingeX+Math.cos(a+open)*.42,item.y+.60,hingeZ-Math.sin(a+open)*.42,.42,.58,.035,a+open);part(dyn,'silk','#f4d18b',hingeX+Math.cos(a+open)*.70,item.y+.64,hingeZ-Math.sin(a+open)*.70,.04,.04,.05)}atmosphere(dyn,t,expansion,player);drawBow(dyn,t,eye,target,life.birdhouse,activeLife.bowFeed>now);
@@ -475,6 +489,7 @@ export function mountValley(p,api){
  for(let i=0;i<2;i++){const a=t*.20+i*Math.PI,x=9+Math.sin(a)*2.4,z=-1+Math.cos(a)*1.4;if(dist(player.x,player.z,x,z)<20&&!outdoorCollision.blocked(x,z,.32))avatar(dyn,x,0,z,Math.atan2(Math.cos(a)*2.4,-Math.sin(a)*1.4),{skin:i+1,hair:i+2,hairColor:i+1,outfit:6+i,shoes:2,accessory:3},t+i,.48)}
  if(dist(player.x,player.z,2.4,5.2)<18)avatar(dyn,2.4,0,5.2,Math.atan2(player.x-2.4,player.z-5.2),{skin:1,hair:3,hairColor:1,outfit:4,shoes:2,accessory:3},t*.78,0);
  }else{roomAnimation(dyn,roomId,t,Math.max(0,roomDone-now),life);for(const a of particles)part(dyn,'star',a.col,a.x,a.y,a.z,a.size,a.size,a.size,a.spin+t*2)}
+ if(parkedTrain&&!roomId&&!steamRide){if(dist(player.x,player.z,parkedTrain.x,parkedTrain.z)>19)parkedTrain=null;else{drawRailFeatures(dyn,parkedTrain);railGeometry(parkedTrain,dyn);drawSteamTrain(dyn,parkedTrain,t)}}
  drawPetProps(dyn,t);
   if(build){for(let x=HOME.minX;x<=HOME.maxX+1;x++)part(dyn,'ground','#e8efcf',x-.5,.065,(HOME.minZ+HOME.maxZ)/2,.018,.007,(HOME.maxZ-HOME.minZ+1)/2);for(let z=HOME.minZ;z<=HOME.maxZ+1;z++)part(dyn,'ground','#e8efcf',(HOME.minX+HOME.maxX)/2,.065,z-.5,(HOME.maxX-HOME.minX+1)/2,.007,.018);part(dyn,'ground',erasing?'#f6b8ba':'#d5b7ee',preview.x,.079,preview.z,.48,.014,.48)}
   const idle=now-lastWalking>650&&!build&&!motion.jump,lookAtCamera=Math.atan2(eye[0]-player.x,eye[2]-player.z),petLook=Math.atan2(eye[0]-petPlayer.x,eye[2]-petPlayer.z),petAngle=Math.atan2(petPlayer.x-player.x,petPlayer.z-player.z),touching=cuddleState?.phase==='touch';
@@ -501,8 +516,8 @@ export function mountValley(p,api){
  }
 
   if(motion.land>0){const u=1-motion.land/.3,ground=(roomId?0:dockHeight(player.x,player.z));for(let i=0;i<7;i++){const a=i/7*TAU,r=.32+u*.38;part(dyn,'shadow',[.98,.91,.77,(1-u)*.20],player.x+Math.cos(a)*r,ground+.042,player.z+Math.sin(a)*r,.11+u*.045,.01,.075+u*.035)}}
-  const hideScenery=steamRide?hiddenScenery([...sceneryGroups,...constructionGroups],eye,[target,...trainFramingPoints(steamRide,!!life.companion)]):null;
-  renderer.render(roomId?scene.b:world.b,dyn,{eye,target,hideScenery,indoor:!!roomId&&roomId!=='island'&&roomId!=='cloud',season:expansion.season,sunset:sunWarm,fov:trainFov??(build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15)},roomId?(life.lights[roomId]===false?.68:0):night);savePhoto();updateWallArt();updateAmbient(now);
+  const hideScenery=steamRide?hiddenScenery([...sceneryGroups,...constructionGroups],eye,[target,...trainFramingPoints(steamRide,!!life.companion)]):railHandoff?hiddenScenery([...sceneryGroups,...constructionGroups],eye,[target,[player.x,1.3,player.z]]):null;renderedFov=trainFov??walkingFov;
+  renderer.render(roomId?scene.b:world.b,dyn,{eye,target,hideScenery,indoor:!!roomId&&roomId!=='island'&&roomId!=='cloud',season:expansion.season,sunset:sunWarm,fov:renderedFov},roomId?(life.lights[roomId]===false?.68:0):night);savePhoto();updateWallArt();updateAmbient(now);
   if(now-lastLabel>(modal||!menu.hidden?300:100)){lastLabel=now;const candidates=[];const hudLimit=Math.min(.42,($("valleyHud").offsetHeight+24)/Math.max(1,canvas.clientHeight));for(const q of labelObjects){if(q.finalAction==='treasure'&&finale.treasures.includes(q.finalId)||q.finalAction==='secret'&&!secretOpen(finale)){q.el.hidden=true;continue}if(q.farmCrop){const growing=farm.cropAt[q.farmCrop]>Date.now();q.el.textContent=q.icon+' '+(growing?'Growing':q.name)}if(q.farmAnimal){const a=farmHerd.find(a=>a.member===q.farmAnimal||a.id===q.farmAnimal);if(a){q.x=q.tx=a.x;q.z=a.z;q.tz=a.az}}const pp=renderer.project(q.x,q.y,q.z),visible=!castSession&&(!q.forestItem||forest.ready[q.forestItem]<=Date.now())&&(!q.storyWood||!story.wood.includes(q.storyWood))&&(!q.egg||!life.eggs.includes(q.egg))&&(!q.butterfly||!life.butterflies.includes(q.butterfly))&&!build&&ride==='walk'&&(!roomId&&!q.room||roomId&&q.room===roomId)&&pp&&pp.x>.07&&pp.x<.93&&pp.y>hudLimit&&pp.y<.84&&dist(q.x,q.z,player.x,player.z)<23&&dist(q.tx,q.tz,player.x,player.z)>2.2;q.el.hidden=!visible;if(visible){q.el.style.left=pp.x*100+'%';q.el.style.top=pp.y*100+'%';candidates.push({id:q,name:q.name||'',x:pp.x,y:pp.y,distance:dist(q.x,q.z,player.x,player.z)})}}const accepted=new Set(labelSlots(candidates,Math.max(1,canvas.clientWidth),Math.max(1,canvas.clientHeight)));for(const q of candidates)q.id.el.hidden=!accepted.has(q.id)}
   if(now-lastMini>180){lastMini=now;drawMap()}if(!loading.hidden){const fs=renderer.faceState('face'+clamp(style.skin|0,0,5)),ps=renderer.faceState('petface'+clamp(pet.animal|0,0,4));if(fs==='ready'&&ps==='ready')loading.hidden=true;else if(fs==='error'||ps==='error'){loading.hidden=true;$('valleyError').hidden=false;$('valleyError').innerHTML='<strong>Character artwork couldn’t load.</strong><p>Reconnect briefly to download your character.</p><button class="primary" id="valleyReloadArt">Try again</button>';$('valleyReloadArt').onclick=()=>openGame('valley')}}raf=requestAnimationFrame(draw)
  }

@@ -1,6 +1,6 @@
 // Original miniature steam railway. Distances in world units, time in seconds.
-import {part,group,clamp,angleLerp} from './valley-engine.js?v=63';
-import {nearestFree,routeTo,clearLine,PLAYER_RADIUS} from './valley-physics.js?v=63';
+import {part,group,clamp,angleLerp} from './valley-engine.js?v=64';
+import {nearestFree,routeTo,clearLine,PLAYER_RADIUS} from './valley-physics.js?v=64';
 export const TRAIN_SPEED=7.0, BOARD_TIME=1.85, EXIT_TIME=1.65;
 const PI=Math.PI,TAU=PI*2;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
@@ -37,22 +37,27 @@ export function trainExit(r,blocked){
  const candidates=[trainPoint(r,-1.25,0),trainPoint(r,1.25,0),{x:r.x,z:r.z}];
  let point=candidates.find(q=>!blocked(q.x,q.z,PLAYER_RADIUS)&&clearLine(r,q,blocked,PLAYER_RADIUS));
  point=point||nearestFree(r.x,r.z,blocked,PLAYER_RADIUS,3)||{x:r.x,z:r.z};
- r.exit=point;r.phase='exit';r.elapsed=0;r.speed=0;
+ r.exit=point;r.landings=[point];for(const side of [1,-1]){const q=trainPoint({...point,face:r.face},side*.65,-.38);r.landings.push(nearestFree(q.x,q.z,blocked,.28,1.5)||point)}r.phase='exit';r.elapsed=0;r.speed=0;
+}
+export function requestTrainStop(r,blocked){
+ if(r.phase==='board'){
+  r.cancelPoses=[0,1,2].map(i=>passengerPose(r,i));r.exit=r.origins[0];r.landings=r.origins;r.phase='exit';r.elapsed=0;r.speed=0;
+ }else if(r.phase==='travel'){r.phase='brake';r.elapsed=0}
 }
 export function stepTrain(r,dt,blocked){
  r.elapsed+=dt;
  if(r.phase==='board'){
   if(r.elapsed>=BOARD_TIME){r.phase='travel';r.elapsed=0}
- }else if(r.phase==='travel'){
+ }else if(r.phase==='travel'||r.phase==='brake'){
   // Gentle launch and braking at each destination; progress is frame-rate independent.
-  const remaining=r.total-r.distance,desired=Math.min(TRAIN_SPEED,Math.sqrt(2*3.4*remaining));
+  const remaining=r.total-r.distance,desired=r.phase==='brake'?0:Math.min(TRAIN_SPEED,Math.sqrt(2*3.4*remaining));
   r.speed+=clamp(desired-r.speed,-3.4*dt,3.4*dt);
   r.distance=Math.min(r.total,r.distance+Math.max(.12,r.speed)*dt);
   const p=sample(r,r.distance);r.x=p.x;r.z=p.z;
   const ahead=sample(r,Math.min(r.total,r.distance+.65));
   const behind=sample(r,Math.max(0,r.distance-.65));
   r.face=angleLerp(r.face,Math.atan2(ahead.x-behind.x,ahead.z-behind.z),1-Math.exp(-dt*6));
-  if(r.total-r.distance<.025){r.arrived=true;trainExit(r,blocked)}
+  if(r.total-r.distance<.025){r.arrived=true;trainExit(r,blocked)}else if(r.phase==='brake'&&r.speed<.02)trainExit(r,blocked)
  }else if(r.phase==='exit'&&r.elapsed>=EXIT_TIME){r.phase='done'}
  return r;
 }
@@ -66,8 +71,9 @@ export function passengerPose(r,index){
   return {x,z,y:base*smooth((u-.26)/.61)+Math.sin(PI*u)*.22,face:angleLerp(Math.atan2(seat.x-origin.x,seat.z-origin.z),r.face,smooth((u-.56)/.44)),walk:u<.68?Math.sin(PI*u/.68):0,sit:smooth((u-.58)/.42)*.76};
  }
  if(r.phase==='exit'||r.phase==='done'){
-  const u=clamp((r.elapsed-(index?index*.12:0))/(EXIT_TIME-(index?index*.12:0)),0,1),v=smooth(u),end=index?{x:r.exit.x+(index===1?.55:-.55),z:r.exit.z+.47}:r.exit;
-  return {x:seat.x+(end.x-seat.x)*v,z:seat.z+(end.z-seat.z)*v,y:base*(1-smooth(u))+.18*Math.sin(PI*u),face:angleLerp(r.face,Math.atan2(end.x-seat.x,end.z-seat.z),smooth(u)),walk:Math.sin(PI*u),sit:.76*(1-smooth(u))};
+  const u=clamp((r.elapsed-(index?index*.12:0))/(EXIT_TIME-(index?index*.12:0)),0,1),v=smooth(u),end=r.landings?.[index]||(index?{x:r.exit.x+(index===1?.55:-.55),z:r.exit.z+.47}:r.exit),start=r.cancelPoses?.[index]||{...seat,y:base,face:r.face,sit:.76};
+  if(u===1)return {...end,y:0,face:Math.atan2(end.x-start.x,end.z-start.z),walk:0,sit:0};
+  return {x:start.x+(end.x-start.x)*v,z:start.z+(end.z-start.z)*v,y:start.y*(1-v)+.18*Math.sin(PI*u),face:angleLerp(start.face,Math.atan2(end.x-start.x,end.z-start.z),v),walk:Math.sin(PI*u),sit:start.sit*(1-v)};
  }
  return {...seat,y:base,face:r.face,walk:0,sit:.76};
 }
