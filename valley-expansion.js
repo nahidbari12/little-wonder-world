@@ -1,12 +1,12 @@
-import {animalModel} from './valley-animals.js?v=58';
-import {FOREST_SHIFT} from './valley-layout.js?v=58';
-import {makeBarnRoom} from './valley-farm.js?v=58';
-import {makeCloudGarden} from './wonder-story.js?v=58';
+import {animalModel} from './valley-animals.js?v=59';
+import {FOREST_SHIFT} from './valley-layout.js?v=59';
+import {makeBarnRoom} from './valley-farm.js?v=59';
+import {makeCloudGarden} from './wonder-story.js?v=59';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=58';
-import {rect,circle,makeCollision} from './valley-physics.js?v=58';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=58';
-import {makeIsland,drawIsland} from './valley-life.js?v=58';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=59';
+import {rect,circle,makeCollision} from './valley-physics.js?v=59';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=59';
+import {makeIsland,drawIsland} from './valley-life.js?v=59';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);

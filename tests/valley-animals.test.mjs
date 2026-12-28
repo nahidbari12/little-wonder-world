@@ -20,3 +20,15 @@ const farmPlayer={x:5,z:27.5+FARM_DZ},herd=makeFarmHerd([]),farm=batch();assert.
 const woods=batch(),woodland=makeWoodland([]);updateWoodland(woodland,[],FOREST,null,.016);drawForest(woods,1,FOREST,normalizeForest(),woodland);check(woods);
 const coast=batch();drawBeach(coast,1,BEACH,normalizeForest(),makeBeach([]));check(coast);
 console.log('PASS: nine distinct land-animal silhouettes, 324 pose/coat variants, crab/gull animation, distance-driven gait, all 14 farm animals, woodland and beach scenes.');
+// Lamb feet are slim, connected to the fleece and rest at ground level.
+const {lambLegPose}=await import('../valley-animals.js?v=59');
+for(let i=0;i<120;i++)for(const side of [-1,1])for(const front of [false,true]){
+ const f=lambLegPose(i/120,side,front,1),rest=lambLegPose(i/120,side,front,0);
+ assert.equal(f.hip[0],f.ankle[0]);assert(f.ankle[1]>=.105&&f.ankle[1]<=.215001);
+ assert(Math.abs(f.ankle[2]-f.hip[2])<=.115001);assert.equal(rest.lift,0);
+ const lower=f.ankle[1];assert(f.hip[1]-lower>.32);
+}
+const lamb=batch();animalModel(lamb,{kind:'sheep',x:0,z:0,walk:0,r:.75},0);
+const hooves=lamb.silk.filter(q=>q.color[0]===128/255&&q.color[1]===108/255);
+assert.equal(hooves.length,12);for(const q of hooves)assert(Math.abs(q.m[13])<.10);
+console.log('PASS: 480 continuous lamb leg poses and 12 compact cloven-hoof components on four feet.');

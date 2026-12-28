@@ -1,7 +1,7 @@
-import {animalActivity} from './valley-polish.js?v=58';
+import {animalActivity} from './valley-polish.js?v=59';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=58';
+import {part,group,shade,clamp} from './valley-engine.js?v=59';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -73,6 +73,44 @@ function cowMarkings(b,p,side,variant){
  for(const [y,z,ry,rz] of [[.74,-.34,.21,.25],[.77,.19,.16,.20],[.54,-.08,.10,.13]]){
   S(b,p,c,side*(.425-(y-.68)**2*.9),y,z,.083,ry,rz,0,0,side*.10);
  }
+}
+// Dedicated lamb silhouette. A single continuous, slim leg reaches into
+// the fleece; the two low, close-set hoof toes share that same foot pivot.
+export function lambLegPose(phase,side,front,walk){
+ const q=stride(phase,side,front,walk,.115),z=front?.30:-.43,x=side*.265;
+ return {hip:[x,.54,z],ankle:[x,.105+q.lift,z+q.dz],lift:q.lift,z:z+q.dz,x};
+}
+function lamb(b,p,a,t,phase,walk){
+ const wool=a.memberIndex?'#f0e2d4':'#fff2e1',skin='#ddc4ab',hoof='#806c64';
+ // Softly rounded oval fleece, compact chest and small woolly tail.
+ part(b,'fleece',wool,0,.68,-.09,.465,.417,.585,0,0,0,p);
+ S(b,p,wool,0,.69,.29,.325,.31,.29);
+ S(b,p,wool,0,.79,-.66,.125,.125,.145,0,Math.sin(t*2.2)*.15);
+ for(const side of [-1,1])for(const front of [false,true]){
+  const f=lambLegPose(phase,side,front,walk),{hip,ankle,x,z,lift}=f;
+  rod(b,p,skin,hip,ankle,.065,'silk',.075);
+  // Fleece overlaps the top, rather than a ball-shaped knee.
+  S(b,p,wool,x,.43,hip[2]+(z-hip[2])*.22,.108,.145,.115);
+  S(b,p,hoof,x,.087+lift,z+.012,.076,.066,.092);
+  for(const toe of [-1,1])S(b,p,hoof,x+toe*.038,.058+lift,z+.041,.040,.058,.084);
+ }
+ const neck=group(p,0,.81,.36,0,(a.grazing||0)*.25+Math.sin(t*1.5)*.028);
+ S(b,neck,wool,0,.105,.04,.242,.25,.245);
+ const h=group(neck,0,.235,.185,Math.sin(t*.90)*.07+(a.alert||0),-.10,Math.sin(t*1.25)*.045);
+ S(b,h,skin,0,0,0,.38,.345,.345);
+ // Gentle cream markings, a heart-like little nose, soft muzzle and smile.
+ S(b,h,'#f4e1c9',0,-.11,.242,.265,.174,.133);
+ for(const side of [-1,1]){
+  const e=group(h,side*.324,.13,-.035,side*.20,0,-side*(1.15+Math.sin(t*2+side)*.08));
+  E(b,e,skin,0,.06,0,.112,.245,.088);
+  E(b,e,'#eeb5b1',0,.057,.061,.068,.176,.035);
+ }
+ part(b,'fleece',wool,0,.242,-.037,.352,.194,.305,0,0,0,h);
+ pairEyes(b,h,.201,.037,.289,t,.131,.53,'#98613f');
+ cheeks(b,h,.261,-.104,.267,.064,.73);
+ S(b,h,'#916561',0,-.092,.374,.052,.038,.020);
+ S(b,h,'#9a7067',0,-.128,.376,.010,.035,.008);
+ mouth(b,h,'#9d6d64',-.157,.371,.080);
 }
 function mammal(b,p,a,t,phase,walk,kind){
  const v=a.memberIndex||0,horse=kind==='pony',cow=kind==='cow',sheep=kind==='sheep',pig=kind==='pig',deer=kind==='deer';
@@ -147,6 +185,7 @@ export function animalModel(b,a,t){
  if(!a.saddle)part(b,'shadow',[.18,.30,.22,.23],a.x,isDuck?.094:.069,a.z,a.r||.55,.01,(a.r||.55)*.78);
  if(kind==='chicken'||isDuck)bird(b,base,a,t,phase,walk,isDuck);
  else if(small)smallMammal(b,base,a,t,phase,walk,kind==='squirrel');
+ else if(kind==='sheep')lamb(b,base,a,t,phase,walk);
  else mammal(b,base,a,t,phase,walk,kind);
 }
 export function crabModel(b,a,t){
