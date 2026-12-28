@@ -21,7 +21,7 @@ const woods=batch(),woodland=makeWoodland([]);updateWoodland(woodland,[],FOREST,
 const coast=batch();drawBeach(coast,1,BEACH,normalizeForest(),makeBeach([]));check(coast);
 console.log('PASS: nine distinct land-animal silhouettes, 324 pose/coat variants, crab/gull animation, distance-driven gait, all 14 farm animals, woodland and beach scenes.');
 // Lamb feet are slim, connected to the fleece and rest at ground level.
-const {lambLegPose}=await import('../valley-animals.js?v=61');
+const {lambLegPose}=await import('../valley-animals.js?v=62');
 for(let i=0;i<120;i++)for(const side of [-1,1])for(const front of [false,true]){
  const f=lambLegPose(i/120,side,front,1),rest=lambLegPose(i/120,side,front,0);
  assert.equal(f.hip[0],f.ankle[0]);assert(f.ankle[1]>=.105&&f.ankle[1]<=.215001);

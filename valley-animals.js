@@ -1,7 +1,7 @@
-import {animalActivity} from './valley-polish.js?v=61';
+import {animalActivity} from './valley-polish.js?v=62';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=61';
+import {part,group,shade,clamp} from './valley-engine.js?v=62';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -199,6 +199,54 @@ export function crabModel(b,a,t){
   rod(b,p,col,[s*.115,.34,.11],[s*.14,.44,.12],.037);S(b,p,col,s*.14,.46,.13,.085,.10,.080);eye(b,p,s,.14,.466,.194,t,.065,.19,'#98613f',false);
  }
  mouth(b,p,'#a45e51',.25,.232,.05);
+}
+// Bow is a round, little white dove with a green sprig in its beak.
+// Every piece is real lit geometry. The wing tips articulate from the
+// shoulder, so their shape is consistent from the side, front and behind.
+export function bowWingPose(t,seed=0){
+ const cycle=((t+seed*1.37)%5.6+5.6)%5.6;
+ const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+ const power=1-smooth((cycle-2.65)/.7)+smooth((cycle-4.85)/.75);
+ const phase=t*TAU*2.65+seed*1.2;
+ return {power,shoulder:.13+Math.sin(phase)*.83*power,tip:-.07+Math.sin(phase-.68)*.42*power,sweep:.10+.16*power*(.5+.5*Math.cos(phase-.35)),
+  bob:.043*power*Math.sin(phase-.48)};
+}
+export function bowModel(b,q,t){
+ const seed=q.seed||0,w=bowWingPose(t,seed),p=group(null,q.x,q.y+w.bob,q.z,q.yaw,q.pitch+w.power*Math.cos(t*TAU*2.65+seed*1.2)*.035,q.bank,q.scale||1);
+ const white='#fffaf0',wing='#e4e3e1',feather='#f4f0eb',yellow='#f6c95d',green='#a8ce4e';
+ // The round belly, fitted neck and head form one friendly silhouette.
+ S(b,p,white,0,-.012,-.07,.212,.198,.305);S(b,p,'#fffdf6',0,-.042,.102,.188,.18,.192);
+ const h=group(p,0,.113,.19,0,q.feeding?.09:0);
+ S(b,h,white,0,0,0,.184,.184,.178);
+ // The short golden beak keeps its original rounded, tapered shape.
+ S(b,h,yellow,0,-.047,.16,.076,.058,.082);
+ part(b,'cone',yellow,0,-.043,.214,.072,.092,.052,0,PI/2,0,h);
+ for(const side of [-1,1]){
+  const eyeBase=group(h,side*.136,.037,.101,side*.91,-.10);
+  // Signature happy crescent eye, built as a smooth line on the head.
+  for(let i=0;i<7;i++){const u=(i-3)/3;D(b,eyeBase,'#514a46',u*.049,.024*(1-u*u),.013,.0135,.014,.014)}
+  S(b,h,'#f2dcd5',side*.162,-.054,.077,.014,.030,.039,side*.72);
+ }
+ // A tiny leafy sprig is held between the beak tips; it bends gently in flight.
+ const twig=group(h,.019,-.055,.268,0,.16+Math.sin(t*2+seed)*.08,.20+Math.sin(t*3+seed)*.08);
+ rod(b,twig,'#88b74a',[0,-.065,0],[0,.11,.015],.013,'silk');
+ rod(b,twig,'#88b74a',[0,.09,.015],[0,.245,.012],.010,'silk');
+ for(const side of [-1,1]){
+  const leaf=group(twig,side*.072,.231,.012,0,.08,-side*.79);
+  S(b,leaf,green,0,.055,0,.052,.105,.017);
+  S(b,leaf,'#91bb42',0,.045,.016,.007,.070,.008,0,0,.04);
+ }
+ // Soft, fanned tail feathers and discreet feet tucked under the body.
+ for(let i=-1;i<=1;i++)S(b,p,i===0?white:feather,i*.055,.007,-.335,.075,.038,.185,i*.21,-.045);
+ for(const side of [-1,1])S(b,p,'#e8bc6b',side*.086,-.179,-.015,.036,.019,.059);
+ for(const side of [-1,1]){
+  const shoulder=group(p,side*.158,.024,-.005,side*.11,0,side*w.shoulder);
+  S(b,shoulder,wing,side*.155,0,-.035,.219,.063,.174);
+  const wrist=group(shoulder,side*.294,0,-.035,side*w.sweep,0,side*w.tip);
+  S(b,wrist,wing,side*.135,0,-.032,.174,.049,.133);
+  // Three overlapping rounded flight feathers, rather than rigid paddles.
+  for(let i=0;i<3;i++)S(b,wrist,feather,side*(.093+i*.058),-.005,-.136+i*.023,.108,.033,.085,side*(.13+i*.08));
+ }
 }
 export function gullModel(b,x,y,z,yaw,t,seed){
  const p=group(null,x,y,z,yaw,.08*Math.sin(t*2+seed)),white='#fff8e9',grey='#bfc7cb';
