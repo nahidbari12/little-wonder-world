@@ -1,7 +1,7 @@
-import {animalActivity} from './valley-polish.js?v=68';
+import {animalActivity} from './valley-polish.js?v=69';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=68';
+import {part,group,shade,clamp} from './valley-engine.js?v=69';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -386,4 +386,105 @@ export function pigeonModel(b,q,t){
   for(let j=-1;j<=1;j++)S(b,p,'#d79a93',side*.092+j*.023,footY,.097+dz-air*.09,.013,.014,.060,j*.27);
   S(b,p,'#c88b88',side*.091,footY,.030+dz-air*.09,.017,.012,.029);
  }
+}
+
+// Royal Wonder Zoo. A shared footfall rig, but every species has a separately
+// sculpted body/head, surface-fitted markings and a species-specific idle.
+function zooLegs(b,p,a,t,col,foot,{x=.29,top=.69,front=.39,back=-.50,r=.105,len=.13,reach=.17}={}){
+ for(const side of [-1,1])for(const f of [false,true]){
+  const z=f?front:back,st=stride(a.gaitPhase||0,side,f,a.walk||0,reach),dy=top-len-st.lift,dz=-st.dz,xx=side*x;
+  part(b,'farmLeg',col,xx,(top+len+st.lift)/2,z+st.dz/2,r,Math.hypot(dy,dz)/2+.048,r,dz<0?PI:0,Math.atan2(Math.abs(dz),dy),0,p);
+  part(b,'farmHoof',foot,xx,len*.69+st.lift,z+st.dz+r*.19,r*1.1,len*.69,r*1.27,0,0,0,p);if(a.kind==='elephant')for(let j=-1;j<=1;j++)D(b,p,'#d7d6d2',xx+j*.075,.065+st.lift,z+st.dz+r*1.34,.031,.032,.017);
+ }
+}
+function zooEyes(b,h,t,x,y,z,size=.13,turn=.45,iris='#9a673f'){pairEyes(b,h,x,y,z,t,size,turn,iris);cheeks(b,h,x*1.34,y-.15,z*.95,size*.49,turn+.15)}
+function zooCat(b,p,a,t){
+ const tiger=a.kind==='tiger',col=tiger?'#e6a35b':'#e4b16f',cream='#fff0d3',dark=tiger?'#69514b':'#9c6442',y=.70;
+ S(b,p,col,0,y,-.07,.39,.35,.64);if(tiger)part(b,'zooTiger',dark,0,y,-.07,.39,.35,.64,0,0,0,p);
+ S(b,p,cream,0,.51,.10,.28,.17,.44);
+ zooLegs(b,p,a,t,col,tiger?'#e9c5a0':'#d8a375',{x:.25,top:.56,r:.102,front:.37,back:-.50});
+ const tail=group(p,0,.69,-.64,Math.sin(t*1.7)*.45,0,.18*Math.sin(t*2));part(b,'zooCatTail',col,0,0,0,1,1,1,0,0,0,tail);if(tiger)part(b,'zooCatBands',dark,0,0,0,1,1,1,0,0,0,tail);else S(b,tail,dark,0,.295,-.62,.10,.115,.13);
+ const h=group(p,0,1.08,.39,Math.sin(t*.7)*.09,-.07,Math.sin(t*.91)*.035);
+ if(!tiger){S(b,h,'#aa7448',0,-.015,-.105,.49,.48,.29);S(b,h,'#be874f',0,-.06,-.005,.47,.43,.25);for(let j=0;j<8;j++){const a=j*TAU/8;S(b,h,j%2?'#b9824e':'#c28b53',Math.sin(a)*.34,Math.cos(a)*.34,-.08,.16,.16,.20,0,0,a)}}
+ S(b,h,col,0,0,.055,.403,.35,.32);if(tiger)part(b,'zooTiger',dark,0,0,.055,.403,.35,.32,PI/2,0,0,h);
+ for(const s of [-1,1]){S(b,h,col,s*.295,.28,-.025,.14,.145,.094);S(b,h,tiger?'#82615a':'#c8896f',s*.295,.28,.038,.087,.094,.041)}
+ S(b,h,cream,0,-.14,.29,.29,.17,.17);for(const s of [-1,1])S(b,h,cream,s*.12,-.115,.34,.16,.10,.10);
+ zooEyes(b,h,t,.205,.04,.30,.124,.45);S(b,h,'#8d5b51',0,-.09,.438,.087,.054,.034);mouth(b,h,'#795348',-.19,.425,.091);
+ for(const s of [-1,1])for(let j=0;j<3;j++)D(b,h,'#a67d65',s*(.12+j*.045),-.135-(j%2)*.035,.423-j*.014,.010,.010,.010);
+}
+function zooElephant(b,p,a,t){
+ const col='#aab6bf',pale='#c1c8cc',inner='#d6aeb7';
+ S(b,p,col,0,.80,-.12,.57,.54,.72);S(b,p,pale,0,.72,.31,.40,.41,.34);zooLegs(b,p,a,t,col,'#95a4ad',{x:.37,top:.69,front:.39,back:-.49,r:.17,len:.15,reach:.12});
+ 
+ const h=group(p,0,1.17,.46,Math.sin(t*.7)*.085,.045*Math.sin(t*.9));
+ S(b,h,col,0,0,0,.46,.43,.385);
+ for(const s of [-1,1]){const e=group(h,s*.36,.035,-.04,s*.26,0,s*(.17+.09*Math.sin(t*1.5+s)));S(b,e,col,s*.15,0,0,.30,.39,.105);S(b,e,inner,s*.16,0,.064,.235,.30,.055)}
+ zooEyes(b,h,t,.223,.067,.31,.114,.48,'#826b59');
+ const trunk=group(h,0,-.10,.265,Math.sin(t*.9)*.12,Math.sin(t*1.2)*.14);part(b,'zooTrunk',col,0,0,0,1,1,1,0,0,0,trunk);S(b,trunk,pale,0,-.58,.62,.080,.064,.086);
+ for(const s of [-1,1])D(b,trunk,'#8b969e',s*.032,-.574,.686,.021,.019,.010);
+ for(const s of [-1,1])S(b,h,'#fff6e5',s*.24,-.20,.38,.055,.14,.064,0,-.30,-s*.24);
+ const tail=group(p,0,.78,-.76,Math.sin(t*2)*.23);rod(b,tail,col,[0,0,0],[0,-.36,-.12],.045);S(b,tail,'#8797a1',0,-.38,-.12,.075,.085,.074);
+}
+function zooHoof(b,p,a,t){
+ const giraffe=a.kind==='giraffe',col=giraffe?'#e7bd80':'#f6efe1',dark=giraffe?'#a77446':'#585158',y=giraffe?1.04:.91,mesh=giraffe?'zooGiraffe':'zooZebra';
+ const rx=giraffe?.30:.35,ry=giraffe?.34:.36,rz=.62;
+ S(b,p,col,0,y,-.10,rx,ry,rz);part(b,mesh,dark,0,y,-.10,rx,ry,rz,0,0,0,p);
+ zooLegs(b,p,a,t,col,dark,{x:giraffe?.22:.26,top:y-.14,front:.36,back:-.49,r:giraffe?.077:.092,len:.11,reach:.15});
+ const neck=group(p,0,y+.04,.32,0,-.16+Math.sin(t*.9)*.027);
+ const nh=giraffe?.81:.34;S(b,neck,col,0,nh*.78,.02,giraffe?.16:.21,nh,.21);part(b,mesh,dark,0,nh*.78,.02,giraffe?.16:.21,nh,.21,0,0,0,neck);
+ if(!giraffe){for(let i=0;i<7;i++)S(b,neck,dark,0,nh*1.5-i*.075,-.15,.087,.09,.095)}
+ const h=group(neck,0,nh*1.65,.16,Math.sin(t*.82)*.09,-.13);
+ S(b,h,col,0,0,0,.32,.28,.34);part(b,mesh,dark,0,0,0,.32,.28,.34,PI/2,0,0,h);
+ S(b,h,giraffe?'#f7dbaa':'#c1b7b1',0,-.15,.28,.25,.15,.19);
+ for(const s of [-1,1]){ear(b,h,col,giraffe?'#c78e72':'#c3a7a8',s*.25,.23,-.02,.093,.17,.068,s,.68);if(giraffe){rod(b,h,col,[s*.13,.21,-.03],[s*.14,.40,-.03],.044);S(b,h,dark,s*.14,.42,-.03,.066,.072,.061)}}
+ zooEyes(b,h,t,.18,.04,.25,.108,.5);for(const s of [-1,1])S(b,h,dark,s*.105,-.132,.435,.030,.027,.013);mouth(b,h,'#a07866',-.213,.42,.088);
+ const tail=group(p,0,y,-.69,Math.sin(t*2)*.37);rod(b,tail,col,[0,0,0],[0,-.40,-.12],.037);S(b,tail,dark,0,-.43,-.12,.062,.13,.061)
+}
+function zooHippo(b,p,a,t){
+ const col='#b5acb5',pale='#c9b6bd';S(b,p,col,0,.66,-.10,.57,.48,.72);zooLegs(b,p,a,t,col,'#998c98',{x:.35,top:.54,r:.16,front:.36,back:-.50,len:.13,reach:.10});S(b,p,col,0,.76,-.76,.11,.095,.13);
+ const h=group(p,0,.95,.48,Math.sin(t*.78)*.08,-.04);S(b,h,col,0,0,0,.46,.36,.40);S(b,h,pale,0,-.19,.31,.44,.24,.32);S(b,h,'#ddbdc3',0,-.17,.44,.37,.18,.21);
+ for(const s of [-1,1]){S(b,h,col,s*.34,.29,-.09,.12,.13,.078);S(b,h,'#c18d9e',s*.34,.29,-.032,.073,.087,.03);S(b,h,'#8b7585',s*.19,-.105,.63,.065,.027,.018)}
+ zooEyes(b,h,t,.247,.113,.30,.121,.47);mouth(b,h,'#996f80',-.30,.580,.17);for(const s of [-1,1])S(b,h,'#fff3dc',s*.16,-.276,.59,.044,.058,.025);
+}
+function zooRedPanda(b,p,a,t){
+ const col='#c88c61',cream='#fff1d7',dark='#6f5750';S(b,p,col,0,.51,-.08,.35,.30,.48);S(b,p,dark,0,.35,.13,.31,.18,.34);zooLegs(b,p,a,t,dark,'#6a5851',{x:.22,top:.42,r:.088,front:.28,back:-.35,reach:.12,len:.09});
+ const tail=group(p,0,.50,-.44,Math.sin(t*1.5)*.34,0,.10);part(b,'zooTail','#dfad7d',0,0,0,1,1,1,0,0,0,tail);part(b,'zooTailBands','#af7251',0,0,0,1,1,1,0,0,0,tail);
+ const h=group(p,0,.83,.31,Math.sin(t)*.08,-.07);S(b,h,col,0,0,0,.37,.32,.28);for(const s of [-1,1]){S(b,h,cream,s*.22,-.013,.18,.158,.20,.12,s*.38);ear(b,h,col,cream,s*.26,.26,-.04,.13,.17,.09,s,.30);S(b,h,dark,s*.17,-.037,.267,.09,.125,.026,s*.48)}
+ S(b,h,cream,0,-.12,.24,.23,.13,.11);zooEyes(b,h,t,.169,.002,.265,.108,.50);S(b,h,dark,0,-.086,.354,.060,.043,.024);mouth(b,h,'#80554b',-.17,.345,.078)
+}
+function zooPenguin(b,p,a,t){
+ const col='#667d8c',cream='#fff6e5',beak='#e7ac62';S(b,p,col,0,.52,-.04,.32,.48,.32);S(b,p,cream,0,.49,.18,.25,.36,.17);
+ for(const s of [-1,1]){const st=stride(a.gaitPhase||0,s,true,a.walk||0,.11);S(b,p,beak,s*.13,.08+st.lift,.10+st.dz,.13,.08,.20);const w=group(p,s*.27,.61,-.025,0,0,s*(.39+.18*Math.sin(t*2+s)));S(b,w,col,0,-.16,0,.077,.26,.15);S(b,w,'#9aaeb6',0,-.15,.055,.055,.21,.075)}
+ const h=group(p,0,.98,.07,Math.sin(t*.8)*.12,-.06);S(b,h,col,0,0,0,.32,.30,.30);S(b,h,cream,0,-.095,.195,.245,.185,.145);
+ zooEyes(b,h,t,.154,.028,.263,.108,.43);S(b,h,beak,0,-.105,.326,.094,.057,.112);S(b,h,'#d29855',0,-.137,.36,.077,.028,.078);
+ S(b,p,col,0,.17,-.36,.125,.084,.17)
+}
+function zooFlamingo(b,p,a,t){
+ const col='#e9a3b1',pale='#f7c1c8',leg='#c98793';
+ S(b,p,col,0,.94,-.04,.27,.32,.40);
+ for(const s of [-1,1]){const st=stride(a.gaitPhase||0,s,true,a.walk||0,.16),rest=a.walk<.05&&s===1&&Math.sin(t*.24)>.45,foot=[s*.105,rest?.35:.072+st.lift,.10+st.dz];rod(b,p,leg,[s*.10,.70,.02],[s*.10,.39+(rest?.08:0),-.027],.035);rod(b,p,leg,[s*.10,.39+(rest?.08:0),-.027],foot,.027);S(b,p,leg,...foot,.075,.042,.13)}
+ for(const s of [-1,1]){S(b,p,pale,s*.205,.99,-.085,.12,.23,.32,s*.13,-.10);for(let j=0;j<3;j++)S(b,p,j%2?col:'#d994a7',s*.26,.94+j*.048,-.22-j*.035,.048,.073,.17)}
+ const n=group(p,0,1.08,.19,Math.sin(t*.7)*.1,-.045+Math.sin(t*.82)*.06);
+ rod(b,n,col,[0,0,0],[0,.33,.03],.10);rod(b,n,pale,[0,.30,.03],[0,.60,.13],.077);S(b,n,col,0,.46,.08,.084,.19,.11);
+ const h=group(n,0,.65,.18);S(b,h,pale,0,0,0,.207,.197,.188);zooEyes(b,h,t,.10,.024,.16,.071,.55);S(b,h,'#f5d3c4',0,-.065,.183,.084,.052,.13);S(b,h,'#6a5962',0,-.105,.273,.061,.065,.077,0,.52)
+}
+function zooKoala(b,p,a,t){
+ const col='#adb9b6',cream='#f4eee0',dark='#6f7777';S(b,p,col,0,.47,-.09,.37,.37,.42);S(b,p,cream,0,.43,.16,.26,.28,.19);zooLegs(b,p,a,t,col,dark,{x:.23,top:.42,r:.106,front:.25,back:-.32,reach:.10,len:.10});
+ const h=group(p,0,.92,.22,Math.sin(t*.72)*.09,-.06);S(b,h,col,0,0,0,.39,.35,.30);for(const s of [-1,1]){part(b,'fleece',col,s*.31,.20,-.035,.228,.22,.125,0,0,0,h);S(b,h,cream,s*.32,.20,.064,.15,.15,.048)}
+ S(b,h,cream,0,-.15,.23,.23,.13,.13);zooEyes(b,h,t,.192,.05,.26,.118,.46);S(b,h,dark,0,-.025,.321,.090,.12,.060);mouth(b,h,'#7c6b68',-.17,.337,.077)
+}
+function zooDragon(b,p,a,t){
+ const col='#9bc9a5',pale='#f2dba5',wing='#d6a8cb',dark='#77a990';S(b,p,col,0,.59,-.13,.44,.40,.56);S(b,p,pale,0,.51,.24,.30,.31,.23);
+ zooLegs(b,p,a,t,col,pale,{x:.28,top:.52,r:.13,front:.32,back:-.42,len:.13,reach:.13});
+ const tail=group(p,0,.57,-.54,Math.sin(t*1.65)*.30,0,.10);for(let j=0;j<6;j++){const u=j/5;S(b,tail,col,0,-.16*u,-.13-.65*u,.14*(1-.58*u),.15*(1-.58*u),.15,0,-.13);S(b,tail,pale,0,.075-.16*u,-.12-.65*u,.048,.079*(1-.4*u),.045)}
+ const h=group(p,0,.99,.32,Math.sin(t*.8)*.09,-.06);S(b,h,col,0,0,0,.45,.40,.36);S(b,h,pale,0,-.15,.26,.31,.17,.18);for(const s of [-1,1]){ear(b,h,col,wing,s*.34,.17,-.01,.11,.22,.10,s,.65);S(b,h,pale,s*.22,.33,-.09,.075,.14,.073,0,0,-s*.22)}
+ zooEyes(b,h,t,.224,.047,.30,.142,.47);for(const s of [-1,1])D(b,h,dark,s*.105,-.103,.426,.027,.024,.012);mouth(b,h,'#789376',-.218,.413,.10);
+ for(let j=0;j<3;j++)S(b,h,'#e4c38d',0,.30+j*.035,-.12-j*.07,.066,.13,.069);
+ for(const s of [-1,1]){const w=group(p,s*.33,.79,-.14,0,-.05,s*(.50+.13*Math.sin(t*2+s)));part(b,'pigeonFlightWing',wing,0,0,0,s*.54,.54,.68,0,0,0,w);const tip=group(w,s*.45,.015,-.04,-s*.21,0,s*.14*Math.sin(t*2-.4));part(b,'pigeonPrimary','#c996bf',0,0,0,s*.36,.50,.48,0,0,0,tip);rod(b,w,col,[0,.012,.045],[s*.38,.014,.04],.034)}
+}
+export function zooAnimalModel(b,a,t){
+ const walk=a.walk||0,phase=a.gaitPhase||0,scale=a.scale||1,kind=a.kind,p=group(null,a.x,.10,a.z,a.face||0,0,kind==='penguin'?Math.sin(phase*TAU)*walk*.065:0,scale);
+ part(b,'shadow',[.19,.26,.20,.20],a.x,.108,a.z,.48*scale,.012,.61*scale);
+ const models={elephant:zooElephant,giraffe:zooHoof,zebra:zooHoof,lion:zooCat,tiger:zooCat,hippo:zooHippo,redpanda:zooRedPanda,penguin:zooPenguin,flamingo:zooFlamingo,koala:zooKoala,dragon:zooDragon};
+ models[kind]?.(b,p,a,t);
 }

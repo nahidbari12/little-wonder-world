@@ -1,12 +1,12 @@
-import {animalModel,bowModel} from './valley-animals.js?v=68';
-import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=68';
-import {makeBarnRoom} from './valley-farm.js?v=68';
-import {makeCloudGarden} from './wonder-story.js?v=68';
+import {animalModel,bowModel} from './valley-animals.js?v=69';
+import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=69';
+import {makeBarnRoom} from './valley-farm.js?v=69';
+import {makeCloudGarden} from './wonder-story.js?v=69';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=68';
-import {rect,circle,makeCollision} from './valley-physics.js?v=68';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=68';
-import {makeIsland,drawIsland} from './valley-life.js?v=68';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=69';
+import {rect,circle,makeCollision} from './valley-physics.js?v=69';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=69';
+import {makeIsland,drawIsland} from './valley-life.js?v=69';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -17,12 +17,12 @@ const shadow=(b,x,z,a,d=a)=>part(b,'shadow',[.27,.23,.38,.17],x,.015,z,a,.01,d);
 export const ROOMS={
  barn:{name:'Sunnybrook Red Barn',icon:'🏠',color:'#c95852',floor:'#e1b889',activity:'Feed hay',prop:'barn'},
  sweet:{name:'Sugarbell Candy Shop',icon:'🍬',color:'#f0a7c9',floor:'#f9e2d9',activity:'Mix a candy jar',prop:'candy'},
- art:{name:'Little Atelier',icon:'🎨',color:'#b6addf',floor:'#f4e5d8',activity:'Paint a rainbow',prop:'art'},
+ art:{name:'Storybook Library',icon:'📚',color:'#b6addf',floor:'#f4e5d8',activity:'Paint a rainbow',prop:'art'},
  dragon:{name:'Dragon Nursery',icon:'🐉',color:'#a2d4b7',floor:'#e5eacb',activity:'Hatch a surprise',prop:'dragon'},
  race:{name:'Rainbow Garage',icon:'🏎️',color:'#9acde4',floor:'#dfe9ed',activity:'Clean a race car',prop:'race'},
  pet:{name:'Paw & Pet Café',icon:'🐾',color:'#ebbc9f',floor:'#f7e7d9',activity:'Give a pet a treat',prop:'pet'},
  dress:{name:'Starlight Boutique',icon:'👗',color:'#c3a9e2',floor:'#f5e2ec',activity:'Style a mannequin',prop:'dress'},
- bakery:{name:'Buttercup Bakery',icon:'🧁',color:'#f1c58c',floor:'#f6e5d1',activity:'Decorate a cupcake',prop:'bakery'},
+ bakery:{name:'Buttercup Bakery & Pet Café',icon:'🧁',color:'#f1c58c',floor:'#f6e5d1',activity:'Decorate a cupcake',prop:'bakery'},
  ocean:{name:'Seashell Aquarium',icon:'🐠',color:'#9cd6d4',floor:'#dceee6',activity:'Feed the little fish',prop:'ocean'},
  treehouse:{name:'Whisperwood Treehouse',icon:'🌳',color:'#bbd7bc',floor:'#ecd6b9',activity:'Enjoy the treehouse',prop:'treehouse',home:true},
  cloud:{name:'Cloud Garden',icon:'☁️',color:'#c9d9f0',floor:'#f4e5d4',activity:'Find the cloud treasure',prop:'cloud'},
@@ -99,7 +99,7 @@ export function makeRoom(id,decor={}){
  box(b,'#d9bf99',0,.055,4.55,.88,.055,.22);action(0,4.03,'Exit','🚪','exit');
  if(q.home){
    const side=layout===1?1:-1,fx=side*(layout===2?2.25:3.45),fz=[0,.65,-.55][decor.furniture||0];
-   if(id==='bedroom'){bed(b,fx,-2.2+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.2+fz,1,1.5);action(fx+side*-1.45,-2+fz,'Bed','🛏️','rest')}
+   if(id==='bedroom'){box(b,'#e8d5c3',0,.76,-4.05,1.02,.75,.43);box(b,'#bda3d7',-.50,.78,-3.59,.46,.66,.035);box(b,'#e8b8cf',.50,.78,-3.59,.46,.66,.035);for(const x of [-.11,.11])ball(b,'#e3c17d',x,.76,-3.52,.05,.05,.05);solid(0,-4.05,1.05,.43,1.52);acts.push({kind:'game',game:'dress',x:0,z:-2.99,label:'Change outfits',icon:'👗',r:1.45});bed(b,fx,-2.2+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.2+fz,1,1.5);action(fx+side*-1.45,-2+fz,'Bed','🛏️','rest')}
    else if(id==='living'||id==='treehouse'){sofa(b,fx,-2.7+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col);solid(fx,-2.7+fz,1.35,.66);action(fx,-1.6+fz,'Sit','🛋️','sit')}
    else{table(b,fx,-2.5+fz,decor.upgrade==='garden'?'#a0cab1':decor.upgrade==='explorer'?'#a9a1d8':col,1.35,.75);solid(fx,-2.5+fz,1.4,.8);action(fx,-1.35+fz,'Cook','🍳');for(let i=0;i<4;i++)cupcake(b,fx+(i-1.5)*.6,.82,-2.5+fz,COLORS[i])}
    if(id==='kitchen'){box(b,'#f7f0e1',4.83,1.03,1.6,.53,1.03,.54);box(b,'#a4d6c9',4.83,1.03,2.17,.49,.99,.035);box(b,'#f4cf90',4.52,1.15,2.23,.048,.24,.035);solid(4.83,1.6,.60,.58,2.1);action(4.0,2.15,'Fridge','🍓','fridge')}
@@ -116,7 +116,7 @@ export function makeRoom(id,decor={}){
    for(let i=0;i<13;i++){const x=(i%2?1:-1)*(3.4+Math.sin(i)*.6),z=-3.5+(i%6)*1.1;part(b,'cone',COLORS[i%6],x,.80,z,.20+.08*(i%3),.8,.23,i,0,.15);solid(x,z,.23,.23,1.6)}
    star(b,'#e9d4ff',0,1.25,-2.7,.72);cyl(b,col,0,.32,-2.7,.64,.32);solid(0,-2.7,.65,.65);action(0,-1.7,q.activity,'💎',id==='secret'?'secretChest':'activity');
  }else{
-   for(let side of [-1,1]){shelf(b,side*3.35,-3.83,col);solid(side*3.35,-3.83,1.18,.60);for(let i=0;i<12;i++)shopObject(b,q.prop,side*3.35+((i%3)-1)*.68,.26+Math.floor(i/3)*.53,-3.51,i,col)}
+   for(let side of [-1,1]){shelf(b,side*3.35,-3.83,col);solid(side*3.35,-3.83,1.18,.60);if(id==='art'){for(let r=0;r<4;r++)for(let j=0;j<10;j++){let x=side*3.35+(j-4.5)*.197,y=.34+r*.53;box(b,COLORS[(r+j)%6],x,y,-3.49,.085,.16+(j%3)*.022,.15);box(b,'#fff0d7',x,y+.08,-3.325,.075,.018,.014)}}else for(let i=0;i<12;i++)shopObject(b,q.prop,side*3.35+((i%3)-1)*.68,.26+Math.floor(i/3)*.53,-3.51,i,col)}
    // Each shop has its own signature display, set into the wall behind the counter.
    const wallZ=-4.28;
    if(id==='bakery'){
@@ -147,7 +147,10 @@ export function makeRoom(id,decor={}){
      for(let i=0;i<6;i++){ball(b,i%2?'#9fd8b7':'#f1bad5',Math.sin(i*2)*.78,1.13+Math.cos(i)*.08,wallZ+.25,.10,.21,.045,0,0,i*.2)}
    }
    table(b,0,-2.15,col,1.45,.62);solid(0,-2.15,1.52,.67);for(let i=0;i<5;i++)shopObject(b,q.prop,(i-2)*.54,.82,-2.13,i,col);action(0,-1.10,q.activity,q.icon);
-   table(b,3.5,1.5,col,.75,.60);solid(3.5,1.5,.83,.66);shopObject(b,q.prop,3.5,.82,1.5,2,col);action(3.5,.40,'Play game','▶️','game');
+   table(b,3.5,1.5,col,.75,.60);solid(3.5,1.5,.83,.66);shopObject(b,q.prop,3.5,.82,1.5,2,col);
+   const gameLabels={sweet:'Sweetie Splash',art:'Magic Art Studio',dragon:'Feed the Dragon',race:'Rainbow Racers',pet:'Pet Paradise',dress:'Rainbow Dress-Up',bakery:'Bake & decorate',ocean:'Ocean Adventure'};
+   acts.push({kind:'game',game:id,x:3.5,z:.40,label:gameLabels[id]||'Play',icon:q.icon,r:1.65});
+   if(id==='bakery'){table(b,0,1.8,'#e1b5ce',1.10,.48);solid(0,1.8,1.14,.52);for(let i=0;i<3;i++){const x=(i-1)*.56;ball(b,'#f5d4a7',x,.84,1.8,.24,.085,.18);for(let j=0;j<4;j++)ball(b,'#d5a66a',x+(j-1.5)*.09,.91,1.83,.035,.04,.04)}acts.push({kind:'game',game:'pet',x:0,z:.83,label:'Pet Paradise',icon:'🐾',r:1.55})}
    sofa(b,-3.6,1.65,shade(col,1.06));solid(-3.6,1.65,1.34,.66);action(-3.6,.56,'Sit','🛋️','sit');
  }
  return {b,colliders,acts};

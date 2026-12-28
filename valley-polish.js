@@ -1,14 +1,14 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=68';
-import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=68';
-import {DUCK_POND,farmContains} from './valley-farm.js?v=68';
-import {coastX,districtZone} from './valley-layout.js?v=68';
+import {part,group,clamp} from './valley-engine.js?v=69';
+import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=69';
+import {DUCK_POND,farmContains} from './valley-farm.js?v=69';
+import {coastX,districtZone,zooContains} from './valley-layout.js?v=69';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
 export function normalizePolish(raw={}){return {animals:ANIMAL_STICKERS.filter(q=>Array.isArray(raw?.animals)&&raw.animals.includes(q.id)).map(q=>q.id),cycle:raw?.cycle!==false}}
 export function discoverAnimal(state,id){if(!ANIMAL_STICKERS.some(q=>q.id===id)||state.animals.includes(id))return false;state.animals.push(id);return true}
-export function district(x,z){if(farmContains(x,z))return 'farm';if(x>=HOME.minX&&x<=HOME.maxX&&z>=HOME.minZ&&z<=HOME.maxZ)return 'home';const zone=districtZone(x,z);if(zone)return zone.id;return LOCATIONS.reduce((a,q)=>dist({x,z},q)<dist({x,z},a)?q:a,LOCATIONS[0]).id}
+export function district(x,z){if(zooContains(x,z))return 'zoo';if(farmContains(x,z))return 'farm';if(x>=HOME.minX&&x<=HOME.maxX&&z>=HOME.minZ&&z<=HOME.maxZ)return 'home';const zone=districtZone(x,z);if(zone)return zone.id;return LOCATIONS.reduce((a,q)=>dist({x,z},q)<dist({x,z},a)?q:a,LOCATIONS[0]).id}
 export const zoneSound=id=>id==='beach'?'coast':id==='farm'?'farm':'woods';
 export const zoneMusic=id=>({forest:'woods',grove:'woods',hill:'woods',beach:'coast',pond:'coast',farm:'farm',garden:'farm',meadow:'farm',play:'play',track:'play'})[id]||'home';
 export function daylightAt(seconds){ // Eight-minute, softly blended storybook day cycle.

@@ -5,6 +5,9 @@ export const FOREST_SHIFT=-85, BEACH_DX=-103, BEACH_DZ=40, POND_DX=32;
 export const FOREST={id:'forest',name:'Magic Woods',icon:'🌳',x:0,z:-38+FOREST_SHIFT,color:'#94caaa'};
 export const BEACH={id:'beach',name:'Seashell Beach',icon:'🏖️',x:-36+BEACH_DX,z:33+BEACH_DZ,color:'#f7dca5'};
 export const coastX=z=>-151+2*Math.sin(z*.07)+1.5*Math.sin(z*.16);
+export const ZOO={id:'zoo',name:'Royal Wonder Zoo',icon:'🦒',x:-76,z:51,color:'#d6c49b'};
+export const ZOO_BOUNDS={minX:-108,maxX:-44,minZ:54,maxZ:152};
+export const zooContains=(x,z)=>x>=ZOO_BOUNDS.minX-3&&x<=ZOO_BOUNDS.maxX+3&&z>=ZOO_BOUNDS.minZ-8&&z<=ZOO_BOUNDS.maxZ+3;
 export const SCENIC=[
  {id:'meadow',name:'Butterfly Meadow',icon:'🦋',x:69,z:-88,color:'#e6b6e4'},
  {id:'hill',name:'Sunset Hills',icon:'🌄',x:-85,z:-115,color:'#f4c99d'},
@@ -34,7 +37,7 @@ function migrateV3(x,z){
  const zone=zones.filter(q=>Math.abs(x-q[0])<q[3]&&Math.abs(z-q[1])<q[4]).sort((a,b)=>Math.hypot(x-a[0],z-a[1])-Math.hypot(x-b[0],z-b[1]))[0];return zone?{x:x+zone[2][0],z:z+zone[2][1]}:{x,z};
 }
 
-export const stationPosition=q=>q.id==='garden'?{x:-106,z:-11}:q.id==='pond'?{x:58,z:-5}:({x:q.x+(q.id==='farm'?1:2),z:q.z-(q.id==='farm'?11.5:2.5)});
+export const stationPosition=q=>q.id==='zoo'?{x:-67,z:49}:q.id==='garden'?{x:-106,z:-11}:q.id==='pond'?{x:58,z:-5}:({x:q.x+(q.id==='farm'?1:2),z:q.z-(q.id==='farm'?11.5:2.5)});
 
 // Walkable district envelopes and three named discoveries per enlarged district.
 export const DISTRICT_ZONES=[
