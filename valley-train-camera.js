@@ -1,7 +1,7 @@
 // A camera director for the steam railway. Frame the actual vehicle rather than
 // the player pivot, with dolly tracking in moving train space, not world lag.
-import {clamp,angleLerp,lookAt,perspective,mul,transform} from './valley-engine.js?v=59';
-import {trainPoint,passengerPose} from './valley-train.js?v=59';
+import {clamp,angleLerp,lookAt,perspective,mul,transform} from './valley-engine.js?v=60';
+import {trainPoint,passengerPose} from './valley-train.js?v=60';
 const PI=Math.PI, dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 const delta=(a,b)=>a.map((v,i)=>v-b[i]);
 const at=(r,x,y,z)=>{const p=trainPoint(r,x,z);return [p.x,y,p.z]};

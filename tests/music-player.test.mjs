@@ -15,8 +15,9 @@ enabled=false;player.play();assert(media.paused);assert.equal(player.status,'off
 enabled=true;player.play(true);await flush();assert(!media.paused);
 visible=false;player.play();assert(media.paused);assert.equal(player.status,'hidden');
 visible=true;player.play();await flush();assert(!media.paused);
+const beforeZone=media.calls;for(const zone of ['woods','farm','coast','play','home'])player.setGame('valley:'+zone);await flush();assert.equal(media.calls,beforeZone);assert.equal(media.src,'assets/music-valley-gentle.mp3');
 player.setGame('sweet');await flush();assert.equal(media.src,'assets/music-sweet.mp3');assert(!media.paused);
-player.setGame('valley');await flush();media.dispatchEvent(new Event('error'));await flush();assert.equal(media.src,'assets/music-valley-calm.mp3');assert(!media.paused);
+player.setGame('valley');await flush();media.dispatchEvent(new Event('error'));await flush();assert.equal(media.src,'assets/music-valley-balanced.mp3');assert(!media.paused);
 let doc=new EventTarget(),win=new EventTarget(),taps=0,resumes=0;
 const remove=installMusicGestures({play(gesture){gesture?taps++:resumes++}},doc,win);
 // EventTarget synthetic events are untrusted, so verify registration separately.

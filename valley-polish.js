@@ -1,9 +1,9 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=59';
-import {LOCATIONS,flower,butterflyModel} from './valley-art.js?v=59';
-import {DUCK_POND} from './valley-farm.js?v=59';
-import {gullModel} from './valley-animals.js?v=59';
-import {coastX} from './valley-layout.js?v=59';
+import {part,group,clamp} from './valley-engine.js?v=60';
+import {LOCATIONS,flower,butterflyModel} from './valley-art.js?v=60';
+import {DUCK_POND} from './valley-farm.js?v=60';
+import {gullModel} from './valley-animals.js?v=60';
+import {coastX} from './valley-layout.js?v=60';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));

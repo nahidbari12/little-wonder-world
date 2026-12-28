@@ -1,8 +1,8 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=59';
-import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=59';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=59';
-import {scenerySnapshot,markScenery} from './valley-engine.js?v=59';
-import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=59';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=60';
+import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=60';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=60';
+import {scenerySnapshot,markScenery} from './valley-engine.js?v=60';
+import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=60';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-9,maxX:19,minZ:21+FARM_DZ,maxZ:33+FARM_DZ};

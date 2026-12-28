@@ -1,9 +1,11 @@
 // One reusable media element is important on iOS: permissions are per element.
 // Never start sound without a real user gesture; preserve the stored music toggle.
 const GAMES=new Set(['sweet','art','dragon','race','pet','dress','bakery','ocean']);
-const VALLEY_ZONES={home:'music-valley-balanced',woods:'music-valley-calm',farm:'music-valley',coast:'music-ocean',play:'music-pet'};
+const VALLEY_MUSIC=['assets/music-valley-gentle.mp3','assets/music-valley-balanced.mp3'];
+const canonicalGame=game=>game.startsWith('valley:')?'valley':game;
 export function musicSources(game){
- return game.startsWith('valley:')?['assets/'+(VALLEY_ZONES[game.slice(7)]||VALLEY_ZONES.home)+'.mp3','assets/music-valley-balanced.mp3','assets/theme.mp3']:game==='valley'?['assets/music-valley-balanced.mp3','assets/music-valley-calm.mp3','assets/theme.mp3']:GAMES.has(game)?['assets/music-'+game+'.mp3','assets/theme.mp3']:['assets/theme.mp3'];
+ game=canonicalGame(game);
+ return game==='valley'?[...VALLEY_MUSIC]:GAMES.has(game)?['assets/music-'+game+'.mp3','assets/theme.mp3']:['assets/theme.mp3'];
 }
 export function createMusicPlayer(media,{enabled=()=>true,visible=()=>true,onStatus=()=>{}}={}){
  let game='home',sources=musicSources(game),index=0,unlocked=false,pending=null,epoch=0,status='waiting';
@@ -34,9 +36,10 @@ export function createMusicPlayer(media,{enabled=()=>true,visible=()=>true,onSta
   epoch++;pending=null;media.pause();media.src=sources[++index];play();
  }
  function setGame(next){
+  next=canonicalGame(next);
   if(game===next){play();return}
   game=next;sources=musicSources(next);index=0;epoch++;pending=null;
-  media.pause();media.src=sources[0];media.volume=next.startsWith('valley')?.78:.45;play();
+  media.pause();media.src=sources[0];media.volume=next==='valley'?.58:.45;play();
  }
  media.addEventListener('error',fallback);
  media.addEventListener('playing',()=>{if(enabled()&&visible())report('playing')});
