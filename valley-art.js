@@ -1,12 +1,12 @@
-import {markWind,windSnapshot} from './valley-polish.js?v=64';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=64';
-import {finaleScenery} from './valley-finale.js?v=64';
-import {beachScenery,beachContains} from './valley-beach.js?v=64';
-import {forestScenery} from './valley-forest.js?v=64';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=64';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=64';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=64';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=64';
+import {markWind,windSnapshot} from './valley-polish.js?v=65';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=65';
+import {finaleScenery} from './valley-finale.js?v=65';
+import {beachScenery,beachContains} from './valley-beach.js?v=65';
+import {forestScenery} from './valley-forest.js?v=65';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=65';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=65';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=65';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=65';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -255,7 +255,7 @@ export const LOCATIONS=[
 export const GARDEN=[{x:-26,z:-14},{x:-22,z:-14},{x:-18,z:-14}].map(q=>({...q,x:q.x+GARDEN_DX}));
 export const HOME={minX:-34,maxX:-16,minZ:12,maxZ:27};
 export const POND={x:23,z:-12,rx:6,rz:4.7};
-export const TREASURES=[[-2,0],[4,-5],[-10,-3],[12,5],[-18,6],[-27,22.5],[-27,-10],[-17,-19],[18,-6],[29,-16],[24+PLAY_DX,8],[29+TRACK_DX,20+TRACK_DZ],[-6,-25+WOODS_DZ],[7,-26+WOODS_DZ],[0,-32+WOODS_DZ],[12,-27+WOODS_DZ],[-12,22],[10,25+FARM_DZ]];
+export const TREASURES=[[-2,0],[4,-5],[-10,-3],[12,5],[-18,6],[-27,22.5],[-27,-10],[-17,-19],[18,-6],[29,-16],[24+PLAY_DX,8],[29+TRACK_DX,20+TRACK_DZ],[-6,-25+WOODS_DZ],[7,-26+WOODS_DZ],[0,-32+WOODS_DZ],[12,-27+WOODS_DZ],[-12,22],[10,27.5+FARM_DZ]];
 export function buildWorld(){
  const b=batch(),colliders=[];const add=(x,z,r,h=2,name='object')=>colliders.push(circle(x,z,r,h,name));const box=(x,z,rx,rz,yaw=0,h=2,name='object')=>colliders.push(rect(x,z,rx,rz,yaw,h,name));const house=(x,z,s=1,yaw=0)=>box(x,z,1.68*s,1.43*s,yaw,3.5*s,'cottage');let seed=221;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
  // Rich watercolor-like pastel grass, with a wide navigable, gently curved plaza.

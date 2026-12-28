@@ -16,12 +16,12 @@ for(const kind of species)for(let variant=0;variant<3;variant++)for(let frame=0;
 assert.equal(signatures.size,species.length);
 for(let frame=0;frame<30;frame++){const b=batch();crabModel(b,{x:0,z:0,face:frame*.1,walk:1,gaitPhase:frame/30},frame/15);gullModel(b,0,4,0,frame*.1,frame/15,1);check(b)}
 for(const fps of [15,30,60,120]){const a={gaitPhase:0};for(let i=0;i<fps;i++)advanceAnimalGait(a,.46/fps,1/fps,.56);assert(Math.abs(a.gaitPhase-.46/.56)<1e-8);const phase=a.gaitPhase;advanceAnimalGait(a,0,1/fps);assert.equal(a.walk,0);assert.equal(a.gaitPhase,phase)}
-const farmPlayer={x:5,z:27.5+FARM_DZ},herd=makeFarmHerd([]),farm=batch();assert.equal(herd.length,14);updateFarmHerd(herd,[],farmPlayer,null,.016);drawFarm(farm,1,farmPlayer,{},herd);check(farm);assert(count(farm)<1400);
+const farmPlayer={x:5,z:27.5+FARM_DZ},herd=makeFarmHerd([]),farm=batch();assert.equal(herd.length,17);updateFarmHerd(herd,[],farmPlayer,null,.016);drawFarm(farm,1,farmPlayer,{},herd);check(farm);assert(count(farm)<1400);
 const woods=batch(),woodland=makeWoodland([]);updateWoodland(woodland,[],FOREST,null,.016);drawForest(woods,1,FOREST,normalizeForest(),woodland);check(woods);
 const coast=batch();drawBeach(coast,1,BEACH,normalizeForest(),makeBeach([]));check(coast);
-console.log('PASS: nine distinct land-animal silhouettes, 324 pose/coat variants, crab/gull animation, distance-driven gait, all 14 farm animals, woodland and beach scenes.');
+console.log('PASS: nine distinct land-animal silhouettes, 324 pose/coat variants, crab/gull animation, distance-driven gait, all 17 farm animals, woodland and beach scenes.');
 // Four grounded, continuous single-piece legs and hooves on both livestock.
-const {farmLegPose}=await import('../valley-animals.js?v=64');
+const {farmLegPose}=await import('../valley-animals.js?v=65');
 for(const cow of [false,true])for(let i=0;i<120;i++)for(const side of [-1,1])for(const front of [false,true]){
  const f=farmLegPose(i/120,side,front,1,cow),rest=farmLegPose(i/120,side,front,0,cow);
  assert.equal(f.hip[0],f.ankle[0]);assert(f.ankle[1]>=.115&&f.ankle[1]<=.225001);

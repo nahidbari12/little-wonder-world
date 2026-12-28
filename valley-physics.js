@@ -1,6 +1,6 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-import {WORLD_LIMIT,coastX} from './valley-layout.js?v=64';
+import {WORLD_LIMIT,coastX} from './valley-layout.js?v=65';
 export {WORLD_LIMIT};
 export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});
@@ -36,7 +36,7 @@ export function buildCollider(item){
 }
 export function makeCollision(colliders,pond){
  const staticShapes=colliders.slice();let dynamicShapes=[];const cell=5,buckets=new Map(),moving=[];
- for(const c of staticShapes){if(c.kind==='coast'||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name||'')){moving.push(c);continue}const r=Math.hypot(c.rx,c.rz)+2;for(let i=Math.floor((c.x-r)/cell);i<=Math.floor((c.x+r)/cell);i++)for(let j=Math.floor((c.z-r)/cell);j<=Math.floor((c.z+r)/cell);j++){const k=i+','+j;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(c)}}
+ for(const c of staticShapes){if(c.kind==='coast'||/^(farm (chicken|chick|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name||'')){moving.push(c);continue}const r=Math.hypot(c.rx,c.rz)+2;for(let i=Math.floor((c.x-r)/cell);i<=Math.floor((c.x+r)/cell);i++)for(let j=Math.floor((c.z-r)/cell);j<=Math.floor((c.z+r)/cell);j++){const k=i+','+j;if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(c)}}
  const nearby=(x,z)=>buckets.get(Math.floor(x/cell)+','+Math.floor(z/cell))||[];
  function setBuilds(items){dynamicShapes=items.map(buildCollider).filter(Boolean)}
  function blocked(x,z,r=PLAYER_RADIUS){
@@ -49,7 +49,7 @@ export function makeCollision(colliders,pond){
  }
  function cameraBlocked(x,y,z,r=.15){
   for(const shapes of [nearby(x,z),moving,dynamicShapes])for(const c of shapes){
-   if(c.kind==='coast'||y<-.1||y>c.h+r||/^(farm (chicken|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name||''))continue;
+   if(c.kind==='coast'||c.name==='corn maze row'&&y>1.7||y<-.1||y>c.h+r||/^(farm (chicken|chick|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name||''))continue;
    if(c.ry){if(((x-c.x)/(c.rx+r))**2+((z-c.z)/(c.rz+r))**2+((y-c.cy)/(c.ry+r))**2<1)return true}
    else if(overlaps(c,x,z,r))return true;
   }return false;
