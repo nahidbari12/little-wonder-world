@@ -1,15 +1,16 @@
-import {MARKET_STALLS} from './valley-market.js?v=70';
-import {zooScenery} from './valley-zoo.js?v=70';
-import {ZOO,zooContains} from './valley-layout.js?v=70';
-import {markWind,windSnapshot} from './valley-polish.js?v=70';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=70';
-import {finaleScenery} from './valley-finale.js?v=70';
-import {beachScenery,beachContains} from './valley-beach.js?v=70';
-import {forestScenery} from './valley-forest.js?v=70';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=70';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=70';
-import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=70';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=70';
+import {riderLeg,riderArm} from './valley-horse.js?v=71';
+import {MARKET_STALLS} from './valley-market.js?v=71';
+import {zooScenery} from './valley-zoo.js?v=71';
+import {ZOO,zooContains} from './valley-layout.js?v=71';
+import {markWind,windSnapshot} from './valley-polish.js?v=71';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=71';
+import {finaleScenery} from './valley-finale.js?v=71';
+import {beachScenery,beachContains} from './valley-beach.js?v=71';
+import {forestScenery} from './valley-forest.js?v=71';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=71';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=71';
+import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=71';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=71';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -74,14 +75,17 @@ function boyHair(b,h,hair,hs){
  else{for(let i=0;i<5;i++){let u=(i-2)/2;L(b,h,shade(hair,1.04+i%2*.055),u*.15,.37+u*(hs===1?.095:.04),.215,.19,hs===5?.185:.125,.165,0,.1,hs===1?-.63:-.32)}
  if(hs===0||hs===5)L(b,h,shade(hair,1.12),-.08,.53,.04,.20,.13,.22,0,.17,-.30)}
 }
+// Mounted limbs use explicit shoulder/elbow and hip/knee/ankle joints.
+function mountedSegment(b,p,col,a,z,r,width=r){const dx=z[0]-a[0],dy=z[1]-a[1],dz=z[2]-a[2];H(b,p,col,(a[0]+z[0])/2,(a[1]+z[1])/2,(a[2]+z[2])/2,width,Math.hypot(dx,dy,dz)/2+r*.33,r,Math.atan2(dx,dz),Math.atan2(Math.hypot(dx,dz),dy))}
 export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  const boy=style.boy===true,skin=SKINS[style.skin]||SKINS[2],hair=HAIRS[style.hairColor]||HAIRS[0],cloth=CLOTHES[style.outfit]||CLOTHES[0],accent=OUTFIT_ACCENTS[style.outfit]||OUTFIT_ACCENTS[0],shoe=SHOES[style.shoes]||SHOES[0],nail=['#ed88ad','#b69aea','#78c8bb','#f7ce64','#72b9e1','#f2b2d3'][style.nails]||'#ed88ad';
- const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},jump=pose.jump||null,gait=pose.gait,cuddle=jump?0:clamp(pose.crouch||0,0,1),stroke=pose.stroke||0,run=gait?.run||0,railSeat=clamp(pose.railSeat||0,0,1);
+ const pose=typeof action==='object'?action:{crouch:action?1:0,stroke:0},jump=pose.jump||null,gait=pose.gait,cuddle=jump?0:clamp(pose.crouch||0,0,1),stroke=pose.stroke||0,run=gait?.run||0,railSeat=clamp(pose.railSeat||0,0,1),mounted=pose.horseSeat===true;
  if(gait&&!jump)walk=gait.weight;const step=gait?.phase??t*8.6,walkBob=jump?0:walk*(.022+.025*run)*(1-Math.cos(step*2))*.5,hipDrop=jump?jumpHipOffset(jump):0;
- const p=group(null,x,y+walkBob+(!jump?Math.sin(t*2.3)*.007:0),z,yaw,pose.sleep?-Math.PI/2:pose.swim?-.20:0,0);
- const height=pose.jumpHeight||0,shadowSize=1+height*.25,ground=pose.groundY??.036;shadow(b,x,z,.66*shadowSize,.46*shadowSize,.32/(1+height*.85),ground);if(height<.12)shadow(b,x,z,.38,.27,.13*(1-height/.12),ground+.001);
- const pants=boy||[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle+hipDrop,-.05*cuddle,0,0,jump?0:Math.sin(step)*walk*.025);
+ const p=group(null,x,y+walkBob+(!jump&&!mounted?Math.sin(t*2.3)*.007:0),z,yaw,pose.sleep?-Math.PI/2:pose.swim?-.20:0,0);
+ const height=pose.jumpHeight||0,shadowSize=1+height*.25,ground=pose.groundY??.036;if(!mounted)shadow(b,x,z,.66*shadowSize,.46*shadowSize,.32/(1+height*.85),ground);if(!mounted&&height<.12)shadow(b,x,z,.38,.27,.13*(1-height/.12),ground+.001);
+ const pants=mounted||boy||[4,8,10].includes(style.outfit),hip=group(p,0,.66-.19*cuddle+hipDrop,-.05*cuddle,0,0,jump?0:Math.sin(step)*walk*.025);
  for(const side of [-1,1]){
+  if(mounted){const l=riderLeg(side),trouser=boy?'#7696b8':shade(cloth,.94);mountedSegment(b,p,trouser,l.hip,l.knee,.105,.109);H(b,p,trouser,...l.knee,.102,.115,.104);mountedSegment(b,p,trouser,l.knee,l.ankle,.086);H(b,p,'#fff2dc',l.ankle[0],l.ankle[1],l.ankle[2],.10,.041,.105);H(b,p,shoe,...l.foot,.119,.09,.15);H(b,p,'#fff5eb',l.foot[0],l.foot[1]-.072,l.foot[2],.12,.026,.151);continue}
   const leg=jump?jumpLeg(jump,side):null,cycle=Math.sin(step)*side,thigh=leg?leg.thigh:cycle*walk*(.36+.21*run)-.79*cuddle-.76*railSeat,bend=leg?leg.knee:Math.max(0,cycle)*walk*(.42+.35*run)+1.34*cuddle+.47*railSeat;
   const q=group(hip,side*.133,0,0,0,thigh),knee=group(q,0,-.24,0,0,bend),foot=group(knee,0,-.24,0,0,leg?leg.ankle:-(thigh+bend)*walk*.65);
   const shorts=boy&&[0,1,2,9,10,11].includes(style.outfit),trouser=boy?([4,8].includes(style.outfit)?cloth:'#7696b8'):cloth;H(b,q,pants?trouser:skin,0,-.10,0,.103,.17,.10);H(b,knee,pants&&!shorts?trouser:skin,0,-.095,0,.088,.16,.09);
@@ -105,7 +109,7 @@ export function avatar(b,x,y,z,yaw,style,t,walk=0,action=0){
  }
  if(boy){H(b,body,accent,0,.83,0,.277,.034,.20);if([0,6,7,11].includes(style.outfit)){H(b,body,'#fff2d7',0,.98,.19,.148,.215,.029);for(const side of [-1,1])H(b,body,shade(cloth,.87),side*.137,.98,.197,.045,.20,.023);star(b,body,accent,0,1.01,.23,.076)}else if(style.outfit===3){H(b,body,shade(cloth,.9),0,1.2,-.06,.20,.09,.16);H(b,body,accent,0,.9,.199,.118,.072,.027)}else if(![4,8].includes(style.outfit)){star(b,body,accent,0,1.0,.203,.09);if(style.outfit===2)for(let j=0;j<3;j++)H(b,body,'#fff5e6',0,.87+j*.07,.19,.20,.018,.026)}}else{H(b,body,accent,0,.83,0,.277,.046,.20);bow(b,body,accent,0,.83,.222,.078);}
  if(!boy&&[0,5,11].includes(style.outfit)){for(let side of [-1,1]){const q=group(body,side*.12,1.00,-.15,side*.13,0,-side*(.48+Math.sin(t*3)*walk*.05));H(b,q,shade(cloth,1.17),side*.30,.12,-.04,.25,.39,.052);H(b,q,accent,side*.32,.11,-.075,.13,.28,.025);H(b,q,cloth,side*.25,-.17,-.04,.20,.23,.05)}}
- for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,jump?jump.arm+side*jump.asym:-Math.sin(step)*walk*(.36+.28*run)*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)*(1-railSeat)-railSeat*.23-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0)-(pose.stretch||0)*2.5,side,boy?skin:nail,t,walk,cuddle,stroke,jump);
+ if(mounted){for(const side of [-1,1]){const a=riderArm(side);H(b,p,cloth,...a.shoulder,.14,.14,.15);mountedSegment(b,p,skin,a.shoulder,a.elbow,.071);mountedSegment(b,p,skin,a.elbow,a.hand,.062);H(b,p,skin,...a.hand,.079,.072,.066);H(b,p,skin,a.hand[0]-side*.043,a.hand[1]+.01,a.hand[2]+.042,.028,.043,.03)}}else for(const side of [-1,1])limb(b,body,skin,cloth,side*.27,1.10,0,jump?jump.arm+side*jump.asym:-Math.sin(step)*walk*(.36+.28*run)*side-(side===1?cuddle*(1.27+.12*stroke):cuddle*.24)*(1-railSeat)-railSeat*.23-(pose.carry?.86:0)+(pose.swim?Math.sin(t*5+side)*.60:0)+(pose.dance?-.65+Math.sin(t*5+side)*.75:0)+(pose.fishing&&side===-1?-1.05:0)-(side===1?(pose.wave||0)*3.8:0)-(pose.stretch||0)*2.5,side,boy?skin:nail,t,walk,cuddle,stroke,jump);
  const h=group(body,0,1.66,0,Math.sin(t*.9)*.025+(pose.look||0),-.29+Math.sin(t*1.5)*.012+(jump?jump.head:walk*.14)+ .39*cuddle*(1-railSeat),Math.sin(t*2.4)*(.015+walk*.025));
  if(boy)boyHair(b,h,hair,style.hair||0);else hairStyle(b,h,hair,style.hair||0,accent,t,jump?.weight||walk);
  const cyc=(t+.4)%4.6,blink=pose.sleep?.10:cyc<.17?Math.max(.10,Math.abs(cyc-.085)/.085):1,faceColor=[...rgb(skin).slice(0,3),blink];

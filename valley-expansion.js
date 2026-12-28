@@ -1,12 +1,13 @@
-import {animalModel,bowModel} from './valley-animals.js?v=70';
-import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=70';
-import {makeBarnRoom} from './valley-farm.js?v=70';
-import {makeCloudGarden} from './wonder-story.js?v=70';
+import {RIDING_SCALE,HORSE_SPEED} from './valley-horse.js?v=71';
+import {animalModel,bowModel} from './valley-animals.js?v=71';
+import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=71';
+import {makeBarnRoom} from './valley-farm.js?v=71';
+import {makeCloudGarden} from './wonder-story.js?v=71';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=70';
-import {rect,circle,makeCollision} from './valley-physics.js?v=70';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=70';
-import {makeIsland,drawIsland} from './valley-life.js?v=70';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=71';
+import {rect,circle,makeCollision} from './valley-physics.js?v=71';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=71';
+import {makeIsland,drawIsland} from './valley-life.js?v=71';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -34,7 +35,7 @@ export const ROOMS={
  cave:{name:'Crystal Cloud Cave',icon:'💎',color:'#a9a6e1',floor:'#d8d6eb',activity:'Discover a crystal',prop:'cave'}
 };
 export const COLORS=['#e9a8c8','#b6a3df','#9dd6c3','#f3cd88','#95c9e5','#f6e6d2'];
-export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:5.5},{id:'cart',name:'Golf cart',icon:'🚙',speed:8.2},{id:'train',name:'Steam train',icon:'🚂',speed:7.0},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
+export const VEHICLES=[{id:'walk',name:'Walk',icon:'👟',speed:4.35},{id:'scooter',name:'Scooter',icon:'🛴',speed:6.1},{id:'bike',name:'Bicycle',icon:'🚲',speed:6.6},{id:'pony',name:'Pony',icon:'🐴',speed:HORSE_SPEED},{id:'cart',name:'Golf cart',icon:'🚙',speed:8.2},{id:'train',name:'Steam train',icon:'🚂',speed:7.0},{id:'boat',name:'Little boat',icon:'⛵',speed:3.8},{id:'swim',name:'Swim',icon:'🌊',speed:2.6}];
 export const FINDS=[
  {id:'butterfly',icon:'🦋',name:'Rainbow butterfly',x:-6,z:-35+FOREST_SHIFT,col:'#eaa8d6'},
  {id:'shell',icon:'🐚',name:'Pearl shell',x:28+POND_DX,z:-5,col:'#f5dbc9'},
@@ -158,7 +159,7 @@ export function makeRoom(id,decor={}){
 export function vehicleMesh(b,id,x,y,z,angle,t,walk,gaitPhase=(t*2)%1){
  if(id==='walk'||id==='swim')return;
  const p=group(null,x,y,z,angle),P=(m,c,X,Y,Z,a,h,d,r=0,pitch=0,roll=0)=>part(b,m,c,X,Y,Z,a,h,d,r,pitch,roll,p);
- if(id==='pony'){animalModel(b,{kind:'pony',x,y,z,face:angle,walk,gaitPhase,saddle:true,scale:.92},t);return}
+ if(id==='pony'){animalModel(b,{kind:'pony',x,y,z,face:angle,walk,gaitPhase,saddle:true,scale:RIDING_SCALE,r:.85},t);return}
  if(id==='boat'){P('silk','#d4a87b',0,.10,0,.65,.23,1.13);P('silk','#fff0d8',0,.29,0,.62,.08,1.03);P('box','#e5c09a',0,.37,.1,.51,.06,.25);P('cylinder','#e0bf91',.50,.59,.05,.035,.35,.035,0,0,.25);P('silk','#c2a2e6',.66,.88,.05,.07,.27,.23,0,0,.25);return}
  if(id==='cart'){P('box','#b5d9d1',0,.28,0,.57,.20,.78);P('silk','#f3d9be',0,.58,-.22,.52,.19,.35);P('box','#8dbab9',0,.61,.50,.51,.29,.15);for(let side of [-1,1]){for(let z of [-.58,.58])P('silk','#65596b',side*.58,.23,z,.13,.24,.24);P('box','#eadbc4',side*.52,.89,-.53,.04,.55,.045)}P('box','#e5b8db',0,1.45,0,.67,.06,.85);P('silk','#efcf9a',0,.9,.44,.22,.06,.20);return}
  if(id==='train')return;

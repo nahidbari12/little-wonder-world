@@ -1,12 +1,12 @@
-import {createMusicPlayer,createBufferedMusic,installMusicGestures} from './music-player.js?v=70';
-import {newCompetition,advanceCompetition,raceRank,RACE_LAP,RACE_LENGTH} from './valley-race.js?v=70';
+import {createMusicPlayer,createBufferedMusic,installMusicGestures} from './music-player.js?v=71';
+import {newCompetition,advanceCompetition,raceRank,RACE_LAP,RACE_LENGTH} from './valley-race.js?v=71';
 import {AVATAR_KEY,BOY_KEY,BOY_CHOICES,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=70';
-import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=70';
+import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=71';
+import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=71';
 import {installInteractionGuard} from './interaction-guard.js?v=36';
 import {tankPosition,tankHome,AQUARIUM_SCALE} from './aquarium-layout.js?v=35';
 import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,freshBake,bakeStep} from './bakery-flow.js?v=35';
-import {mountValley} from './valley.js?v=70';
+import {mountValley} from './valley.js?v=71';
 import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');

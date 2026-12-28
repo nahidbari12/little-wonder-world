@@ -1,7 +1,8 @@
-import {animalActivity} from './valley-polish.js?v=70';
+import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=71';
+import {animalActivity} from './valley-polish.js?v=71';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=70';
+import {part,group,shade,clamp} from './valley-engine.js?v=71';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -174,40 +175,53 @@ function shapedHoofLegs(b,p,col,hoof,phase,walk,kind){
   if(pig||deer)D(b,p,shade(hoof,.78),side*x,.08+q.lift,z+q.dz+.019+r*1.18,.008,.04,.011);
  }
 }
+function ponyLegs(b,p,col,hoof,phase,walk){
+ for(const side of [-1,1])for(const front of [false,true]){
+  const x=side*.254,z=front?.37:-.49,q=stride(phase,side,front,walk,.26),hip=[x,.94,z],joint=[x,.50+q.lift*.34,z+q.dz*.42+(front?.05:-.085)],ankle=[x,.13+q.lift,z+q.dz];
+  rod(b,p,col,hip,joint,front?.117:.135,'silk');S(b,p,col,...joint,.098,.115,.10);rod(b,p,shade(col,.96),joint,ankle,.076,'farmLeg');
+  S(b,p,shade(col,1.07),x,.155+q.lift,z+q.dz,.081,.095,.082);part(b,'farmHoof',hoof,x,.081+q.lift,z+q.dz+.023,.098,.081,.125,0,0,0,p)
+ }
+}
 function mammal(b,p,a,t,phase,walk,kind){
  const v=a.memberIndex||0,horse=kind==='pony',cow=kind==='cow',sheep=kind==='sheep',pig=kind==='pig',deer=kind==='deer';
- const col=horse?(v?'#a9714d':'#c88f60'):cow?'#f6efe1':sheep?(v?'#e5dace':'#f4e8d6'):pig?(v?'#e8a1b0':'#f2b0bb'):v?'#b78459':'#c79a68', cream=horse?'#e6bc8f':deer?'#f0d6ae':sheep?'#c7b3a0':pig?'#f8c0c7':'#f3cabd';
+ const col=horse?(v?'#a66b49':'#cd9765'):cow?'#f6efe1':sheep?(v?'#e5dace':'#f4e8d6'):pig?(v?'#e8a1b0':'#f2b0bb'):v?'#b78459':'#c79a68', cream=horse?'#e6bc8f':deer?'#f0d6ae':sheep?'#c7b3a0':pig?'#f8c0c7':'#f3cabd';
  const hoof=horse?'#5c453b':pig?'#a97477':cow?'#544648':sheep?'#6d5e56':'#745140';
  const top=horse?.81:deer?.69:.57,bodyY=horse?.89:deer?.73:.66,bodyRx=horse?.35:deer?.32:pig?.46:.48,bodyRz=horse?.60:deer?.48:.58;
  // A continuous torso with a chest/shoulder transition. Longer legs and
  // narrower shoulders distinguish horses and deer from rounded livestock.
  if(sheep)part(b,'fleece',col,0,bodyY+.02,-.10,bodyRx*1.02,.44,.60,0,0,0,p);else S(b,p,col,0,bodyY,-.10,bodyRx,horse?.34:deer?.32:.41,bodyRz);
  if(!sheep)S(b,p,col,0,bodyY+.015,.21,bodyRx*.88,horse?.34:deer?.29:.37,.32);
- shapedHoofLegs(b,p,col,hoof,phase,walk,kind);
+ if(horse){S(b,p,col,0,.91,-.44,.34,.35,.32);S(b,p,shade(col,1.04),0,.97,.28,.31,.35,.27);ponyLegs(b,p,col,hoof,phase,walk)}else shapedHoofLegs(b,p,col,hoof,phase,walk,kind);
+ if(horse&&a.saddle)p=group(p,0,riderBob(phase,walk)/RIDING_SCALE,0);
  
  if(deer){S(b,p,cream,0,.70,.27,.24,.19,.19);for(const side of [-1,1])for(let j=0;j<4;j++){const zz=-.39+j*.15,yy=.79+(j%2)*.07,xx=bodyRx*Math.sqrt(Math.max(.02,1-((yy-bodyY)/.32)**2-((zz+.10)/bodyRz)**2));D(b,p,'#f9e6bf',side*(xx+.003),yy,zz,.013,.039,.052,0,0,side*.20)}}
  const sway=Math.sin(t*2.1)*.12;
- if(horse){const tail=group(p,0,.87,-.71,0,.20,sway);S(b,tail,'#67483d',0,-.25,-.035,.125,.38,.13);S(b,tail,'#8f654b',.015,-.40,-.06,.088,.27,.08)}
+ if(horse){const mane=v?'#573c35':'#78503b',tail=group(p,0,1.02,-.65,0,.30,sway);S(b,tail,mane,0,-.24,-.11,.15,.36,.15,0,.15);S(b,tail,mane,.025,-.48,-.16,.108,.22,.13,0,-.2);for(const side of [-1,1])S(b,tail,shade(mane,1.12),side*.07,-.28,-.19,.045,.26,.065,0,.1,side*.07)}
  else if(pig){const q=group(p,0,.78,-.65,0,0,sway);let prev=[0,0,0];for(let i=1;i<=12;i++){const ang=i*.48,next=[Math.sin(ang)*.095,.084+Math.cos(ang)*.095,-.045-i*.01];rod(b,q,col,prev,next,.027,'sphere');prev=next}}
  else if(cow){const q=group(p,0,.74,-.72,0,.18,sway*2);rod(b,q,col,[0,0,0],[.03,-.38,-.04],.037);S(b,q,'#52423d',.03,-.41,-.04,.07,.10,.07)}
  else S(b,p,sheep?col:cream,0,bodyY+.06,-bodyRz-.13,.115,.14,.15,0,-.38,sway);
  // Mount the head on a visible neck; grazing pivots at the shoulder.
  const neck=group(p,0,horse?.86:deer?.77:.73,.32,0,(a.grazing||0)*(horse?.38:deer?.22:.20)+Math.sin(t*1.7)*.035);
- const hy=horse?.49:deer?.39:sheep?.25:.22,hz=horse?.22:deer?.21:.19;
+ const hy=horse?.54:deer?.39:sheep?.25:.22,hz=horse?.22:deer?.21:.19;
  S(b,neck,col,0,hy*.56,.064,horse?.22:deer?.18:.28,horse?.44:deer?.36:.28,horse?.26:.28,0,-.26);
  const h=group(neck,0,hy,hz,Math.sin(t*.85)*.065+(a.alert||0),-.13,Math.sin(t*1.34)*.045);
- const headRx=horse?.34:deer?.34:sheep?.37:pig?.41:.43,headRy=horse?.36:deer?.32:sheep?.34:.36,headRz=horse?.34:deer?.30:.35;
+ const headRx=horse?.36:deer?.34:sheep?.37:pig?.41:.43,headRy=horse?.39:deer?.32:sheep?.34:.36,headRz=horse?.34:deer?.30:.35;
  S(b,h,sheep?'#d7c3ad':col,0,0,0,headRx,headRy,headRz,0,horse?.13:0);
  if(horse||deer){
-  S(b,h,col,0,-.155,.208,headRx*.76,.195,.25,0,.26);
+  S(b,h,col,0,-.155,.208,headRx*.76,horse?.23:.195,horse?.29:.25,0,.26);
   S(b,h,cream,0,-.21,.361,headRx*.73,.133,.14);
   
   for(const side of [-1,1])ear(b,h,col,'#d69e8f',side*(horse?.22:.27),horse?.33:.27,-.04,horse?.118:.185,horse?.21:.26,.092,side,horse?.24:.90);
   if(deer){S(b,h,'#f6dfbb',0,-.11,.229,.235,.18,.092);for(const side of [-1,1])S(b,h,'#f7e0b9',side*.19,.095,.238,.118,.17,.018,side*.55);for(let j=0;j<3;j++)S(b,h,shade(col,1.11),-.07+j*.067,.286,.16,.084,.065,.14,0,.28,-.26+j*.13)}
   if(horse){
-   for(let j=0;j<5;j++)S(b,neck,'#755040',0,.45-j*.091,-.11-j*.024,.125,.155,.14,0,-.23);
-   S(b,h,'#80543e',-.055,.321,.13,.20,.11,.19,0,0,.3);
-   S(b,h,'#f1d7ae',0,.155,.315,.053,.104,.019,0,.26);
+   const mane=v?'#573c35':'#78503b';
+   S(b,neck,mane,0,.28,-.16,.145,.43,.16,0,-.20);
+   for(let j=0;j<4;j++)S(b,neck,shade(mane,1.07+j*.014),.105,.44-j*.105,-.17-j*.022,.105,.19,.11,0,-.20,-.16);
+   S(b,h,mane,-.05,.334,.15,.23,.14,.20,0,0,.25);
+   for(let j=0;j<3;j++)S(b,h,shade(mane,1.08),-.17+j*.105,.275+j*.018,.25,.086,.13,.095,0,.17,-.24);
+   S(b,h,'#f1d7ae',0,.105,.339,.061,.14,.022,0,.26);
+   if(a.saddle){S(b,h,'#8b6250',0,-.14,.38,.273,.037,.185,0,.25);for(const side of [-1,1]){rod(b,h,'#8b6250',[side*.24,.22,-.06],[side*.27,-.17,.35],.025);const bit=[side*.27,-.20,.40];S(b,h,'#d8bf8e',...bit,.038,.04,.032);const point=[h[0]*bit[0]+h[4]*bit[1]+h[8]*bit[2]+h[12],h[1]*bit[0]+h[5]*bit[1]+h[9]*bit[2]+h[13],h[2]*bit[0]+h[6]*bit[1]+h[10]*bit[2]+h[14]],grip=horseGrip(a.x,a.z,a.face||0,phase,walk,side),mid=point.map((v,i)=>(v+grip[i])*.5-(i===1?.07:0));rod(b,null,'#8b6250',point,mid,.018);rod(b,null,'#8b6250',mid,grip,.018)}}
+
   }
   pairEyes(b,h,headRx*.57,.042,.285,t,.135,.52);cheeks(b,h,headRx*.69,-.109,.252,.069,.82);
  }else{
@@ -221,7 +235,10 @@ function mammal(b,p,a,t,phase,walk,kind){
  const muzzleZ=horse||deer?.496:pig?.438:cow?.425:.427,muzzleY=horse||deer?-.195:-.126;
  if(deer){S(b,h,'#765049',0,-.164,.498,.072,.046,.019);S(b,h,'#b08a70',-.019,-.151,.515,.024,.012,.007)}else for(const s of [-1,1])D(b,h,pig?'#a76272':'#80564b',s*(cow?.105:.075),muzzleY,muzzleZ,.027,.019,.009);
  mouth(b,h,'#8f5556',muzzleY-.080,muzzleZ-.018,pig?.09:.108);
- if(a.saddle){S(b,p,'#87634e',0,bodyY+.28,-.08,bodyRx*.95,.068,.40);S(b,p,'#c2a4e7',0,bodyY+.23,-.10,bodyRx*1.07,.065,.44)}
+ if(a.saddle){
+  S(b,p,'#bfa4e3',0,1.15,-.12,.39,.105,.43);S(b,p,'#fff1dc',0,1.20,-.12,.35,.045,.40);S(b,p,'#92694d',0,1.25,-.12,.32,.066,.34);S(b,p,'#79513e',0,1.30,-.40,.29,.09,.105);S(b,p,'#a77d59',0,1.30,.18,.22,.09,.10);
+  for(const side of [-1,1]){const st=stirrupPoint(side);rod(b,p,'#86604c',[side*.30,1.21,-.10],[st[0],st[1]+.04,st[2]],.028);for(const zz of [-.085,.085])rod(b,p,'#d7b779',[st[0],st[1]+.09,st[2]+zz],[st[0],st[1],st[2]+zz],.023);rod(b,p,'#d7b779',[st[0],st[1],st[2]-.085],[st[0],st[1],st[2]+.085],.024)}
+ }
 }
 function smallMammal(b,p,a,t,phase,walk,squirrel){
  const v=a.memberIndex||0,col=squirrel?'#b77b50':v%2?'#bca795':'#e8d8c2',cream=squirrel?'#f2dbad':'#fff1df';
@@ -244,7 +261,7 @@ function smallMammal(b,p,a,t,phase,walk,squirrel){
 export function animalModel(b,a,t){
  a={...a,...animalActivity(a,t)};const kind=a.kind||a.id,walk=a.walk||0,phase=a.gaitPhase??((t*.8)%1),isDuck=kind==='duck',small=kind==='rabbit'||kind==='squirrel';
  const lift=isDuck?.015*Math.sin(t*2.8):Math.abs(Math.sin(phase*Math.PI))*walk*(kind==='rabbit'?.145:['cow','sheep','pony','deer','pig'].includes(kind)?0:.018),base=group(null,a.x,(a.y||0)+lift-(isDuck?.09:0),a.z,a.face||0,0,isDuck?Math.sin(t*2.5)*.045:0,a.scale||1);
- if(!a.saddle)part(b,'shadow',[.18,.30,.22,.23],a.x,isDuck?.094:.069,a.z,a.r||.55,.01,(a.r||.55)*.78);
+ if(a.saddle)part(b,'shadow',[.18,.30,.22,.26],a.x,.046,a.z,.61,.01,1.00,a.face||0);else part(b,'shadow',[.18,.30,.22,.23],a.x,isDuck?.094:.069,a.z,a.r||.55,.01,(a.r||.55)*.78);
  if(kind==='chick')chick(b,base,a,t,phase,walk);
  else if(kind==='chicken'||isDuck)bird(b,base,a,t,phase,walk,isDuck);
  else if(small)smallMammal(b,base,a,t,phase,walk,kind==='squirrel');
