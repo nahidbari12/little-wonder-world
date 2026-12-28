@@ -1,13 +1,13 @@
 // All new progression is profile-local and independent of older save counts.
-import {batch,part,group,scenerySnapshot,markScenery} from './valley-engine.js?v=69';
-import {FOREST,BEACH,SCENIC,stationPosition} from './valley-layout.js?v=69';
-import {FARM} from './valley-farm.js?v=69';
-import {avatar,LOCATIONS,tree} from './valley-art.js?v=69';
-import {circle,rect} from './valley-physics.js?v=69';
+import {batch,part,group,scenerySnapshot,markScenery} from './valley-engine.js?v=70';
+import {FOREST,BEACH,SCENIC,stationPosition} from './valley-layout.js?v=70';
+import {FARM} from './valley-farm.js?v=70';
+import {avatar,LOCATIONS,tree} from './valley-art.js?v=70';
+import {circle,rect} from './valley-physics.js?v=70';
 export const FINAL_KEY='wonder-valley-adventures-v1',PHOTO_KEY='wonder-valley-scrapbook-v1';
 export const MATERIALS=[
  {id:'wood',name:'Wood',icon:'🪵'},{id:'acorn',name:'Acorns',icon:'🌰'},{id:'pinecone',name:'Pinecones',icon:'🌲'},{id:'shell',name:'Seashells',icon:'🐚'},{id:'flower',name:'Flowers',icon:'🌷'},
- {id:'wheat',name:'Wheat',icon:'🌾'},{id:'carrot',name:'Carrots',icon:'🥕'},{id:'corn',name:'Corn',icon:'🌽'},{id:'berry',name:'Berries',icon:'🍓'},{id:'fish',name:'Fish',icon:'🐟'}];
+ {id:'wheat',name:'Wheat',icon:'🌾'},{id:'carrot',name:'Carrots',icon:'🥕'},{id:'corn',name:'Corn',icon:'🌽'},{id:'berry',name:'Berries',icon:'🍓'},{id:'fish',name:'Fish',icon:'🐟'},{id:'apple',name:'Apples',icon:'🍎'},{id:'orange',name:'Oranges',icon:'🍊'}];
 export const RECIPES=[
  {id:'crafted-bench',name:'Rosewood bench',icon:'🪑',cost:{wood:2,pinecone:1},color:0},
  {id:'shell-lantern',name:'Seashell lantern',icon:'🏮',cost:{wood:1,shell:3},color:4},
@@ -30,7 +30,7 @@ export const TREASURE_SPOTS=[
 export const SECRET={x:FOREST.x-3,z:FOREST.z-7,name:'Secret crystal grotto',icon:'💎'};
 const count=v=>Number.isFinite(+v)?Math.max(0,Math.min(99999,Math.floor(+v))):0;
 export function normalizeFinal(raw={}){const r=raw||{};return{spent:Object.fromEntries(MATERIALS.map(q=>[q.id,count(r.spent?.[q.id])])),crafted:Object.fromEntries(RECIPES.map(q=>[q.id,count(r.crafted?.[q.id])])),treasures:TREASURE_SPOTS.filter(q=>Array.isArray(r.treasures)&&r.treasures.includes(q.id)).map(q=>q.id),friends:VILLAGERS.filter(q=>Array.isArray(r.friends)&&r.friends.includes(q.id)).map(q=>q.id),secretClaimed:!!r.secretClaimed,ambience:r.soundscape===2&&r.ambience===true,soundscape:2,brushes:count(r.brushes)}}
-export function totals(forest,farm,life,state){return{...Object.fromEntries(MATERIALS.map(q=>[q.id,0])),...forest.materials,...farm.materials,flower:count(life.harvests?.sunflower)+count(life.harvests?.tulip)+count(life.harvests?.daisy),fish:count(state.fish)}}
+export function totals(forest,farm,life,state,market={}){return{...Object.fromEntries(MATERIALS.map(q=>[q.id,0])),...forest.materials,...farm.materials,flower:count(life.harvests?.sunflower)+count(life.harvests?.tulip)+count(life.harvests?.daisy)+count(life.harvests?.rose)+count(life.harvests?.lavender)+count(market.goods?.flower),berry:count(farm.materials?.berry)+count(market.goods?.berry),apple:count(market.goods?.apple),orange:count(market.goods?.orange),fish:count(state.fish)}}
 export function inventory(final,balances){return Object.fromEntries(MATERIALS.map(q=>[q.id,Math.max(0,count(balances[q.id])-count(final.spent[q.id]))]))}
 export const canCraft=(final,balances,recipe)=>Object.entries(recipe.cost).every(([id,n])=>inventory(final,balances)[id]>=n);
 export function spendCraft(final,balances,recipe){if(!recipe||!canCraft(final,balances,recipe))return false;for(const [id,n] of Object.entries(recipe.cost))final.spent[id]+=n;final.crafted[recipe.id]++;return true}

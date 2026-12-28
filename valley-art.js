@@ -1,14 +1,15 @@
-import {zooScenery} from './valley-zoo.js?v=69';
-import {ZOO,zooContains} from './valley-layout.js?v=69';
-import {markWind,windSnapshot} from './valley-polish.js?v=69';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=69';
-import {finaleScenery} from './valley-finale.js?v=69';
-import {beachScenery,beachContains} from './valley-beach.js?v=69';
-import {forestScenery} from './valley-forest.js?v=69';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=69';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=69';
-import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=69';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=69';
+import {MARKET_STALLS} from './valley-market.js?v=70';
+import {zooScenery} from './valley-zoo.js?v=70';
+import {ZOO,zooContains} from './valley-layout.js?v=70';
+import {markWind,windSnapshot} from './valley-polish.js?v=70';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=70';
+import {finaleScenery} from './valley-finale.js?v=70';
+import {beachScenery,beachContains} from './valley-beach.js?v=70';
+import {forestScenery} from './valley-forest.js?v=70';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=70';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=70';
+import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=70';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=70';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -359,7 +360,23 @@ function addExplorationScenery(b,colliders,path){
    for(let j=0;j<7;j++){const zz=z-3+j*.79;for(let k=0;k<(j%3===1?2:1);k++)B(b,null,cols[j%5],x+(j%3===1?(k-.5)*.82:0),.076,zz,.37,.014,.37)}
   }else if(kind==='sandcastle'){
    for(let j=0;j<3;j++){let xx=x+4,zz=z+(j-1)*.95;if(!safe(xx,zz,.65))continue;C(b,null,'#e5bd82',xx,.38,zz,.43,.38,.43);C(b,null,'#f5d29c',xx,.80,zz,.51,.11,.51);for(let k=0;k<6;k++){const a=k*TAU/6;B(b,null,'#f2d3a2',xx+Math.sin(a)*.39,.94,zz+Math.cos(a)*.39,.10,.09,.10)}solid(xx,zz,.5,1.05,'sandcastle')}
-  }else if(kind==='pit'||kind==='market'){
+  }else if(kind==='market'){
+   for(const q of MARKET_STALLS){
+    const {x:xx,z:zz,color}=q,p=group(null,xx,0,zz),start=scenerySnapshot(b);
+    B(b,p,'#c59e74',0,.39,0,1.04,.39,.48);B(b,p,'#f8e3c0',0,.83,0,1.14,.09,.56);
+    B(b,p,color,0,.43,-.50,.95,.29,.035);for(let j=0;j<6;j++)B(b,p,'#fff1d8',(j-2.5)*.32,.43,-.545,.12,.24,.012);
+    for(const side of [-1,1]){B(b,p,'#ba9776',side*.99,1.47,.35,.065,1.47,.065);B(b,p,'#ba9776',side*.99,1.54,-.45,.065,.85,.065)}
+    // Tall striped awning, scalloped front hem and sculpted emblem.
+    for(let j=0;j<9;j++){let col=j%2?'#fff5df':color;B(b,p,col,(j-4)*.255,2.68,-.03,.128,.07,.86,0,-.12);H(b,p,col,(j-4)*.255,2.53,-.88,.128,.15,.055)}
+    B(b,p,'#fff4dc',0,2.37,-.88,.45,.16,.06);B(b,p,color,0,2.37,-.95,.39,.12,.018);
+    if(q.id==='trade'){star(b,p,'#f7d175',0,2.37,-1,.13);for(let j=0;j<3;j++){B(b,p,'#b98d63',(j-1)*.62,.96,-.22,.26,.09,.22);if(j===0){for(let i=0;i<3;i++)C(b,p,'#b48258',-.62+(i-1)*.12,1.12,-.22,.073,.16,.073)}else if(j===1){for(let i=0;i<3;i++)H(b,p,'#f2d6bd',(i-1)*.13,1.08,-.22,.10,.08,.10)}else{star(b,p,'#f6d371',.62,1.12,-.22,.16)}}}
+    else if(q.id==='fruit'){
+      H(b,p,'#e96d77',0,2.37,-1,.12,.11,.04);
+      for(let j=0;j<3;j++){const ax=(j-1)*.62;B(b,p,'#e1b782',ax,.95,-.22,.26,.09,.23);for(let k=0;k<5;k++){const a=k*2.4;H(b,p,['#e97870','#f3b35a','#e95f84'][j],ax+Math.sin(a)*.15,1.08,-.22+Math.cos(a)*.12,.095,.10,.092);H(b,p,'#89b978',ax+Math.sin(a)*.15+.035,1.17,-.22+Math.cos(a)*.12,.05,.023,.032)}}}
+    else{flower(b,p,0,2.37,-1,'#fff1d7',.12);for(let j=0;j<3;j++){const ax=(j-1)*.62;C(b,p,['#e6a7bd','#b9a9df','#a6d2bd'][j],ax,1.0,-.18,.16,.13,.16);for(let k=0;k<3;k++){let a=k*2.1,fx=ax+Math.sin(a)*.11,fz=-.18+Math.cos(a)*.1;C(b,p,'#74aa75',fx,1.20,fz,.018,.14,.018);flower(b,p,fx,1.35,fz,['#ee86ab','#b99add','#f9d57b'][j],.12)}}}
+    markScenery(b,start,'market stall');const c=rect(xx,zz,1.13,.57,0,2.8,'market stall '+q.id);added.push(c);colliders.push(c);solid(xx,zz+.95,.34,1.8,'market shopkeeper '+q.id);
+   }
+  }else if(kind==='pit'){
    for(let j=0;j<3;j++){const xx=x-3+j*3,zz=z+3;if(!safe(xx,zz,1.05))continue;B(b,null,'#e8c29a',xx,.42,zz,.91,.41,.47);for(const side of [-1,1])C(b,null,'#c4a987',xx+side*.83,1.13,zz,.06,.9,.06);B(b,null,['#eab5c9','#b5c5e6','#f2d69c'][j],xx,2.03,zz,.99,.12,.65);solid(xx,zz,1.0,2.2,'market stall')}
   }else if(kind==='lookout'){
    B(b,null,'#dcc098',x,.082,z,3.9,.06,2.5);for(let j=0;j<9;j++)B(b,null,'#ecd5ad',x-3.5+j*.86,.159,z,.395,.016,2.4);seat(x-2.5,z-1.5,.25);seat(x+2.5,z-1.5,-.25);
@@ -418,7 +435,7 @@ export function butterflyModel(b,x,y,z,yaw,col,t,size=.40,seed=0){
 }
 export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  // Garden progression is visible even when no menu is open.
- GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(!stage)return;const spec=visual[i]||{id:'sunflower',color:'#f3bf76',progress:1};const growth=stage===1?.24:stage===2?.27+spec.progress*.65:1;for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55),h=.38+growth*.38,sway=Math.sin(t*2+j)*.045*growth;C(b,null,'#6ebd75',x,.32+growth*.21,z,.027,growth*.22,.027);S(b,null,'#87c984',x-.10*growth,h-.15,z,.15*growth,.045,.09*growth,0,0,.5);S(b,null,'#8dd391',x+.10*growth,h-.12,z,.15*growth,.045,.09*growth,0,0,-.35);if(stage>=2){const a=.12*growth;if(spec.id==='carrot'){K(b,null,spec.color,x,.37,z,.13*growth,.18*growth,.13*growth,0,Math.PI,0)}else if(spec.id==='strawberry'||spec.id==='blueberry'){for(let k=0;k<3;k++)S(b,null,spec.color,x+(k-1)*.095*growth,h-.06,z+.08,a,a*1.1,a)}else if(spec.id==='tulip'){for(let k=0;k<3;k++)H(b,null,spec.color,x+sway+Math.sin(k*2.1)*a*.5,h,z+Math.cos(k*2.1)*a*.5,a*.66,a*1.2,a*.66)}else if(stage===3)flower(b,null,x+sway,h+.08,z,spec.color,.16);else H(b,null,spec.color,x+sway,h,z,a*.7,a*.8,a*.7)}}});
+ GARDEN.forEach((q,i)=>{const stage=state.crops[i]||0;if(!stage)return;const spec=visual[i]||{id:'sunflower',color:'#f3bf76',progress:1};const growth=stage===1?.24:stage===2?.27+spec.progress*.65:1;for(let j=0;j<6;j++){const x=q.x+(j%3-1)*.92,z=q.z+(j<3?-.55:.55),h=.38+growth*.38,sway=Math.sin(t*2+j)*.045*growth;C(b,null,'#6ebd75',x,.32+growth*.21,z,.027,growth*.22,.027);S(b,null,'#87c984',x-.10*growth,h-.15,z,.15*growth,.045,.09*growth,0,0,.5);S(b,null,'#8dd391',x+.10*growth,h-.12,z,.15*growth,.045,.09*growth,0,0,-.35);if(stage>=2){const a=.12*growth;if(spec.id==='carrot'){K(b,null,spec.color,x,.37,z,.13*growth,.18*growth,.13*growth,0,Math.PI,0)}else if(spec.id==='strawberry'||spec.id==='blueberry'){for(let k=0;k<3;k++)S(b,null,spec.color,x+(k-1)*.095*growth,h-.06,z+.08,a,a*1.1,a)}else if(spec.id==='lavender'){for(let k=0;k<4;k++)H(b,null,spec.color,x+sway,h+k*.065*growth,z,.067*growth,.06*growth,.067*growth)}else if(spec.id==='rose'){for(let k=0;k<5;k++){let a=k*TAU/5;H(b,null,spec.color,x+sway+Math.cos(a)*.055*growth,h+.03,z+Math.sin(a)*.055*growth,.076*growth,.068*growth,.076*growth)}}else if(spec.id==='tulip'){for(let k=0;k<3;k++)H(b,null,spec.color,x+sway+Math.sin(k*2.1)*a*.5,h,z+Math.cos(k*2.1)*a*.5,a*.66,a*1.2,a*.66)}else if(stage===3)flower(b,null,x+sway,h+.08,z,spec.color,.16);else H(b,null,spec.color,x+sway,h,z,a*.7,a*.8,a*.7)}}});
 
  for(let i=0;i<TREASURES.length;i++){if(state.found.includes(i))continue;const [x,z]=TREASURES[i],y=.65+Math.sin(t*2.6+i)*.13;shadow(b,x,z,.30,.23);star(b,null,'#ffdd71',x,y,z,.32,t*1.8+i);S(b,null,'#fff2b1',x,y+.42,z,.045,.045,.045)}
  const swing=group(null,20+PLAY_DX,2.2,18,0,Math.sin(t*1.4)*.13);

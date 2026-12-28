@@ -1,8 +1,8 @@
-import {FOREST_SHIFT,PLAY_DX,GARDEN_DX,POND_DX} from './valley-layout.js?v=69';
+import {FOREST_SHIFT,PLAY_DX,GARDEN_DX,POND_DX} from './valley-layout.js?v=70';
 // Wonder Valley living neighbourhood. All discoveries are local, untimed and replayable.
-import {batch,part,group,clamp} from './valley-engine.js?v=69';
-import {circle,rect} from './valley-physics.js?v=69';
-import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=69';
+import {batch,part,group,clamp} from './valley-engine.js?v=70';
+import {circle,rect} from './valley-physics.js?v=70';
+import {avatar,petModel,flower,butterflyModel,butterflyFlight} from './valley-art.js?v=70';
 const TAU=Math.PI*2;
 export const SEEDS=[
  {id:'sunflower',name:'Sunflower',icon:'🌻',color:'#f7cd61',time:4500},
@@ -10,7 +10,9 @@ export const SEEDS=[
  {id:'strawberry',name:'Strawberry',icon:'🍓',color:'#ec7c99',time:5800},
  {id:'carrot',name:'Carrot',icon:'🥕',color:'#edab63',time:5000},
  {id:'blueberry',name:'Blueberry',icon:'🫐',color:'#9ba7e8',time:6200},
- {id:'daisy',name:'Daisy',icon:'🌼',color:'#fff4df',time:4700}
+ {id:'daisy',name:'Daisy',icon:'🌼',color:'#fff4df',time:4700},
+ {id:'rose',name:'Rose',icon:'🌹',color:'#e66f9d',time:5100,market:true},
+ {id:'lavender',name:'Lavender',icon:'🪻',color:'#a38ad8',time:5100,market:true}
 ];
 export const EGGS=[
  {id:'peach',animal:0,name:'Peach kitten',color:'#f5b7cb',x:-12,z:12},
