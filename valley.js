@@ -1,19 +1,20 @@
-import {planTrain,makeTrain,stepTrain,trainExit,passengerPose,drawSteamTrain} from './valley-train.js?v=54';
-import {animalModel} from './valley-animals.js?v=54';
-import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=54';
-import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=54';
-import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=54';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=54';
-import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=54';
-import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=54';
-import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=54';
+import {directTrainCamera} from './valley-train-camera.js?v=55';
+import {planTrain,makeTrain,stepTrain,trainExit,passengerPose,drawSteamTrain} from './valley-train.js?v=55';
+import {animalModel} from './valley-animals.js?v=55';
+import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=55';
+import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=55';
+import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=55';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition} from './valley-layout.js?v=55';
+import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=55';
+import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=55';
+import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=55';
 import {AVATAR_KEY,BOY_KEY,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=54';
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=54';
-import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=54';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=54';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=54';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=54';
+import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=55';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=55';
+import {batch,part,createRenderer,clamp,lerp,angleLerp} from './valley-engine.js?v=55';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=55';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=55';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=55';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -172,13 +173,13 @@ export function mountValley(p,api){
  function showFriends(){choices('👋 Meet the neighbors','Say hello and help your new friends.',VILLAGERS.map(q=>option(q.id,q.icon,q.name,finale.friends.includes(q.id)?'✓ Mission complete':'Little mission')),id=>{const q=VILLAGERS.find(q=>q.id===id);if(q){goStorySpot(q.x,q.z+1.2,'Say hello to '+q.name+'!');showVillager(q)}})}
  function dig(q){if(!q||!digTreasure(finale,q.id))return;stop();pose={type:'dig',start:performance.now(),until:performance.now()+1100};reward(2);cheer('You found the '+q.name+'! '+finale.treasures.length+' / '+TREASURE_SPOTS.length,q.x,q.z);mark();save();if(secretOpen(finale)&&finale.treasures.length===3)speak('A secret crystal grotto has opened in the woods!')}
  function showTreasureHunt(){choices('🗺️ Treasure hunt','Find three treasures to unlock a secret grotto.',TREASURE_SPOTS.map(q=>option(q.id,q.icon,q.name,finale.treasures.includes(q.id)?'✓ Found':'Look for a sparkly mound')).concat(option('secret','💎','Secret crystal grotto',secretOpen(finale)?'Ready to explore':'Find three treasures')),id=>{if(id==='secret'){if(secretOpen(finale)){goStorySpot(SECRET.x,SECRET.z+1.2,'A hidden passage!');enterRoom('secret')}else showTreasureHunt();return}const q=TREASURE_SPOTS.find(q=>q.id===id);if(q){goStorySpot(q.x,q.z+1.65,'Look for the treasure mound.');if(!finale.treasures.includes(id))moveTo(q.x,q.z,q.name)}})}
- let steamRide=null,railDestination=null;
+ let steamRide=null,railDestination=null,trainCamera={};
  function showTrain(){if(roomId)leaveRoom(false);if(build)endBuild();choices('🚂 Rainbow railway','Choose a station. Take a little steam train with your pets.',LOCATIONS.map(q=>option(q.id,'🚉',q.name,'Ride to this station',q.color)),id=>{
   const q=LOCATIONS.find(q=>q.id===id);if(!q)return;if(ride!=='walk')dismount();stop();
   const dest=stationFor(q),plan=planTrain(player,{x:dest.x,z:dest.z+1},blocked);
   if(!plan){hint('Try boarding from another spot.');return}
   resetJump(motion);player.y=player.vy=0;carryPet=false;pose=null;petActivity=null;ride='train';
-  steamRide=makeTrain(plan,player,petPlayer,friendBody,q);player.x=steamRide.x;player.z=steamRide.z;player.face=steamRide.face;
+  steamRide=makeTrain(plan,player,petPlayer,friendBody,q);trainCamera={};player.x=steamRide.x;player.z=steamRide.z;player.face=steamRide.face;
   expansion.rides++;life.train++;hint('All aboard for '+q.name+'!');speak('All aboard!');sound('chime');mark();save()
  })}
  function finishSteamRide(){const r=steamRide;if(!r)return;const arrived=r.arrived,destination=r.destination;const exit=r.exit||r.origins[0];steamRide=null;dismount();relocate(player,exit.x,exit.z);resetPet();mark();save();if(arrived)cheer('Welcome to '+destination.name+' station!');else hint('Time to explore!')}
@@ -444,12 +445,22 @@ export function mountValley(p,api){
   const t=now/1000;update(now,dt);if(!alive)return;const portrait=canvas.clientHeight>canvas.clientWidth*.87,distCam=roomId?(portrait?12:10):build?(portrait?19:20.5):cameraDist+(portrait?1.5:0),height=roomId?7.5:build?19.0:6.4+(portrait?1.1:0);
   let tx=roomId?player.x*.55:build?-25:player.x-Math.sin(yaw)*1.2,tz=roomId?player.z*.40-1:build?19.5:player.z-Math.cos(yaw)*1.2;
   let nextEye=[tx+Math.sin(yaw)*distCam,height,tz+Math.cos(yaw)*distCam];
- if(steamRide){const a=steamRide.face+1.15;tx=player.x+Math.sin(steamRide.face)*.72;tz=player.z+Math.cos(steamRide.face)*.72;const d=portrait?11.8:10.1;nextEye=[tx+Math.sin(a)*d,portrait?6.6:5.6,tz+Math.cos(a)*d]}
- const origin=[player.x,1.45,player.z];if(!build&&!roomId)nextEye=stableCamera(origin,nextEye,collision.cameraBlocked);
- const nextTarget=castSession?[21.15,.95,-9.12]:[tx,steamRide?1.25:build?0:1.12+player.y*.13,tz];if(castSession)nextEye=stableCamera([player.x,1.45,player.z],[25.2,3.5,-6.55],collision.cameraBlocked);
- if(!build&&!roomId)eye=followCamera(origin,eye,nextEye,collision.cameraBlocked,dt);
- else eye=eye.map((v,i)=>lerp(v,nextEye[i],1-Math.exp(-dt*(i===1?3.4:5.2))));
- target=target.map((v,i)=>lerp(v,nextTarget[i],1-Math.exp(-dt*5.2)));
+ let trainFov=null;
+ if(steamRide){
+  const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight);
+  if(!trainCamera.viewport||Math.abs(trainCamera.viewport.aspect-aspect)>.001||now-trainCamera.viewport.at>250){
+   const rect=canvas.getBoundingClientRect(),hud=$('valleyHud').getBoundingClientRect(),controls=$('valleyJoystick').getBoundingClientRect();
+   trainCamera.viewport={aspect,at:now,top:(hud.bottom-rect.top)/Math.max(1,rect.height),bottom:(controls.top-rect.top)/Math.max(1,rect.height)};
+  }
+  const shot=directTrainCamera(steamRide,trainCamera,dt,{...trainCamera.viewport,hasFriend:!!life.companion,cameraBlocked:collision.cameraBlocked});
+  eye=shot.eye;target=shot.target;trainFov=shot.fov;
+ }else{
+  const origin=[player.x,1.45,player.z];if(!build&&!roomId)nextEye=stableCamera(origin,nextEye,collision.cameraBlocked);
+  const nextTarget=castSession?[21.15,.95,-9.12]:[tx,build?0:1.12+player.y*.13,tz];if(castSession)nextEye=stableCamera([player.x,1.45,player.z],[25.2,3.5,-6.55],collision.cameraBlocked);
+  if(!build&&!roomId)eye=followCamera(origin,eye,nextEye,collision.cameraBlocked,dt);
+  else eye=eye.map((v,i)=>lerp(v,nextEye[i],1-Math.exp(-dt*(i===1?3.4:5.2))));
+  target=target.map((v,i)=>lerp(v,nextTarget[i],1-Math.exp(-dt*5.2)));
+ }
 
   if(!roomId&&constructionDirty)buildGeometry();const dyn=batch();if(!roomId){for(const k of Object.keys(dyn))dyn[k].push(...construction[k]);drawStory(dyn,t,story);drawFarm(dyn,t,player,farmHappy,farmHerd,farm);drawForest(dyn,t,player,forest,woodland);drawBeach(dyn,t,player,forest,beachHerd);drawFinale(dyn,t,player,finale,night,expansion.season);dynamicWorld(dyn,state,t,castSession?{stage:0}:fish,particles,life.seed.map((id,i)=>({...seedById(id),progress:cropProgress(life,i)})));drawLife(dyn,t,life,player,Object.fromEntries(Object.entries(activeLife).map(([k,v])=>[k,v>now])));for(const item of state.builds){if(item.type!=='door'||dist(item.x,item.z,player.x,player.z)>15)continue;const a=item.rotation||0,open=dist(item.x,item.z,player.x,player.z)<2.1?Math.PI*.47:0;const hingeX=item.x-Math.cos(a)*.43,hingeZ=item.z+Math.sin(a)*.43;part(dyn,'box','#c29b71',hingeX+Math.cos(a+open)*.42,item.y+.60,hingeZ-Math.sin(a+open)*.42,.42,.58,.035,a+open);part(dyn,'silk','#f4d18b',hingeX+Math.cos(a+open)*.70,item.y+.64,hingeZ-Math.sin(a+open)*.70,.04,.04,.05)}atmosphere(dyn,t,expansion,player);drawBow(dyn,t,eye,target,life.birdhouse,activeLife.bowFeed>now);
  const bunnyX=-4+Math.sin(t*.47)*.8,bunnyZ=8+Math.cos(t*.47)*.55;if(dist(player.x,player.z,bunnyX,bunnyZ)<14&&!outdoorCollision.blocked(bunnyX,bunnyZ,.27))animalModel(dyn,{kind:'rabbit',x:bunnyX,z:bunnyZ,face:Math.atan2(Math.cos(t*.47)*.8,-Math.sin(t*.47)*.55),walk:.65,gaitPhase:(t*.62)%1,scale:.90,r:.4},t+.5);
@@ -482,7 +493,7 @@ export function mountValley(p,api){
  }
 
   if(motion.land>0){const u=1-motion.land/.3,ground=(roomId?0:dockHeight(player.x,player.z));for(let i=0;i<7;i++){const a=i/7*TAU,r=.32+u*.38;part(dyn,'shadow',[.98,.91,.77,(1-u)*.20],player.x+Math.cos(a)*r,ground+.042,player.z+Math.sin(a)*r,.11+u*.045,.01,.075+u*.035)}}
-  renderer.render(roomId?scene.b:world.b,dyn,{eye,target,indoor:!!roomId&&roomId!=='island'&&roomId!=='cloud',season:expansion.season,fov:build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15},roomId?(life.lights[roomId]===false?.68:0):night);savePhoto();updateWallArt();updateAmbient(now);
+  renderer.render(roomId?scene.b:world.b,dyn,{eye,target,indoor:!!roomId&&roomId!=='island'&&roomId!=='cloud',season:expansion.season,fov:trainFov??(build?Math.PI/3:portrait?Math.PI/2.9:Math.PI/3.15)},roomId?(life.lights[roomId]===false?.68:0):night);savePhoto();updateWallArt();updateAmbient(now);
   if(now-lastLabel>80){lastLabel=now;const hudLimit=Math.min(.42,($("valleyHud").offsetHeight+24)/Math.max(1,canvas.clientHeight));for(const q of labelObjects){if(q.finalAction==='treasure'&&finale.treasures.includes(q.finalId)||q.finalAction==='secret'&&!secretOpen(finale)){q.el.hidden=true;continue}if(q.farmCrop){const growing=farm.cropAt[q.farmCrop]>Date.now();q.el.textContent=q.icon+' '+(growing?'Growing':q.name)}if(q.farmAnimal){const a=farmHerd.find(a=>a.id===q.farmAnimal);q.x=q.tx=a.x;q.z=a.z;q.tz=a.az}const pp=renderer.project(q.x,q.y,q.z),visible=!castSession&&(!q.forestItem||forest.ready[q.forestItem]<=Date.now())&&(!q.storyWood||!story.wood.includes(q.storyWood))&&(!q.egg||!life.eggs.includes(q.egg))&&(!q.butterfly||!life.butterflies.includes(q.butterfly))&&!build&&ride==='walk'&&(!roomId&&!q.room||roomId&&q.room===roomId)&&pp&&pp.x>.07&&pp.x<.93&&pp.y>hudLimit&&pp.y<.84&&dist(q.x,q.z,player.x,player.z)<23&&dist(q.tx,q.tz,player.x,player.z)>2.2;q.el.hidden=!visible;if(visible){q.el.style.left=pp.x*100+'%';q.el.style.top=pp.y*100+'%'}}}
   if(now-lastMini>180){lastMini=now;drawMap()}if(!loading.hidden){const fs=renderer.faceState('face'+clamp(style.skin|0,0,5)),ps=renderer.faceState('petface'+clamp(pet.animal|0,0,4));if(fs==='ready'&&ps==='ready')loading.hidden=true;else if(fs==='error'||ps==='error'){loading.hidden=true;$('valleyError').hidden=false;$('valleyError').innerHTML='<strong>Character artwork couldn’t load.</strong><p>Reconnect briefly to download your character.</p><button class="primary" id="valleyReloadArt">Try again</button>';$('valleyReloadArt').onclick=()=>openGame('valley')}}raf=requestAnimationFrame(draw)
  }
