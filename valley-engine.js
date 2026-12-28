@@ -59,6 +59,50 @@ export function butterflyWing(hind=false){
 export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],...Object.fromEntries([...Object.keys(FACE_MATERIALS),...BOW_FRAMES].map(k=>[k,[]]))}}
 export function part(b,mesh,color,x,y,z,sx=1,sy=1,sz=1,yaw=0,pitch=0,roll=0,parent=null){const m=trs(x,y,z,sx,sy,sz,yaw,pitch,roll);const matrix=parent?mul(parent,m):m;b[mesh].push({m:matrix,color:rgb(color),r:Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]))*1.8})}
 export function group(parent,x=0,y=0,z=0,yaw=0,pitch=0,roll=0,scale=1){const m=trs(x,y,z,scale,scale,scale,yaw,pitch,roll);return parent?mul(parent,m):m}
+// Keep a multi-part model visible or hidden as one unit. Bounds are computed
+// from its final world transforms, after any district relocation.
+export const scenerySnapshot=b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.length]));
+export function markScenery(b,start,kind){
+ const scenery={kind};
+ for(const [k,items] of Object.entries(b))for(let i=start[k]||0;i<items.length;i++)items[i].scenery=scenery;
+ return scenery;
+}
+export function prepareScenery(b){
+ const groups=new Map();
+ for(const [k,items] of Object.entries(b))for(const o of items){
+  if(!o.scenery||k==='shadow'||k==='ground'||k==='terrain')continue;
+  let bounds=groups.get(o.scenery);
+  if(!bounds){bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};groups.set(o.scenery,bounds)}
+  const m=o.m,pad=o.wind?o.wind.strength+.03:.03;
+  for(let i=0;i<3;i++){const span=Math.abs(m[i])+Math.abs(m[i+4])+Math.abs(m[i+8])+pad;
+   bounds.min[i]=Math.min(bounds.min[i],m[12+i]-span);bounds.max[i]=Math.max(bounds.max[i],m[12+i]+span)}
+ }
+ for(const [g,bounds] of groups){g.bounds=bounds;g.center=bounds.min.map((v,i)=>(v+bounds.max[i])/2);g.radius=Math.hypot(...bounds.max.map((v,i)=>v-g.center[i]))+.4;}
+ return [...groups.keys()];
+}
+export function sceneryVisible(vp,x,y,z,r){
+ const w=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];if(w<-r||w>56+r)return false;
+ const px=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],py=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];
+ return Math.abs(px)<w+r*2.6&&Math.abs(py)<w+r*2.6;
+}
+// Ray segment / box intersection. Only scenery between the camera and a
+// subject point is concealed, never objects merely behind the train.
+export function blocksScenery(bounds,eye,point,pad=.12){
+ let lo=0,hi=.995;
+ for(let i=0;i<3;i++){const d=point[i]-eye[i],a=bounds.min[i]-pad,b=bounds.max[i]+pad;
+  if(Math.abs(d)<1e-7){if(eye[i]<a||eye[i]>b)return false;continue}
+  const u=(a-eye[i])/d,v=(b-eye[i])/d;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));if(lo>hi)return false;
+ }
+ return hi>=lo;
+}
+export function hiddenScenery(groups,eye,points){
+ const hidden=new Set(),min=eye.slice(),max=eye.slice();
+ for(const p of points)for(let i=0;i<3;i++){min[i]=Math.min(min[i],p[i]);max[i]=Math.max(max[i],p[i])}
+ for(const g of groups){const b=g.bounds;if(!b||b.min.some((v,i)=>v>max[i]+.12||b.max[i]<min[i]-.12))continue;
+  if(points.some(p=>blocksScenery(b,eye,p)))hidden.add(g);
+ }
+ return hidden;
+}
 export function createRenderer(canvas,{transparent=false}={}){
  const gl=canvas.getContext('webgl',{alpha:transparent,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:false});if(!gl)throw Error('3D graphics are unavailable');
  const ext=gl.getExtension('ANGLE_instanced_arrays'),matLoc=[2,3,4,5],hasInst=!!ext;
@@ -169,14 +213,14 @@ export function createRenderer(canvas,{transparent=false}={}){
 
  const buffers={};for(const [k,g] of Object.entries(shapes)){const v=gl.createBuffer(),n=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.p),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.ix),gl.STATIC_DRAW);buffers[k]={v,n,i,count:g.ix.length}}
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
- let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false,quality=1,instanceData=new Float32Array(0);
+ let hidden=new Set(),visibleGroups=new Map();let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false,quality=1,instanceData=new Float32Array(0);
  let viewSize=null,resizeObserver=null;if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(r)viewSize={width:r.width,height:r.height}});resizeObserver.observe(canvas)}
  function resize(){const r=viewSize||canvas.getBoundingClientRect(),d=Math.min(1.55,window.devicePixelRatio||1,Math.sqrt(1450000/Math.max(1,r.width*r.height)))*quality;const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;gl.viewport(0,0,w,h)}}
- function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const m=o.m,r=o.r||1,x=m[12],y=m[13],z=m[14],w=vp[3]*x+vp[7]*y+vp[11]*z+vp[15];if(w<-r||w>56+r)return false;const px=vp[0]*x+vp[4]*y+vp[8]*z+vp[12],py=vp[1]*x+vp[5]*y+vp[9]*z+vp[13];return Math.abs(px)<w+r*2.6&&Math.abs(py)<w+r*2.6})}if(!data.length)return;const material=FACE_MATERIALS[mesh],bow=BOW_FRAMES.indexOf(mesh);gl.uniform1f(U.faceMode,mesh==='terrain'?3:bow>=0?2:material?1:0);gl.uniform1f(U.materialMode,mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(bow>=0){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,bowTexture);gl.uniform4fv(U.faceUV,[bow*.25+.001,0,.248,1])}else if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
+ function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const g=o.scenery;if(g?.bounds){if(hidden.has(g))return false;if(!visibleGroups.has(g))visibleGroups.set(g,sceneryVisible(vp,...g.center,g.radius));return visibleGroups.get(g)}return sceneryVisible(vp,o.m[12],o.m[13],o.m[14],o.r||1)})}if(!data.length)return;const material=FACE_MATERIALS[mesh],bow=BOW_FRAMES.indexOf(mesh);gl.uniform1f(U.faceMode,mesh==='terrain'?3:bow>=0?2:material?1:0);gl.uniform1f(U.materialMode,mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(bow>=0){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,bowTexture);gl.uniform4fv(U.faceUV,[bow*.25+.001,0,.248,1])}else if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
   if(hasInst){const count=data.length*20;if(instanceData.length<count)instanceData=new Float32Array(Math.max(count,Math.ceil(instanceData.length*1.5),1024));const flat=instanceData.subarray(0,count);for(let j=0;j<data.length;j++){flat.set(data[j].m,j*20);flat.set(data[j].color,j*20+16)}gl.bindBuffer(gl.ARRAY_BUFFER,instance);gl.bufferData(gl.ARRAY_BUFFER,flat,gl.DYNAMIC_DRAW);for(let i=0;i<5;i++){let l=i+2;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,80,i*16);ext.vertexAttribDivisorANGLE(l,1)}ext.drawElementsInstancedANGLE(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0,data.length)}
   else{for(let i=2;i<7;i++)gl.disableVertexAttribArray(i);for(const item of data){for(let i=0;i<4;i++)gl.vertexAttrib4fv(i+2,item.m.subarray(i*4,i*4+4));gl.vertexAttrib4fv(6,item.color);gl.drawElements(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0)}}
  }
- return {setQuality(value){quality=clamp(Math.round(value*20)/20,.65,1)},faceState(key){return faceStatus[key]},render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;const dusk=camera.indoor?0:clamp(camera.sunset||0,0,1);const fog=camera.indoor?[.94,.89,.96]:[lerp(lerp(.72,.98,dusk*.48),.39,night),lerp(lerp(.87,.72,dusk*.46),.51,night),lerp(lerp(.98,.69,dusk*.42),.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,transparent?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);gl.uniform1f(U.sunset,dusk);gl.uniform1f(U.season,camera.indoor?0:(camera.season||0));
+ return {setQuality(value){quality=clamp(Math.round(value*20)/20,.65,1)},faceState(key){return faceStatus[key]},render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;hidden=camera.hideScenery||new Set();visibleGroups.clear();const dusk=camera.indoor?0:clamp(camera.sunset||0,0,1);const fog=camera.indoor?[.94,.89,.96]:[lerp(lerp(.72,.98,dusk*.48),.39,night),lerp(lerp(.87,.72,dusk*.46),.51,night),lerp(lerp(.98,.69,dusk*.42),.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,transparent?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);gl.uniform1f(U.sunset,dusk);gl.uniform1f(U.season,camera.indoor?0:(camera.season||0));
   gl.uniform1f(U.surfaceTime,performance.now()/1000%4096);draw('terrain',staticB.terrain.concat(dynamicB.terrain));draw('ground',staticB.ground.concat(dynamicB.ground));gl.depthMask(false);draw('shadow',staticB.shadow.concat(dynamicB.shadow));gl.depthMask(true);
   for(const k of ['disc','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','lock','ear','tail','wingUpper','wingLower','star',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?staticB[k].concat(dynamicB[k]):staticB[k]);
   if(!camera.indoor){gl.depthMask(false);for(const k of BOW_FRAMES)draw(k,dynamicB[k]);gl.depthMask(true)}

@@ -1,7 +1,8 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=57';
-import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=57';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=57';
-import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=57';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=58';
+import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=58';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=58';
+import {scenerySnapshot,markScenery} from './valley-engine.js?v=58';
+import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=58';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-9,maxX:19,minZ:21+FARM_DZ,maxZ:33+FARM_DZ};
@@ -76,7 +77,7 @@ export function farmScenery(){
  for(const z of [25.1,30.9]){B(b,null,'#bca3db',-12,.13,z,1.1,.10,.09);for(const side of [-1,1])B(b,null,'#fff1d6',-12+side*1.1,.25,z,.065,.25,.09)}
  
  // Red board-and-batten barn, charcoal shingled gable, cream trim and open doors.
- const x=BARN.x,z=BARN.z-FARM_DZ;const g=group(null,x,0,z);
+ const barnStart=scenerySnapshot(b),x=BARN.x,z=BARN.z-FARM_DZ;const g=group(null,x,0,z);
  B(b,g,'#bb4148',0,1.65,0,2.65,1.65,2.45);
  for(let k=-12;k<=12;k++){const xx=k*.205;if(Math.abs(xx)>1.07)B(b,g,'#d45957',xx,1.63,2.465,.025,1.61,.025);B(b,g,'#d65b59',xx,1.63,-2.465,.025,1.61,.025)}
  for(let k=-11;k<=11;k++)for(const side of [-1,1])B(b,g,'#d65b59',side*2.665,1.63,k*.21,.025,1.61,.025);
@@ -85,7 +86,7 @@ export function farmScenery(){
  // Classic X-braced open doors, folded against the red facade.
  B(b,g,'#a83b41',side*1.76,.84,2.57,.54,.82,.075);for(const yy of [.1,1.58])B(b,g,'#fff0d6',side*1.76,yy,2.66,.55,.055,.035);for(const roll of [-.60,.60])part(b,'box','#fff0d6',side*1.76,.84,2.66,.055,.88,.035,0,0,roll,g)}
  B(b,g,'#65433b',0,1.06,2.49,1.04,1.06,.05);B(b,g,'#fff0d6',0,2.19,2.56,1.18,.10,.065);B(b,g,'#fff0d6',0,3.17,2.50,.58,.42,.09);B(b,g,'#8d5450',0,3.17,2.60,.46,.31,.035);part(b,'star','#f2d6a1',x,3.18,z+2.65,.23,.23,.045);
- B(b,g,'#d4ae7e',0,.075,2.87,1.21,.07,.43);colliders.push(rect(x,z,2.7,2.54,0,4.9,'red barn'));
+ B(b,g,'#d4ae7e',0,.075,2.87,1.21,.07,.43);markScenery(b,barnStart,'building');colliders.push(rect(x,z,2.7,2.54,0,4.9,'red barn'));
  hay(b,-8,28.7,colliders);hay(b,-2.3,25.7,colliders);
  // Shallow duck pond: smooth turquoise water, stones, reeds and lily pads.
  const p={...DUCK_POND,z:DUCK_POND.z-FARM_DZ};D(b,'#e5d4a9',p.x,p.z,p.rx+.35,p.rz+.35,.067);D(b,'#71b8c5',p.x,p.z,p.rx,p.rz,.073);D(b,'#9bdad6',p.x,p.z,p.rx*.91,p.rz*.88,.08);

@@ -1,12 +1,12 @@
-import {markWind,windSnapshot} from './valley-polish.js?v=57';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=57';
-import {finaleScenery} from './valley-finale.js?v=57';
-import {beachScenery,beachContains} from './valley-beach.js?v=57';
-import {forestScenery} from './valley-forest.js?v=57';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=57';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=57';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=57';
-import {part,group,shade,rgb,batch,clamp} from './valley-engine.js?v=57';
+import {markWind,windSnapshot} from './valley-polish.js?v=58';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=58';
+import {finaleScenery} from './valley-finale.js?v=58';
+import {beachScenery,beachContains} from './valley-beach.js?v=58';
+import {forestScenery} from './valley-forest.js?v=58';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=58';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=58';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=58';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=58';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -148,13 +148,13 @@ export function petModel(b,x,y,z,yaw,pet,t,walk=0,happy=0,beingPet=0,pose='',gai
  if(st===4){C(b,p,'#eba3b6',0,.47,.16,.248,.06,.24);H(b,p,'#eba3b6',.12,.32,.32,.09,.14,.036,0,0,-.25)}
  if(happy)for(let i=0;i<3;i++)star(b,p,'#ffe4a2',Math.sin(t*3+i*2)*.48,1.20+Math.sin(t*3+i)*.16,Math.cos(t*3+i*2)*.35,.065,t);
 }
-export function tree(b,x,z,s=1,kind=0){const p=group(null,x,0,z,0,0,0,s);shadow(b,x,z,.87*s,.65*s);C(b,p,'#b58d66',0,.69,0,.19,.71,.20);C(b,p,'#c8a177',.08,1.03,.06,.12,.49,.12,0,0,-.35);const wind=windSnapshot(b);const colors=kind===1?['#efb6c9','#f4c8da','#db9cc2']:kind===2?['#86cb99','#95d9a7','#6db683']:['#70bc84','#96d398','#83c98c'];for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,colors[i%3],Math.cos(a)*.40,1.58+(i%2)*.16,Math.sin(a)*.37,.65,.66,.61)}S(b,p,colors[1],0,2.13,0,.68,.64,.66);if(kind===2)for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,'#f6a0a8',Math.cos(a)*.69,1.7,Math.sin(a)*.69,.12,.13,.12)}markWind(b,{x,z},wind,.065*s)}
+export function tree(b,x,z,s=1,kind=0){const start=scenerySnapshot(b),p=group(null,x,0,z,0,0,0,s);shadow(b,x,z,.87*s,.65*s);C(b,p,'#b58d66',0,.69,0,.19,.71,.20);C(b,p,'#c8a177',.08,1.03,.06,.12,.49,.12,0,0,-.35);const wind=windSnapshot(b);const colors=kind===1?['#efb6c9','#f4c8da','#db9cc2']:kind===2?['#86cb99','#95d9a7','#6db683']:['#70bc84','#96d398','#83c98c'];for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,colors[i%3],Math.cos(a)*.40,1.58+(i%2)*.16,Math.sin(a)*.37,.65,.66,.61)}S(b,p,colors[1],0,2.13,0,.68,.64,.66);if(kind===2)for(let i=0;i<5;i++){let a=i*TAU/5;S(b,p,'#f6a0a8',Math.cos(a)*.69,1.7,Math.sin(a)*.69,.12,.13,.12)}markWind(b,{x,z},wind,.065*s);markScenery(b,start,"tree")}
 export function flowers(b,x,z,s=1,seed=0){const wind=windSnapshot(b),p=group(null,x,0,z,0,0,0,s),cols=['#ffb6d0','#f9d979','#b6a4ed','#f9e6e0','#93d9d5'];for(let i=0;i<4;i++){let a=i*2.4,xx=Math.cos(a)*.28,zz=Math.sin(a)*.28,h=.20+(i%2)*.15;C(b,p,'#75b879',xx,h/2,zz,.022,h/2,.022);S(b,p,'#83c78e',xx+.07,h*.4,zz,.10,.035,.06,0,0,.4);const q=group(p,xx,h,zz,a,Math.PI/2);flower(b,q,0,0,0,cols[(seed+i)%5],.12)}markWind(b,{x,z},wind,.025*s)}
 export function fence(b,p,x,y,z,color='#f9e6c7',yaw=0){let q=group(p,x,y,z,yaw);for(let i of [-1,0,1]){B(b,q,color,i*.41,.25,0,.055,.25,.055);K(b,q,color,i*.41,.54,0,.08,.09,.08)}for(let h of [.17,.38])B(b,q,color,0,h,0,.5,.04,.04)}
 export function bench(b,p,x,y,z,col='#e6b181',yaw=0){const q=group(p,x,y,z,yaw);B(b,q,col,0,.42,0,.66,.08,.29);B(b,q,col,0,.74,-.23,.66,.20,.055);for(let s of [-1,1]){B(b,q,'#b9a58f',s*.47,.21,0,.06,.21,.21);B(b,q,col,s*.60,.60,0,.05,.06,.28)}}
 export function lamp(b,p,x,y,z){const q=group(p,x,y,z);C(b,q,'#a898ba',0,.75,0,.045,.75,.045);C(b,q,'#a898ba',0,.03,0,.23,.04,.23);S(b,q,'#fff2b6',0,1.51,0,.18,.22,.18);K(b,q,'#987caa',0,1.77,0,.25,.15,.25);C(b,q,'#987caa',0,1.31,0,.20,.05,.20)}
 export function cottage(b,x,z,opts={}){
- const s=opts.s||1,wall=opts.wall||'#fff0dc',roof=opts.roof||'#c59ce7',door=opts.door||'#a5c9ca',yaw=opts.yaw||0,p=group(null,x,0,z,yaw,0,0,s);shadow(b,x,z,2.2*s,1.9*s);
+ const start=scenerySnapshot(b),s=opts.s||1,wall=opts.wall||'#fff0dc',roof=opts.roof||'#c59ce7',door=opts.door||'#a5c9ca',yaw=opts.yaw||0,p=group(null,x,0,z,yaw,0,0,s);shadow(b,x,z,2.2*s,1.9*s);
  B(b,p,'#e3caa8',0,.11,0,1.65,.11,1.38);B(b,p,wall,0,1.10,0,1.55,1.03,1.24);
  // Layered roof, contrasting gable trim and tiny shingle ridges.
  part(b,'roof',roof,0,2.58,0,1.79,.73,1.48,0,0,0,p);
@@ -170,6 +170,7 @@ export function cottage(b,x,z,opts={}){
  for(const side of [-1,1]){B(b,p,'#e2c3a4',side*1.56,1.25,-.25,.035,.39,.39);B(b,p,'#a9d5e8',side*1.60,1.25,-.25,.04,.33,.33);B(b,p,'#fff2dc',side*1.65,1.25,-.25,.03,.34,.025);B(b,p,'#fff2dc',side*1.65,1.25,-.25,.03,.025,.34)}
  S(b,p,shade(roof,1.10),0,3.32,0,.16,.15,.16);
  if(opts.emblem){const q=group(p,0,2.47,1.51);S(b,q,'#fff3d8',0,0,0,.31,.31,.055);star(b,q,opts.emblem,0,0,.07,.21)}
+ markScenery(b,start,'building');
 }
 export const BUILD_ITEMS=[
  {id:'crafted-bench',name:'Rosewood bench',icon:'🪑',crafted:true},{id:'shell-lantern',name:'Seashell lantern',icon:'🏮',crafted:true},{id:'birdhouse',name:'Woodland birdhouse',icon:'🐦',crafted:true},{id:'flower-arch',name:'Blossom arch',icon:'🌸',crafted:true},{id:'block',name:'Building block',icon:'🧱'},{id:'wall',name:'Wall',icon:'🪵'},{id:'door',name:'Doorway',icon:'🚪'},{id:'window',name:'Window wall',icon:'🪟'},{id:'floor',name:'Floor',icon:'🟫'},{id:'planter',name:'Planter',icon:'🪴'},{id:'roof',name:'Roof',icon:'🏠'},{id:'cottage',name:'Mini cottage',icon:'🏡'},{id:'fence',name:'Fence',icon:'🪧'},{id:'flower',name:'Flowers',icon:'🌷'},{id:'tree',name:'Tree',icon:'🌳'},{id:'bench',name:'Bench',icon:'🪑'},{id:'lamp',name:'Lantern',icon:'💡'},{id:'tile',name:'Path tile',icon:'🔶'},{id:'fountain',name:'Fountain',icon:'⛲',unlock:8},{id:'star',name:'Magic statue',icon:'⭐',unlock:15}
