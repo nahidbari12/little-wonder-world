@@ -1,9 +1,9 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=60';
-import {FOREST_SHIFT,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=60';
-import {BEACH_ITEMS} from './valley-beach.js?v=60';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=60';
-import {circle,overlaps,moveBody} from './valley-physics.js?v=60';
-import {tree,flowers} from './valley-art.js?v=60';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=61';
+import {FOREST_SHIFT,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=61';
+import {BEACH_ITEMS} from './valley-beach.js?v=61';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=61';
+import {circle,overlaps,moveBody} from './valley-physics.js?v=61';
+import {tree,flowers} from './valley-art.js?v=61';
 export const FOREST_KEY='wonder-valley-forest-v1';
 export const FOREST_ITEMS=[
  {id:'wood1',kind:'wood',name:'Wood',icon:'🪵',x:-5,z:-34},

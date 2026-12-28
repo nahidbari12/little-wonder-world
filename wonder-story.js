@@ -1,6 +1,6 @@
-import {FOREST_SHIFT} from './valley-layout.js?v=60';
-import {batch,part} from './valley-engine.js?v=60';
-import {circle,rect} from './valley-physics.js?v=60';
+import {FOREST_SHIFT} from './valley-layout.js?v=61';
+import {batch,part} from './valley-engine.js?v=61';
+import {circle,rect} from './valley-physics.js?v=61';
 export const STORY_KEY='wonder-valley-story-v1';
 export const TREE={x:-8,z:19,tx:-8,tz:16.8};
 export const WOOD=[{id:'village',name:'Village wood',icon:'🪵',x:-4,z:13},{id:'meadow',name:'Meadow wood',icon:'🪵',x:8,z:19},{id:'woods',name:'Woodland wood',icon:'🪵',x:-8,z:-36+FOREST_SHIFT}];
