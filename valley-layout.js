@@ -28,3 +28,5 @@ export function migratePosition(x,z,version){
  else if(Math.abs(x)<18&&z<-28)z+=FOREST_SHIFT;
  return{x,z};
 }
+
+export const stationPosition=q=>q.id==='garden'?{x:-59,z:-11}:q.id==='pond'?{x:26,z:-5}:({x:q.x+(q.id==='farm'?1:2),z:q.z-(q.id==='farm'?11.5:2.5)});

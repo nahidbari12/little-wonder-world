@@ -1,12 +1,12 @@
-import {animalModel,bowModel} from './valley-animals.js?v=65';
-import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ} from './valley-layout.js?v=65';
-import {makeBarnRoom} from './valley-farm.js?v=65';
-import {makeCloudGarden} from './wonder-story.js?v=65';
+import {animalModel,bowModel} from './valley-animals.js?v=66';
+import {FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ} from './valley-layout.js?v=66';
+import {makeBarnRoom} from './valley-farm.js?v=66';
+import {makeCloudGarden} from './wonder-story.js?v=66';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=65';
-import {rect,circle,makeCollision} from './valley-physics.js?v=65';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=65';
-import {makeIsland,drawIsland} from './valley-life.js?v=65';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=66';
+import {rect,circle,makeCollision} from './valley-physics.js?v=66';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=66';
+import {makeIsland,drawIsland} from './valley-life.js?v=66';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);
@@ -179,8 +179,7 @@ export function atmosphere(b,t,state,player,indoor=false){
 
 }
 // Free-flying Bow birds use continuous, varied paths over the landscape.
-const BOW_PATHS=[[0,-4,6,4.4],[0,5,7,4.3],[21,-9,6,4.8],[-22,-11,6,4.4],[-21,13,6,4.4],[0,-24,7,5.1],[23,13,6,4.6],[8,-10,8,4.8],
- [FOREST.x,FOREST.z,10,6.0],[BEACH.x+2,BEACH.z,9,4.5],[-22+GARDEN_DX,-12,8,4.6],[23+PLAY_DX,12,9,5.0],[5,27.5+FARM_DZ,11,5.9],[26.7+TRACK_DX,24.1+TRACK_DZ,9,4.8],...SCENIC.map(q=>[q.x,q.z,8,4.9])];
+const BOW_PATHS=[[-19,8.15,6,4.4]];
 export function bowFlightPose(t,path,index=0){
  const [cx,cz,r,h]=path,speed=.19+index%4*.025,a=t*speed+index*2.13,k=index*.7;
  const vx=r*speed*(Math.cos(a)+.24*Math.cos(2*a+k)),vz=r*speed*(-.82*Math.sin(a)-.24*Math.sin(3*a+k));
@@ -197,7 +196,7 @@ export function bowHouseFlight(t,feeding=false){
 }
 export function drawBow(b,t,eye,target,birdhouse=false,feeding=false){
  const length=Math.hypot(...target.map((v,i)=>v-eye[i]))||1,forward=target.map((v,i)=>(v-eye[i])/length);
- const flights=bowFlights(t);if(birdhouse)flights.push(bowHouseFlight(t,feeding));
+ const flights=bowFlights(t);if(birdhouse&&feeding)flights[0].feeding=true;
  // Only birds in the nearby camera volume are animated and submitted to the
  // GPU. They keep their real world size instead of resizing with the camera.
  const visible=flights.filter(q=>{const v=[q.x-eye[0],q.y-eye[1],q.z-eye[2]],depth=v[0]*forward[0]+v[1]*forward[1]+v[2]*forward[2];return depth>1.15&&depth<47&&Math.hypot(...v)<49}).sort((a,b)=>Math.hypot(a.x-eye[0],a.z-eye[2])-Math.hypot(b.x-eye[0],b.z-eye[2])).slice(0,7);

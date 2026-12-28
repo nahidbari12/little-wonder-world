@@ -1,8 +1,8 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=65';
-import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=65';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=65';
-import {scenerySnapshot,markScenery} from './valley-engine.js?v=65';
-import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=65';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=66';
+import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=66';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=66';
+import {scenerySnapshot,markScenery} from './valley-engine.js?v=66';
+import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=66';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-17,maxX:24,minZ:18+FARM_DZ,maxZ:42+FARM_DZ};
@@ -62,7 +62,7 @@ export const ANIMALS=[
 export const HERD=ANIMALS.flatMap((q,i)=>[0,...(i<2?[-2.0,2.0]:[2.6])].map((offset,n)=>({...q,member:q.id+'-'+n,x:q.x+offset,z:q.z+(n===2?.16:0),az:q.az+(n===2?.12:0),speciesIndex:i,memberIndex:n})));
 // Local-only roaming state; no save migration necessary. The bodies are the
 // same mutable shape objects used by player collision, not ghost obstacles.
-export const CHICKS=Array.from({length:3},(_,i)=>({...ANIMALS[0],member:'chick-'+i,kind:'chick',name:'Baby chick',r:.19,scale:.53,memberIndex:i,x:ANIMALS[0].x+(i-1)*.43,z:ANIMALS[0].z-1.0,az:ANIMALS[0].z-1.0}));
+export const CHICKS=Array.from({length:3},(_,i)=>({...ANIMALS[0],member:'chick-'+i,kind:'chick',name:'Baby chick',r:.19,scale:.53,memberIndex:i,x:ANIMALS[0].x+(i-1)*.82,z:ANIMALS[0].z-1.55-(i%2)*.42,az:ANIMALS[0].z-1.55}));
 export function makeFarmHerd(shapes){
  return [...HERD,...CHICKS].map((q,i)=>({...q,face:((i*1.7)%6.28),walk:0,gaitPhase:0,grazing:0,wait:.2+(i%5)*.38,goal:null,shape:shapes.find(s=>s.name==='farm '+q.member)}))
 }
@@ -74,11 +74,32 @@ export function updateFarmHerd(herd,shapes,player,pet,dt,paused=false,random=Mat
   if(a.kind==='chick'){
    const hen=herd.find(q=>q.member==='chicken-0');if(!hen)continue;
    if(paused){advanceAnimalGait(a,0,dt);continue}
-   // A small independent fan of targets behind the mother, with no orbiting.
-   const rear=.82+.18*(a.memberIndex%2),side=(a.memberIndex-1)*.43,dx=Math.cos(hen.face)*side-Math.sin(hen.face)*rear,dz=-Math.sin(hen.face)*side-Math.cos(hen.face)*rear;
-   const tx=hen.x+dx,tz=hen.z+dz,dd=Math.hypot(tx-a.x,tz-a.z);let moved=0;
-   if(dd>.13){const ux=(tx-a.x)/dd,uz=(tz-a.z)/dd,step=Math.min(dd,dt*Math.min(1.25,Math.max(.36,dd*2.1)));const result=moveBody(a,ux*step,uz*step,blocked,a.r);moved=result.distance;if(moved>.001)a.face=angleLerp(a.face,Math.atan2(ux,uz),1-Math.exp(-dt*8))}
-   else a.face=angleLerp(a.face,hen.face,1-Math.exp(-dt*3));
+   // Follow in a loose family group, then independently forage during pauses.
+   const following=hen.wait<=0&&!!hen.goal||Math.hypot(a.x-hen.x,a.z-hen.z)>3.1;
+   let target=null,moved=0;
+   if(following){
+    a.roam=null;a.roamWait=0;
+    const rear=1.48+.42*(a.memberIndex%2),side=(a.memberIndex-1)*.85;
+    target={x:hen.x+Math.cos(hen.face)*side-Math.sin(hen.face)*rear,z:hen.z-Math.sin(hen.face)*side-Math.cos(hen.face)*rear};
+    if(blocked(target.x,target.z,a.r)||!clearLine(a,target,blocked,a.r)){
+     const spots=[];for(let i=0;i<12;i++){const angle=i*Math.PI/6,rad=1.55+.25*(i%2),q={x:hen.x+Math.cos(angle)*rad,z:hen.z+Math.sin(angle)*rad};if(!blocked(q.x,q.z,a.r)&&clearLine(a,q,blocked,a.r))spots.push(q)}
+     spots.sort((p,q)=>Math.hypot(p.x-target.x,p.z-target.z)-Math.hypot(q.x-target.x,q.z-target.z));target=spots[0]||null;
+    }
+   }else{
+    a.roamWait=(a.roamWait??(.3+a.memberIndex*.45))-dt;
+    if(a.roam&&Math.hypot(a.roam.x-hen.x,a.roam.z-hen.z)>2.8)a.roam=null;
+    if(!a.roam&&a.roamWait<=0){
+     for(let n=0;n<12;n++){const angle=random()*Math.PI*2,rad=1.35+random()*1.05,q={x:hen.x+Math.sin(angle)*rad,z:hen.z+Math.cos(angle)*rad};if(Math.hypot(q.x-a.x,q.z-a.z)>.55&&!blocked(q.x,q.z,a.r)&&clearLine(a,q,blocked,a.r)&&herd.filter(q=>q.kind==='chick'&&q!==a).every(c=>Math.hypot(q.x-c.x,q.z-c.z)>.64)){a.roam=q;break}}
+     if(!a.roam)a.roamWait=.65;
+    }
+    target=a.roam;
+   }
+   if(target){const dx=target.x-a.x,dz=target.z-a.z,d=Math.hypot(dx,dz);
+    if(d>.13){const step=Math.min(d,dt*(following?Math.min(1.55,Math.max(.48,d*1.8)):.62));const result=moveBody(a,dx/d*step,dz/d*step,blocked,a.r);moved=result.distance;if(moved>.001)a.face=angleLerp(a.face,Math.atan2(dx,dz),1-Math.exp(-dt*8));if(moved<step*.2&&!following){a.roam=null;a.roamWait=.4}}
+    else if(!following){a.roam=null;a.roamWait=.8+random()*2.1}
+   }
+   a.peckClock=(a.peckClock||0)+dt;const peck=!following&&moved<.001?Math.pow(Math.max(0,Math.sin(a.peckClock*4.8+a.memberIndex*2.5)),4):0;
+   a.peck=(a.peck||0)+(peck-(a.peck||0))*(1-Math.exp(-dt*12));
    if(a.shape){a.shape.x=a.x;a.shape.z=a.z}advanceAnimalGait(a,moved,dt,.25);continue
   }
   if(paused){a.walk=0;continue}

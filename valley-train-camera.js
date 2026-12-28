@@ -1,7 +1,7 @@
 // A camera director for the steam railway. Frame the actual vehicle rather than
 // the player pivot, with dolly tracking in moving train space, not world lag.
-import {clamp,angleLerp,lookAt,perspective,mul,transform} from './valley-engine.js?v=65';
-import {trainPoint,passengerPose} from './valley-train.js?v=65';
+import {clamp,angleLerp,lookAt,perspective,mul,transform} from './valley-engine.js?v=66';
+import {trainPoint,passengerPose} from './valley-train.js?v=66';
 const PI=Math.PI, dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
 const delta=(a,b)=>a.map((v,i)=>v-b[i]);
 const at=(r,x,y,z)=>{const p=trainPoint(r,x,z);return [p.x,y,p.z]};
@@ -28,7 +28,7 @@ function fitted(points,target,az,elev,aspect,fov,rect,minDistance=0){
  const dir=[Math.sin(az)*Math.cos(elev),Math.sin(elev),Math.cos(az)*Math.cos(elev)];
  const right=[Math.cos(az),0,-Math.sin(az)],up=[-Math.sin(az)*Math.sin(elev),Math.cos(elev),-Math.cos(az)*Math.sin(elev)];
  const tan=Math.tan(fov/2);
- let distance=Math.max(minDistance,aspect<.85?7.8:7.1);
+ let distance=Math.max(minDistance,aspect<.85?7.8:5.0);
  for(const p of points){const v=delta(p,target),depth=dot(v,dir),h=dot(v,right),y=dot(v,up);
   const xLimit=(h>=0?2*rect.right-1:1-2*rect.left)*aspect*tan;
   const yLimit=(y>=0?1-2*rect.top:2*rect.bottom-1)*tan;
@@ -48,13 +48,13 @@ export function directTrainCamera(r,state,dt,{aspect=1,top=.24,bottom=.84,hasFri
  aspect=clamp(aspect,.33,3.2);const portrait=aspect<.90;
  // The HUD and touch buttons occupy the top/bottom; horizontal margins
  // deliberately leave breathing room around the cowcatcher and rear carriage.
- const rect={left:portrait?.09:.13,right:portrait?.91:.87,top:clamp(top+.035,.18,.40),bottom:clamp(bottom-.025,.67,.86)};
+ const rect={left:portrait?.09:.13,right:portrait?.91:.87,top:portrait?clamp(top+.035,.18,.40):.27,bottom:portrait?clamp(bottom-.025,.67,.86):.83};
  const center=at(r,0,1.64,1.11),points=trainFramingPoints(r,hasFriend);
  // Board/arrival: slightly wider profile. Travel: front-three-quarter tracking,
  // with the character's face and the smoke stack both visible.
  const desired=r.face+(r.phase==='travel'||r.phase==='brake'?.92:1.04);
  const az=state.az===undefined?desired:angleLerp(state.az,desired,1-Math.exp(-dt*3.0));
- const idealPitch=portrait?.38:.35,pitch=state.elev===undefined?idealPitch:state.elev+(idealPitch-state.elev)*(1-Math.exp(-dt*2.5)), fov=portrait?PI/3.02:PI/3.30;
+ const idealPitch=portrait?.38:.35,pitch=state.elev===undefined?idealPitch:state.elev+(idealPitch-state.elev)*(1-Math.exp(-dt*2.5)), fov=portrait?PI/3.02:PI/3.7;
  // If the needed distance grows on a turn, expand immediately to prevent
  // clipping; ease inward slowly. Translation stays locked to the train.
  const check=shot=>!cameraBlocked(...shot.eye,.30);

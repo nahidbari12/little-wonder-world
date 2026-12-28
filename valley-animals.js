@@ -1,7 +1,7 @@
-import {animalActivity} from './valley-polish.js?v=65';
+import {animalActivity} from './valley-polish.js?v=66';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=65';
+import {part,group,shade,clamp} from './valley-engine.js?v=66';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -41,31 +41,42 @@ export function advanceAnimalGait(a,distance,dt,strideLength=.55){
  a.gaitPhase=((a.gaitPhase||0)+distance/strideLength)%1;
  a.walk=clamp(distance/Math.max(.001,dt)/.35,0,1);
 }
+// Smooth poultry silhouettes, compact feather layers, species-specific bills
+// and feet; the head follows the neck during natural pecking and dabbling.
 function bird(b,p,a,t,phase,walk,duck){
- const variant=a.memberIndex||0,mallard=duck&&variant===0;
- const body=duck?(mallard?'#9a8e83':variant===1?'#e9c879':'#fff3dc'):(variant===0?'#e7b965':variant===1?'#f7ede0':'#bc7a4b'),wing=duck?(mallard?'#827e80':shade(body,.91)):shade(body,.89),headCol=mallard?'#39836b':body,beak=duck?'#e7ad4e':'#d99642';
- // Tapered body and fitted chest, swept tail and layered flight feathers.
- S(b,p,body,0,.39,-.12,.39,.34,.49);S(b,p,duck&&mallard?'#9a6047':body,0,.44,.19,.32,.31,.29);
- for(const s of [-1,1]){
-  const w=group(p,s*.30,.42,-.11,0,Math.sin(t*2+s)*.045,s*.12);
-  S(b,w,wing,s*.034,0,0,.14,.23,.39,0,-.17);
-  for(let j=0;j<3;j++)S(b,w,shade(wing,.89+j*.065),s*(.105-j*.015),-.045+j*.073,-.18-j*.045,.057,.075,.21,0,-.12);
-  if(mallard)S(b,w,'#586aa4',s*.14,.01,-.10,.028,.07,.17);
-  if(!duck){const q=stride(phase,s,true,walk,.13);rod(b,p,'#ce9146',[s*.13,.30,.05],[s*.13,.105+q.lift,.08+q.dz],.035);for(let j=-1;j<=1;j++)S(b,p,'#d99746',s*.13+j*.055,.058+q.lift,.17+q.dz,.033,.037,.12,j*.25)}
+ const v=a.memberIndex||0,mallard=duck&&v===0,body=duck?(mallard?'#a49a8b':v===1?'#f1d38e':'#fff5e5'):(v===0?'#eab96a':v===1?'#fff4e5':'#bc8155'),wing=mallard?'#8f8c87':shade(body,.94),headCol=mallard?'#37886e':body,beak=duck?'#ecb14f':'#e0a24e';
+ S(b,p,body,0,.40,-.10,duck?.405:.405,duck?.30:.365,duck?.53:.45);
+ S(b,p,mallard?'#a76549':shade(body,1.04),0,.46,.18,.34,.30,.29);
+ for(const side of [-1,1]){
+  const w=group(p,side*.30,.43,-.09,0,-.10,side*.10);
+  S(b,w,wing,side*.025,0,0,.153,.237,.37,0,-.08);
+  // Folded primary feathers curve along the wing rather than pointing outward.
+  for(let j=0;j<3;j++)S(b,w,shade(wing,.90+j*.045),side*(.086-j*.007),-.087+j*.063,-.16-j*.033,.075,.082,.25,0,-.13);
+  if(mallard){S(b,w,'#e9e3cf',side*.15,-.014,-.125,.018,.076,.18);S(b,w,'#667daa',side*.169,-.014,-.125,.017,.053,.151)}
+  if(!duck){const q=stride(phase,side,true,walk,.135);rod(b,p,'#d6a054',[side*.15,.31,.065],[side*.15,.10+q.lift,.11+q.dz],.035);
+   for(let j=-1;j<=1;j++)S(b,p,'#e6ad58',side*.15+j*.047,.045+q.lift,.18+q.dz,.028,.034,.11,j*.27)}
  }
- for(let j=-1;j<=1;j++)S(b,p,shade(body,.91),j*.09,.51,-.56,.095,.105,.25,0,duck?.28:.66,j*.18);
- const neck=group(p,0,.51,.25,0,Math.sin(t*1.8)*.035+(a.grazing||0)*(duck?.035:.25)+(a.dip||0)*.76);
- S(b,neck,headCol,0,.10,.03,.23,.24,.24);
- if(mallard)S(b,neck,'#fff1e5',0,.031,.02,.209,.045,.214);
- const h=group(neck,0,.29,.11,0,-.17+Math.sin(t*2)*.04,Math.sin(t*1.3)*.04);
- S(b,h,headCol,0,0,0,.354,.325,.302);
- if(duck){S(b,h,beak,0,-.105,.306,.205,.082,.205);S(b,h,shade(beak,.78),0,-.133,.326,.193,.021,.169);for(const s of [-1,1])D(b,h,'#a36c3d',s*.067,-.041,.371,.020,.012,.025)}
- else{
-  part(b,'cone',beak,0,-.105,.318,.107,.145,.079,0,PI/2,0,h);
-  S(b,h,'#cd7357',0,-.20,.207,.066,.071,.052);
-  for(let j=0;j<3;j++)S(b,h,'#cf6555',0,.303-j*.02,-.085+j*.084,.069,.095-j*.018,.061);
+ for(let j=-2;j<=2;j++){const u=j/2;S(b,p,shade(body,.91+Math.abs(u)*.035),u*.105,duck?.48:.61-Math.abs(u)*.045,duck?-.50:-.445,.081,.064,.235,0,duck?.16:-.65,u*.20)}
+ const peck=duck?(a.dip||0):((a.grazing||0)*Math.pow(Math.max(0,Math.sin(t*4.5+v)),4));
+ const neck=group(p,0,.51,.21,0,Math.sin(t*2)*.028+peck*(duck?1.12:1.18));
+ S(b,neck,headCol,0,.106,.055,.216,.268,.231);
+ if(mallard)S(b,neck,'#fff1e5',0,.005,.03,.219,.044,.223);
+ const h=group(neck,0,.31,.13,0,-.13+Math.sin(t*2)*.028,Math.sin(t*1.3)*.03);
+ S(b,h,headCol,0,0,0,.342,.315,.30);
+ if(duck){
+  S(b,h,beak,0,-.10,.313,.201,.075,.202);
+  S(b,h,shade(beak,.83),0,-.14,.329,.185,.027,.175);
+  S(b,h,shade(beak,1.09),0,-.085,.365,.168,.047,.151);
+  for(const side of [-1,1])D(b,h,'#ad7641',side*.067,-.041,.379,.020,.011,.023);
+ }else{
+  S(b,h,beak,0,-.073,.305,.105,.074,.115);
+  part(b,'cone',beak,0,-.075,.375,.075,.091,.058,0,Math.PI/2,0,h);
+  S(b,h,'#c86855',0,-.173,.231,.077,.084,.065);
+  S(b,h,'#ca5b54',0,.29,-.012,.073,.092,.15);
+  for(let j=0;j<3;j++)S(b,h,'#dc6e5b',0,.332-j*.018,-.095+j*.087,.065,.077-j*.01,.069);
  }
- pairEyes(b,h,.171,.025,.251,t,.112,.60,mallard?'#a37539':'#986138');if(!mallard)cheeks(b,h,.231,-.115,.211,.073,.75);
+ for(const side of [-1,1])eye(b,h,side,.172,.035,.254,t,.100,.63,mallard?'#926c48':'#93603f',false);
+ if(!mallard)cheeks(b,h,.230,-.10,.224,.058,.74);
 }
 // Four short sturdy legs are rooted inside the torso; their feet share the
 // same footfall solver, and a single tapered mesh replaces the joint balls.
@@ -146,11 +157,11 @@ function chick(b,p,a,t,phase,walk){
   for(let j=-1;j<=1;j++)S(b,p,beak,side*.13+j*.047,.055+q.lift,.14+q.dz,.032,.055,.10,j*.20);
   S(b,p,'#eac163',side*.29,.40,-.11,.11,.19,.23,0,-.15,side*.09*Math.sin(t*5));
  }
- const h=group(p,0,.73,.21,Math.sin(t*2)*.06,-.05,Math.sin(t*1.4)*.045);
+ const peck=(a.peck||0),h=group(p,0,.73-.40*peck,.21+.18*peck,Math.sin(t*2)*.06,.84*peck-.05,Math.sin(t*1.4)*.045);
  S(b,h,col,0,0,0,.37,.34,.32);
  for(let j=-1;j<=1;j++)S(b,h,pale,j*.070,.30,-.04,.068,.105,.08,0,0,-j*.25);
  S(b,h,beak,0,-.102,.33,.115,.070,.12);
- pairEyes(b,h,.174,.018,.275,t,.122,.49,'#8f603f');
+ for(const side of [-1,1])eye(b,h,side,.174,.018,.275,t,.112,.49,'#8f603f',false);
  cheeks(b,h,.235,-.105,.248,.069,.65);
 }
 function shapedHoofLegs(b,p,col,hoof,phase,walk,kind){
@@ -312,5 +323,43 @@ export function gullModel(b,x,y,z,yaw,t,seed){
   S(b,tip,grey,s*.19,0,-.035,.25,.037,.125);
   for(let j=0;j<4;j++)S(b,tip,j>1?'#515968':'#8f9a9e',s*(.12+j*.075),-.005,-.12-j*.018,.12,.026,.105,0,0,s*.02);
   eye(b,p,s,.101,.082,.366,t,.045,.75,'#795338',false);
+ }
+}
+
+// A distinct pigeon, not Bow in a different color. The fan folds during flight,
+// while wing shoulders and tips articulate independently.
+export function pigeonModel(b,q,t){
+ const air=clamp(q.air||0,0,1),fan=q.fantail,peck=q.peck||0,walk=q.walk||0,phase=q.gaitPhase||0,seed=q.seed||0,variant=seed%3;
+ const col=fan?(variant===1?'#eee1cf':'#fff5e8'):variant===1?'#bcb5aa':'#a5afb9',head=fan?col:variant===1?'#999487':'#7c8999',wing=fan?shade(col,.96):variant===1?'#a79b90':'#8993a0',dark=fan?shade(col,.88):'#566170';
+ const p=group(null,q.x,q.y||0,q.z,q.face||0,air*(q.pitch||0),air*(q.bank||0),q.scale||1);
+ if(air<.12)part(b,'shadow',[.23,.30,.26,.18*(1-air)],q.x,.035,q.z,.26,.01,.23);
+ // A plump breast, sloped back, and a pigeon neck with subtle iridescence.
+ S(b,p,col,0,.30,-.06,.20,.22,.305);S(b,p,shade(col,1.06),0,.31,.125,.18,.204,.18);
+ const neck=group(p,0,.35-peck*.19,.13+peck*.13,0,peck*.83);
+ S(b,neck,head,0,.095,.055,.144,.183,.145);
+ if(!fan){S(b,neck,'#729486',0,.064,.119,.128,.103,.092);S(b,neck,'#8d829c',0,.123,.12,.114,.075,.075)}
+ const h=group(neck,0,.225,.10,0,.02+Math.sin(t*3+seed)*.035);
+ S(b,h,head,0,0,0,.156,.153,.151);
+ for(const side of [-1,1])eye(b,h,side,.121,.022,.101,t,.052,.84,fan?'#94734e':'#b17b45',false);
+ S(b,h,fan?'#d8ae9c':'#716d71',0,-.042,.155,.053,.036,.092);
+ S(b,h,'#e6d6c6',0,-.026,.148,.042,.024,.038);
+ // Fantail's broad, raised fan converges at a single rump pivot; regular
+ // pigeons have a low swept tail. Feather width and spread collapse in flight.
+ const tail=group(p,0,.31,-.285,0,fan?-.30*(1-air):.12);
+ const spread=fan?(1-air)*1.22+.24*air:.24;
+ for(let j=0;j<(fan?11:5);j++){
+  const n=(j-(fan?5:2))/(fan?5:2),a=n*spread,rise=fan?(1-air)*.51+.13*air:.10;
+  S(b,tail,fan?shade(col,.98+Math.abs(n)*.025):dark,Math.sin(a)*.27,rise*Math.cos(a)*.50,-.18-air*.10,.061,fan?.28:.057,.16,0,fan?-.48- air*.65:.10,-a);
+ }
+ // Folded wings open gradually on takeoff, with individual primaries.
+ for(const side of [-1,1]){
+  const flap=Math.sin(t*TAU*3.35+seed*1.7),w=group(p,side*.15,.36,-.05,side*(.15-.18*air),0,side*(.10+air*(.12+flap*.87)));
+  S(b,w,wing,side*(.025+.12*air),0,-.03,.11+.12*air,.13-.075*air,.24-.055*air);
+  if(!fan)for(const j of [0,1])S(b,w,dark,side*(.105+.085*air),-.021+j*.065,-.11+j*.035,.025,.027,.14,0,.10);
+  const wrist=group(w,side*(.08+.24*air),-.035,-.14+air*.07,side*(.22-.17*air),0,side*air*Math.sin(t*TAU*3.35+seed*1.7-.7)*.34);
+  for(let j=0;j<4;j++)S(b,wrist,fan?col:shade(wing,.84+j*.035),side*(.013+j*.031+air*.084),-.005+j*.007,-.05-j*.028,.063+.058*air,.038,.132,side*(.18+j*.06));
+  const step=stride(phase,side,true,walk,.08),footY=.04+air*.20+(1-air)*step.lift,dz=step.dz*(1-air);
+  rod(b,p,'#c28580',[side*.081,.19,.07],[side*.081,footY+.018,.09+dz-air*.10],.021,'sphere');
+  for(let j=-1;j<=1;j++)D(b,p,'#cd958a',side*.081+j*.024,footY,.12+dz-air*.10,.016,.016,.061,j*.24);
  }
 }

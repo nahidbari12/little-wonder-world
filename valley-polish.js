@@ -1,9 +1,8 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=65';
-import {LOCATIONS,flower,butterflyModel} from './valley-art.js?v=65';
-import {DUCK_POND,farmContains} from './valley-farm.js?v=65';
-import {gullModel} from './valley-animals.js?v=65';
-import {coastX} from './valley-layout.js?v=65';
+import {part,group,clamp} from './valley-engine.js?v=66';
+import {LOCATIONS,flower,butterflyModel} from './valley-art.js?v=66';
+import {DUCK_POND,farmContains} from './valley-farm.js?v=66';
+import {coastX} from './valley-layout.js?v=66';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
@@ -54,7 +53,6 @@ export function drawStorybook(b,t,player,patches,quality=1){
  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const seed=(cx+i)*31+(cz+j)*57,x=(cx+i)*32+16+Math.sin(seed)*8+Math.sin(t*.025+seed)*4,z=(cz+j)*32+16+Math.cos(seed)*7;
   for(let k=0;k<3;k++)P(b,'#fff8e8',x+(k-1)*1.9,12+Math.sin(seed)*1.1+(k===1?.45:0),z,2.2,1.05,1.45);
  }
- if(quality>.72&&district(player.x,player.z)!=='beach'){for(let i=0;i<3;i++){const a=t*.24+i*.45,x=cx*32+16+Math.sin(a)*11,z=cz*32+16+Math.cos(a)*11;gullModel(b,x,5.7+i*.38,z,Math.atan2(Math.cos(a),-Math.sin(a)),t,i)}}
  // Small expanding wakes behind ducks, and ripples in the fishing pond.
  for(const [p,y] of [[DUCK_POND,.092],[{x:23,z:-12,rx:5,rz:3.5},.066]])if(near(p,23))for(let i=0;i<5;i++){const u=(t*.25+i*.19)%1,a=i*2.4,x=p.x+Math.sin(a)*p.rx*.53,z=p.z+Math.cos(a)*p.rz*.53;for(let j=0;j<5;j++){const ang=a+j*.36;P(b,'#c9efec',x+Math.cos(ang)*(.1+u*.46),y,z+Math.sin(ang)*(.1+u*.46),.095,.004,.023,Math.PI/2-ang,0,0,null,'sphere')}}
 }
@@ -63,17 +61,27 @@ function lerpTime(t,seed,land){return t*(1-land)+(seed*.13+.1)*land}
 // Generate near-field segments only; rails are flush with ground and walkable.
 export function railGeometry(r,b){
  if(!r?.nodes?.length)return;
- const begin=Math.max(0,r.distance-16),end=Math.min(r.total,r.distance+32);
+ // Complete rail bed beneath the entire vehicle, including both overhangs.
+ // A generous draw range prevents a visible cutoff in either viewport.
+ const begin=r.distance-74,end=r.distance+92;
  for(let i=1;i<r.nodes.length;i++){
-  const start=r.lengths[i-1],stop=r.lengths[i];if(stop<begin||start>end)continue;
-  const a=r.nodes[i-1],z=r.nodes[i],len=stop-start;if(len<.02)continue;
-  const ux=(z.x-a.x)/len,uz=(z.z-a.z)/len,angle=Math.atan2(ux,uz),lo=Math.max(start,begin),hi=Math.min(stop,end);
-  const point=d=>({x:a.x+ux*(d-start),z:a.z+uz*(d-start)});
-  const mid=point((lo+hi)/2);
+  const start=r.lengths[i-1],stop=r.lengths[i],a=r.nodes[i-1],z=r.nodes[i],len=stop-start;if(len<.02)continue;
+  const ux=(z.x-a.x)/len,uz=(z.z-a.z)/len,angle=Math.atan2(ux,uz),lo=Math.max(i===1?start-2.0:start,begin),hi=Math.min(i===r.nodes.length-1?stop+4.1:stop,end);
+  if(hi<=lo)continue;
+  const point=d=>({x:a.x+ux*(d-start),z:a.z+uz*(d-start)}),mid=point((lo+hi)/2);
   P(b,'#c9ad86',mid.x,.023,mid.z,1.0,.018,(hi-lo)/2,angle,0,0,null,'box');
-  for(const s of [-1,1])P(b,'#796c70',mid.x+uz*s*.64,.067,mid.z-ux*s*.64,.043,.037,(hi-lo)/2+.035,angle,0,0,null,'box');
-  for(let d=Math.ceil(lo/.56)*.56;d<hi;d+=.56){const p=point(d);P(b,'#9c7861',p.x,.042,p.z,.85,.022,.085,angle,0,0,null,'box')}
+  for(const side of [-1,1])P(b,'#796c70',mid.x+uz*side*.64,.067,mid.z-ux*side*.64,.043,.037,(hi-lo)/2+.035,angle,0,0,null,'box');
+  for(let d=Math.ceil(lo/.67)*.67;d<hi;d+=.67){const p=point(d);P(b,'#9c7861',p.x,.042,p.z,.85,.022,.085,angle,0,0,null,'box')}
+  // Rounded ballast ends, last sleeper and cheerful timber buffer stop.
+  for(const d of [i===1?start-2:null,i===r.nodes.length-1?stop+4.1:null])if(d!==null&&d>=lo-.001&&d<=hi+.001){const p=point(d);
+   P(b,'#c9ad86',p.x,.024,p.z,1,.017,.40,angle,0,0,null,'disc');
+   P(b,'#926a53',p.x,.13,p.z,.77,.12,.13,angle,0,0,null,'box');
+   for(const side of [-1,1])P(b,'#b47e57',p.x+uz*side*.60,.31,p.z-ux*side*.60,.11,.29,.13,angle,0,0,null,'box');
+   P(b,'#aa6a56',p.x,.53,p.z,.81,.10,.13,angle,0,0,null,'box');
+   P(b,'#f3cd86',p.x,.55,p.z,.43,.06,.14,angle,0,0,null,'box');
+  }
  }
+
 }
 // A journey can cross a tiny ornamental creek and pass through an open stone
 // tunnel portal on wide, straight, collision-free sections. The tracks remain

@@ -1,9 +1,9 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=65';
-import {FOREST_SHIFT,FOREST,layoutMark,shiftLayout} from './valley-layout.js?v=65';
-import {BEACH_ITEMS} from './valley-beach.js?v=65';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=65';
-import {circle,overlaps,moveBody} from './valley-physics.js?v=65';
-import {tree,flowers} from './valley-art.js?v=65';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=66';
+import {FOREST_SHIFT,FOREST,layoutMark,shiftLayout,stationPosition} from './valley-layout.js?v=66';
+import {BEACH_ITEMS} from './valley-beach.js?v=66';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=66';
+import {circle,overlaps,moveBody} from './valley-physics.js?v=66';
+import {tree,flowers} from './valley-art.js?v=66';
 export const FOREST_KEY='wonder-valley-forest-v1';
 export const FOREST_ITEMS=[
  {id:'wood1',kind:'wood',name:'Wood',icon:'🪵',x:-5,z:-34},
@@ -34,9 +34,10 @@ export function forestScenery(){
  B(b,'#eed5a3',0,.038,-38,12,.012,1.03);
  for(const x of [-12,-7,7,12])D(b,'#e9d1a3',x,-38,1.15,1.1,.046);
  let seed=637;const rng=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const station=stationPosition(FOREST),stationClear=(x,z)=>Math.abs(x-station.x)<4.0&&Math.abs(z+FOREST_SHIFT-station.z-1.1)<5.0;
  const reserved=[...FOREST_ITEMS.filter(q=>!q.district).map(q=>({...q,z:q.z-FOREST_SHIFT})),...critters.map(q=>({...q,z:q.z-FOREST_SHIFT})),{x:0,z:-38},{x:0,z:-42},{x:-6,z:-38},{x:7,z:-39},{x:0,z:-45}];
- for(let row=0;row<5;row++)for(let col=0;col<8;col++){const x=-15+col*4.25+(rng()-.5)*1.3,z=-30-row*4.8+(rng()-.5)*1.3;if(Math.abs(x)<2.3||Math.abs(z+38)<2.1||reserved.some(q=>Math.hypot(x-q.x,z-q.z)<2.1))continue;const size=1.15+rng()*.65;tree(b,x,z,size,col%5===0?1:col%3===0?2:0);colliders.push(circle(x,z,.7*size,3.3*size,'forest tree'));flowers(b,x+.9,z+.75,.85,col);for(let j=0;j<2;j++){S(b,'#f6c1b2',x+.9+j*.4,.22,z-.8,.20,.15,.20);S(b,'#fff0cd',x+.9+j*.4,.1,z-.8,.07,.1,.07)}}
- for(const [x,z] of [[-4,-32],[5,-32],[-13,-47],[13,-49]]){D(b,'#d6e5b1',x,z,1.1,.75);S(b,'#a5b9a2',x,.19,z,.52,.26,.42);flowers(b,x+.6,z,.82,2);colliders.push(circle(x,z,.48,.45,'forest rock'))}
+ for(let row=0;row<5;row++)for(let col=0;col<8;col++){const x=-15+col*4.25+(rng()-.5)*1.3,z=-30-row*4.8+(rng()-.5)*1.3;if(stationClear(x,z)||Math.abs(x)<2.3||Math.abs(z+38)<2.1||reserved.some(q=>Math.hypot(x-q.x,z-q.z)<2.1))continue;const size=1.15+rng()*.65;tree(b,x,z,size,col%5===0?1:col%3===0?2:0);colliders.push(circle(x,z,.7*size,3.3*size,'forest tree'));flowers(b,x+.9,z+.75,.85,col);for(let j=0;j<2;j++){S(b,'#f6c1b2',x+.9+j*.4,.22,z-.8,.20,.15,.20);S(b,'#fff0cd',x+.9+j*.4,.1,z-.8,.07,.1,.07)}}
+ for(const [x,z] of [[-4,-32],[5,-32],[-13,-47],[13,-49]]){if(stationClear(x,z))continue;D(b,'#d6e5b1',x,z,1.1,.75);S(b,'#a5b9a2',x,.19,z,.52,.26,.42);flowers(b,x+.6,z,.82,2);colliders.push(circle(x,z,.48,.45,'forest rock'))}
  shiftLayout(b,colliders,mark,0,FOREST_SHIFT);for(const q of critters)colliders.push(circle(q.x,q.z,q.r,1.4,q.id));
  return{b,colliders}
 }

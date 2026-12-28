@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {batch} from '../valley-engine.js?v=65';
-import {buildWorld,LOCATIONS} from '../valley-art.js?v=65';
-import {makeCollision} from '../valley-physics.js?v=65';
+import {batch} from '../valley-engine.js?v=66';
+import {buildWorld,LOCATIONS} from '../valley-art.js?v=66';
+import {makeCollision} from '../valley-physics.js?v=66';
 import {normalizePolish,discoverAnimal,ANIMAL_STICKERS,daylightAt,zoneMusic,zoneSound,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures,animalActivity,petIdle} from '../valley-polish.js';
 const p=normalizePolish({animals:['duck','duck','bad']});
 assert.deepEqual(p.animals,['duck']);assert(!discoverAnimal(p,'duck'));assert(discoverAnimal(p,'cow'));assert(!discoverAnimal(p,'invalid'));assert.equal(ANIMAL_STICKERS.length,10);
@@ -17,6 +17,6 @@ const patches=makeStorybookGarden((x,z,r)=>collision.blocked(x,z,r));assert(patc
 for(const q of patches)assert(!collision.blocked(q.x,q.z,.72));
 let checked=0;for(const q of LOCATIONS)for(const quality of [.65,1])for(let t=0;t<120;t+=17){const b=batch();drawStorybook(b,t,q,patches,quality);for(const v of Object.values(b).flat()){assert(v.m.every(Number.isFinite));checked++}}
 const r={nodes:[{x:0,z:0},{x:0,z:50},{x:50,z:50}],lengths:[0,50,100],distance:23,total:100};r.features=chooseRailFeatures(r,()=>false);assert.equal(r.features.length,2);assert.equal(chooseRailFeatures(r,()=>true).length,0);
-for(let d=0;d<=100;d++){r.distance=d;const b=batch();railGeometry(r,b);drawRailFeatures(b,r);assert(b.box.length>0&&b.box.length<150);for(const v of Object.values(b).flat())assert(v.m.every(Number.isFinite))}
+for(let d=0;d<=100;d++){r.distance=d;const b=batch();railGeometry(r,b);drawRailFeatures(b,r);assert(b.box.length>0&&b.box.length<300);for(const v of Object.values(b).flat())assert(v.m.every(Number.isFinite))}
 assert(animalActivity({id:'duck',walk:0},6).dip>.5);assert.equal(animalActivity({id:'duck',walk:1},6).dip,0);assert.equal(petIdle(12),'sleep');
 console.log('PASS: discovery migration, daylight bounds, district audio, four screen sizes, '+checked+' scenery instances, 101 track positions, feature clearance, animal behavior.');

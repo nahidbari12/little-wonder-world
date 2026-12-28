@@ -1,12 +1,12 @@
-import {markWind,windSnapshot} from './valley-polish.js?v=65';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=65';
-import {finaleScenery} from './valley-finale.js?v=65';
-import {beachScenery,beachContains} from './valley-beach.js?v=65';
-import {forestScenery} from './valley-forest.js?v=65';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=65';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=65';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=65';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=65';
+import {markWind,windSnapshot} from './valley-polish.js?v=66';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=66';
+import {finaleScenery} from './valley-finale.js?v=66';
+import {beachScenery,beachContains} from './valley-beach.js?v=66';
+import {forestScenery} from './valley-forest.js?v=66';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition} from './valley-layout.js?v=66';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=66';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=66';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=66';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -305,8 +305,9 @@ export function buildWorld(){
  shiftLayout(b,colliders,trackMark,TRACK_DX,TRACK_DZ);
  // Magical woodland and scenic hills. Clear paths and all landmark names remain accessible.
  const inDistrict=(x,z)=>x<coastX(z)+20||beachContains(x,z)||farmContains(x,z)||Math.abs(x-(23+PLAY_DX))<12&&z>5&&z<25||Math.abs(x-TRACK.x)<13&&Math.abs(z-TRACK.z)<13||Math.abs(x-(-22+GARDEN_DX))<12&&z>-27&&z<-8||x<-15&&x>-35&&z>6&&z<31||x>15&&x<31&&z>-19&&z<1||Math.abs(x)<17&&Math.abs(z-FOREST.z)<16||Math.hypot(x,z)<22||SCENIC.some(q=>Math.hypot(x-q.x,z-q.z)<10);
+ const nearStation=(x,z)=>LOCATIONS.some(q=>{const p=stationPosition(q);return Math.hypot(x-p.x,z-p.z-1.3)<5.2});
  const onPath=(x,z)=>LOCATIONS.some(q=>{const den=q.x*q.x+q.z*q.z,t=Math.max(0,Math.min(1,(x*q.x+z*q.z)/(den||1)));return Math.hypot(x-t*q.x,z-t*q.z)<3.1});
- for(let i=0;i<270;i++){let x=rand()*208-104,z=rand()*208-104;if(inDistrict(x,z)||onPath(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<2.6))continue;const size=.85+rand()*.80;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
+ for(let i=0;i<270;i++){let x=rand()*208-104,z=rand()*208-104;if(inDistrict(x,z)||onPath(x,z)||nearStation(x,z)||TREASURES.some(q=>Math.hypot(x-q[0],z-q[1])<2.6))continue;const size=.85+rand()*.80;tree(b,x,z,size,i%4===0?1:i%3===0?2:0);add(x,z,.73*size,2.8*size,'tree trunk')}
  // Scenic resting spots and flower fields, connected by the larger trail network.
  for(const [j,q] of SCENIC.entries()){
   D(b,null,['#d9e7ad','#efdfb5','#c4e0c1'][j],q.x,.025,q.z,7.8,6.4);

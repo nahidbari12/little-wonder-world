@@ -1,6 +1,6 @@
 // Original miniature steam railway. Distances in world units, time in seconds.
-import {part,group,clamp,angleLerp} from './valley-engine.js?v=65';
-import {nearestFree,routeTo,clearLine,PLAYER_RADIUS} from './valley-physics.js?v=65';
+import {part,group,clamp,angleLerp} from './valley-engine.js?v=66';
+import {nearestFree,routeTo,clearLine,PLAYER_RADIUS} from './valley-physics.js?v=66';
 export const TRAIN_SPEED=7.0, BOARD_TIME=1.85, EXIT_TIME=1.65;
 const PI=Math.PI,TAU=PI*2;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};

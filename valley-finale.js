@@ -1,9 +1,9 @@
 // All new progression is profile-local and independent of older save counts.
-import {batch,part,group,scenerySnapshot,markScenery} from './valley-engine.js?v=65';
-import {FOREST,BEACH,SCENIC} from './valley-layout.js?v=65';
-import {FARM} from './valley-farm.js?v=65';
-import {avatar,LOCATIONS,tree} from './valley-art.js?v=65';
-import {circle,rect} from './valley-physics.js?v=65';
+import {batch,part,group,scenerySnapshot,markScenery} from './valley-engine.js?v=66';
+import {FOREST,BEACH,SCENIC,stationPosition} from './valley-layout.js?v=66';
+import {FARM} from './valley-farm.js?v=66';
+import {avatar,LOCATIONS,tree} from './valley-art.js?v=66';
+import {circle,rect} from './valley-physics.js?v=66';
 export const FINAL_KEY='wonder-valley-adventures-v1',PHOTO_KEY='wonder-valley-scrapbook-v1';
 export const MATERIALS=[
  {id:'wood',name:'Wood',icon:'🪵'},{id:'acorn',name:'Acorns',icon:'🌰'},{id:'pinecone',name:'Pinecones',icon:'🌲'},{id:'shell',name:'Seashells',icon:'🐚'},{id:'flower',name:'Flowers',icon:'🌷'},
@@ -37,7 +37,7 @@ export function spendCraft(final,balances,recipe){if(!recipe||!canCraft(final,ba
 export function claimFriend(final,balances,q){if(!q||final.friends.includes(q.id)||count(balances[q.material])<q.target)return false;final.friends.push(q.id);return true}
 export function digTreasure(final,id){if(!TREASURE_SPOTS.some(q=>q.id===id)||final.treasures.includes(id))return false;final.treasures.push(id);return true}
 export const secretOpen=final=>final.treasures.length>=3;
-export const stationFor=q=>({id:q.id,name:q.name,icon:'🚉',x:q.x+(q.id==='farm'?1:2.0),z:q.z-(q.id==='farm'?11.5:2.5)});
+export const stationFor=q=>({id:q.id,name:q.name,icon:'🚉',...stationPosition(q)});
 export const stations=()=>LOCATIONS.map(stationFor);
 const S=(b,c,x,y,z,a,h,d,p=null,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,0,0,roll,p);
 const B=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0,p=null)=>part(b,'box',c,x,y,z,a,h,d,yaw,pitch,roll,p);
