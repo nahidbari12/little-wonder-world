@@ -1,12 +1,12 @@
-import {markWind,windSnapshot} from './valley-polish.js?v=62';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=62';
-import {finaleScenery} from './valley-finale.js?v=62';
-import {beachScenery,beachContains} from './valley-beach.js?v=62';
-import {forestScenery} from './valley-forest.js?v=62';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=62';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=62';
-import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=62';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=62';
+import {markWind,windSnapshot} from './valley-polish.js?v=63';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=63';
+import {finaleScenery} from './valley-finale.js?v=63';
+import {beachScenery,beachContains} from './valley-beach.js?v=63';
+import {forestScenery} from './valley-forest.js?v=63';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=63';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=63';
+import {circle,rect,ellipse as colliderEllipse} from './valley-physics.js?v=63';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=63';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -176,6 +176,40 @@ export const BUILD_ITEMS=[
  {id:'crafted-bench',name:'Rosewood bench',icon:'🪑',crafted:true},{id:'shell-lantern',name:'Seashell lantern',icon:'🏮',crafted:true},{id:'birdhouse',name:'Woodland birdhouse',icon:'🐦',crafted:true},{id:'flower-arch',name:'Blossom arch',icon:'🌸',crafted:true},{id:'block',name:'Building block',icon:'🧱'},{id:'wall',name:'Wall',icon:'🪵'},{id:'door',name:'Doorway',icon:'🚪'},{id:'window',name:'Window wall',icon:'🪟'},{id:'floor',name:'Floor',icon:'🟫'},{id:'planter',name:'Planter',icon:'🪴'},{id:'roof',name:'Roof',icon:'🏠'},{id:'cottage',name:'Mini cottage',icon:'🏡'},{id:'fence',name:'Fence',icon:'🪧'},{id:'flower',name:'Flowers',icon:'🌷'},{id:'tree',name:'Tree',icon:'🌳'},{id:'bench',name:'Bench',icon:'🪑'},{id:'lamp',name:'Lantern',icon:'💡'},{id:'tile',name:'Path tile',icon:'🔶'},{id:'fountain',name:'Fountain',icon:'⛲',unlock:8},{id:'star',name:'Magic statue',icon:'⭐',unlock:15}
 ];
 export const BUILD_COLORS=['#efb6ce','#b9a4e8','#9bd8cb','#f7d38e','#a3cce9','#f6e1c9'];
+// A sculpted two-tier storybook fountain, shared by the plaza and build mode.
+export function fountainModel(b,x,z,scale=1,y=0,accent='#d9c4e8'){
+ const p=group(null,x,y,z,0,0,0,scale),stone='#f0dfc9',edge='#fff0d9',gold='#e4bc85';
+ C(b,p,'#cbb4b0',0,.075,0,1.55,.075);
+ C(b,p,stone,0,.14,0,1.48,.065);
+ part(b,'fountainBasin',stone,0,.31,0,1.53,.22,1.53,0,0,0,p);
+ part(b,'fountainRing',edge,0,.515,0,1.51,.035,1.51,0,0,0,p);
+ part(b,'fountainRing',accent,0,.21,0,1.28,.025,1.28,0,0,0,p);
+ D(b,p,'#83cddc',0,.455,0,1.34);
+ D(b,p,'#9ddde3',0,.458,0,1.22);
+ C(b,p,gold,0,.48,0,.43,.07);H(b,p,stone,0,.60,0,.35,.19,.35);
+ H(b,p,stone,0,.88,0,.19,.34,.19);H(b,p,edge,0,1.10,0,.30,.13,.30);
+ part(b,'fountainRing',accent,0,.64,0,.31,.028,.31,0,0,0,p);
+ part(b,'fountainBasin',stone,0,1.21,0,.65,.17,.65,0,0,0,p);
+ part(b,'fountainRing',edge,0,1.378,0,.64,.025,.64,0,0,0,p);
+ D(b,p,'#9ddde3',0,1.333,0,.55);
+ H(b,p,gold,0,1.38,0,.15,.09,.15);C(b,p,edge,0,1.45,0,.07,.045);
+ for(let i=0;i<8;i++){const a=i*TAU/8;H(b,p,accent,Math.sin(a)*1.445,.357,Math.cos(a)*1.445,.052,.073,.052)}
+}
+export function fountainWater(b,x,z,t,scale=1,y=0){
+ const p=group(null,x,y,z,0,0,0,scale);
+ const ripple=(x,y,z,r,col)=>part(b,'fountainRing',col,x,y,z,r,.006,r,0,0,0,p);
+ // Four continuous arcs pour over the upper rim into the lower pool.
+ for(let i=0;i<4;i++){const a=i*TAU/4+PI/4,sn=Math.sin(a),cs=Math.cos(a),r=.58,reach=.56;
+  part(b,'fountainJet','#b5e9f1',sn*r,1.372,cs*r,.62,.91,reach,a,0,0,p);
+  for(let j=0;j<3;j++){const u=(t*.9+j/3+i*.13)%1,rr=r+reach*u;
+   S(b,p,'#e0f7f6',sn*rr,1.372+.91*(1.10*u-2.10*u*u),cs*rr,.014,.026,.014)}
+  const u=(t*.66+i*.23)%1,rr=r+reach;
+  ripple(sn*rr,.469,cs*rr,.04+.16*u,u<.58?'#d1f2ed':'#abe3e6');
+ }
+ // A delicate crown of smaller jets splashes back into the upper bowl.
+ for(let i=0;i<3;i++){const a=i*TAU/3+.25;part(b,'fountainSpray','#c4f1f3',0,1.49,0,.48,.15,.43,a,0,0,p)}
+ for(let i=0;i<2;i++){const u=(t*.45+i*.5)%1;ripple(0,1.341,0,.14+.38*u,u<.6?'#d7f5f1':'#b7e7e7')}
+}
 export function buildItem(b,item){const {type,x,z,y=0,rotation=0}=item,col=BUILD_COLORS[item.color]||BUILD_COLORS[0],p=group(null,x,y,z,rotation);
  if(type==='block')B(b,p,col,0,.46,0,.48,.46,.48);
  if(type==='wall'){B(b,p,col,0,.59,0,.48,.59,.14);B(b,p,shade(col,1.12),0,1.21,0,.50,.04,.17)}
@@ -196,7 +230,7 @@ export function buildItem(b,item){const {type,x,z,y=0,rotation=0}=item,col=BUILD
 
  if(type==='lamp')lamp(b,p,0,0,0);
  if(type==='tile')B(b,p,col,0,.047,0,.485,.047,.485);
- if(type==='fountain'){C(b,p,col,0,.16,0,.49,.16,.49);C(b,p,'#80d1e3',0,.34,0,.40,.04,.40);C(b,p,col,0,.55,0,.12,.22,.12);S(b,p,'#b0eaf1',0,.82,0,.14,.20,.14)}
+ if(type==='fountain')fountainModel(b,x,z,.315,y,col);
  if(type==='star'){C(b,p,col,0,.18,0,.37,.18,.37);star(b,p,'#f7d377',0,.83,0,.47,rotation)}
 }
 export const PORTALS=[
@@ -232,7 +266,7 @@ export function buildWorld(){
  for(const p of PORTALS){path(0,0,p.tx,p.tz,1.06);cottage(b,p.x,p.z,{roof:p.roof,wall:p.wall,yaw:p.yaw,emblem:p.roof});house(p.x,p.z,1,p.yaw)}
  for(const q of LOCATIONS)if(q.id!=='village')path(0,0,q.x,q.z,1.7);path(22,12,23+PLAY_DX,12,1.5);path(23+PLAY_DX,12,TRACK.x,TRACK.z,1.45);path(5,34,5,21+FARM_DZ,1.4);
  // Central fountain, colorful paving, picnic benches and ornate lampposts.
- C(b,null,'#d8bdaf',0,.19,0,1.55,.19,1.55);C(b,null,'#8ed2e5',0,.41,0,1.34,.045,1.34);C(b,null,'#ead3bf',0,.66,0,.29,.45,.29);C(b,null,'#ead3bf',0,1.12,0,.62,.12,.62);S(b,null,'#b4ebf2',0,1.28,0,.29,.16,.29);add(0,0,1.55,1.28,"fountain");
+ fountainModel(b,0,0);add(0,0,1.55,1.49,"fountain");
  for(let i=0;i<4;i++){const a=i*TAU/4+.55,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;lamp(b,null,x,0,z);add(x,z,.23,1.92,'lamppost');const bx=x+Math.cos(a+.7)*1.2,bz=z+Math.sin(a+.7)*1.2;bench(b,null,bx,0,bz,'#ddb58d',-a);box(bx,bz,.66,.30,-a,.95,'bench');flowers(b,x-.4,z+.5,1, i)}
  // Home plot with a ready-made cottage and protected, free-build grid.
  part(b,'ground','#c3dca5',-25,.016,19.5,9.5,.018,8.2);cottage(b,-23,28.2,{roof:'#d3a7e8',s:1.20});house(-23,28.2,1.20);
@@ -319,8 +353,9 @@ export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  const swing=group(null,20+PLAY_DX,2.2,18,0,Math.sin(t*1.4)*.13);
  for(const side of [-1,1])C(b,swing,'#f5dfbd',side*.38,-.81,0,.025,.81,.025);
  B(b,swing,'#efafd0',0,-1.65,0,.48,.075,.27);
- // Little fountain droplets, pond ripples and floating butterflies.
- for(let i=0;i<6;i++){const a=i*TAU/6,r=.40+.08*Math.sin(t*4+i);S(b,null,'#b0e6ee',Math.cos(a)*r,1.28+Math.abs(Math.sin(t*3+i))*.40,Math.sin(a)*r,.052,.085,.052)}
+ // Continuous flowing fountain jets and surface ripples.
+ fountainWater(b,0,0,t);
+ for(const item of state.builds||[])if(item.type==='fountain')fountainWater(b,item.x,item.z,t,.315,item.y||0);
  for(let i=0;i<5;i++){const a=t*.27+i*2.2,x=20+Math.sin(a)*2.7,z=-12+Math.cos(a)*2.3;S(b,null,'#c2ecf0',x,.065,z,.20,.015,.065)}
  // Ambient butterflies are rendered by atmosphere() in world-space patches.
  if(fish.stage){const bob=fish.stage===2?.18+Math.sin(t*15)*.10:.12+Math.sin(t*3)*.04;C(b,null,'#fff2d5',21,bob,-10.7,.10,.10,.10);S(b,null,'#f5a0a9',21,bob+.095,-10.7,.11,.09,.11)}
