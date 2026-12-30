@@ -1,9 +1,9 @@
-import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=76';
-import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=76';
-import {animalActivity} from './valley-polish.js?v=76';
+import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=77';
+import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=77';
+import {animalActivity} from './valley-polish.js?v=77';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=76';
+import {part,group,shade,clamp} from './valley-engine.js?v=77';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -392,7 +392,7 @@ export function pigeonModel(b,q,t){
  const gaitBob=walk*.034*Math.sin(phase*TAU*2),n=group(p,0,.414-peck*.095-air*.105,.105+gaitBob+air*.08,.018*Math.sin(t+seed),peck*1.24-.13);
  if(fan)S(b,n,neck,0,.079,.040,.159,.205,.169,0,-.08);
  else part(b,'lahoreNeck',wing,0,.062,.024,.173,.238,.177,0,-.08,0,n);
- const h=group(n,0,.217,.089,.06*Math.sin(t*.75+seed),-.08+peck*.24+walk*.035*Math.sin(phase*TAU*2));
+ const h=group(n,0,.217,.089,.06*Math.sin(t*.75+seed)+(q.look||0),-.08+peck*.24+walk*.035*Math.sin(phase*TAU*2));
  if(fan){
   S(b,h,head,0,-.009,0,.209,.199,.198);
   S(b,h,'#fffaf3',0,-.046,.089,.187,.148,.135);
@@ -420,14 +420,14 @@ export function pigeonModel(b,q,t){
  for(const side of [-1,1]){
   // The folded wing stays close to the body. As the bird takes off,
   // a different aerodynamic feather mesh unfolds from the shoulder.
-  const flap=Math.sin(t*TAU*3.05+seed*1.7);
+  const beat=q.wingPhase??(t*TAU*3.05+seed*1.7),wingEffort=1-(q.glide||0),flap=Math.sin(beat)*wingEffort;
   const folded=group(p,side*.204,.346,-.083,0,1.17,side*-.08),foldScale=Math.max(.015,1-air);
   part(b,'pigeonWing',wing,0,0,0,.091*foldScale,.29*foldScale,.166*foldScale,0,0,0,folded);
   // Lahore wings have solid brown coverts rather than rock-pigeon wing bars.
   if(air>.002){
    const shoulder=group(p,side*.165,.425,-.036,0,0,side*air*(.10+flap*.76));
    part(b,'pigeonFlightWing',wing,0,0,0,side*.39*air,1.0,.52*air,0,0,0,shoulder);
-   const wrist=group(shoulder,side*.32*air,.008,-.037,-side*.14,0,side*air*Math.sin(t*TAU*3.05+seed*1.7-.75)*.36);
+   const wrist=group(shoulder,side*.32*air,.008,-.037,-side*.14,0,side*air*Math.sin(beat-.75)*.36*wingEffort);
    part(b,'pigeonPrimary',fan?shade(coat,.95):bar,0,0,0,side*.38*air,.86,.43*air,0,0,0,wrist);
   }
   // Tapered rose feet under the belly, three tiny forward toes and a heel.
