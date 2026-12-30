@@ -1,4 +1,4 @@
-import {ponyHeadMesh} from './valley-pony-face.js?v=75';
+import {ponyHeadMesh} from './valley-pony-face.js?v=76';
 // Original miniature-world renderer. No external network resources or libraries.
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -201,6 +201,14 @@ export function hiddenScenery(groups,eye,points){
  }
  return hidden;
 }
+// White cheek patches frame the tapered brown Lahore forehead stripe.
+const LAHORE_FACE={tipY:-.28,tipFade:-.18,minWidth:.23,extraWidth:.33,edge:.06,startY:-.15,endY:.78};
+export function lahoreFaceWhite(x,y,z){
+ const smooth=(a,b,v)=>{const u=clamp((v-a)/(b-a),0,1);return u*u*(3-2*u)};
+ const m=LAHORE_FACE, width=m.minWidth+m.extraWidth*smooth(m.startY,m.endY,y);
+ const stripe=(1-smooth(width,width+m.edge,Math.abs(x)))*smooth(m.tipY,m.tipFade,y);
+ return smooth(.18,.25,z-.48*y)*(1-stripe);
+}
 export function createRenderer(canvas,{transparent=false}={}){
  const gl=canvas.getContext('webgl',{alpha:transparent,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:false});if(!gl)throw Error('3D graphics are unavailable');
  const ext=gl.getExtension('ANGLE_instanced_arrays'),matLoc=[2,3,4,5],hasInst=!!ext;
@@ -269,7 +277,11 @@ export function createRenderer(canvas,{transparent=false}={}){
   }else if(materialMode<7.5){
    white=smoothstep(.035,.115,local.z-.12*local.y);
   }else{
-   white=smoothstep(.18,.25,local.z-.48*local.y);
+   // The brown crown extends down the central forehead to the cere.
+   // Keep the two eye patches and lower cheeks white.
+   float stripeWidth=${LAHORE_FACE.minWidth}+${LAHORE_FACE.extraWidth}*smoothstep(${LAHORE_FACE.startY},${LAHORE_FACE.endY},local.y);
+   float stripe=(1.0-smoothstep(stripeWidth,stripeWidth+${LAHORE_FACE.edge},abs(local.x)))*smoothstep(${LAHORE_FACE.tipY},${LAHORE_FACE.tipFade},local.y);
+   white=smoothstep(.18,.25,local.z-.48*local.y)*(1.0-stripe);
   }
   vec3 fur=mix(color.rgb,vec3(1.0,.98,.94),white);
   lit=fur*(.45+hemi+lam*.37)*warm*fill+(spec+rim)*daylight;
