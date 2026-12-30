@@ -1,9 +1,9 @@
-import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=74';
-import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=74';
-import {animalActivity} from './valley-polish.js?v=74';
+import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=75';
+import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=75';
+import {animalActivity} from './valley-polish.js?v=75';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=74';
+import {part,group,shade,clamp} from './valley-engine.js?v=75';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -381,19 +381,22 @@ export function pigeonModel(b,q,t){
  const p=group(null,q.x,(q.y||0)+(1-air)*walk*.012*Math.sin(phase*TAU*2),q.z,q.face||0,air*(q.pitch||0),air*(q.bank||0),q.scale||1);
  if(air<.12)part(b,'shadow',[.23,.30,.26,.18*(1-air)],q.x,.025,q.z,.28,.01,.32);
  // A single broad teardrop silhouette, breast comes forward, tucked belly.
- S(b,p,coat,0,.32,-.065,.235,.255,.355,0,-.12);
- S(b,p,bib,0,.36,.102,.218,.234,.229,0,.12);
- if(!fan)S(b,p,wing,0,.417,-.19,.211,.173,.252,0,-.16);
+ if(fan){
+  S(b,p,coat,0,.32,-.065,.235,.255,.355,0,-.12);
+  S(b,p,bib,0,.36,.102,.218,.234,.229,0,.12);
+ }else{
+  part(b,'lahoreBody',wing,0,.34,-.045,.235,.278,.365,0,-.12,0,p);
+ }
  // Pigeon head follows the gait (hold phase then gentle forward bob) and pecks
  // toward ground by bending the entire neck, never separating from the chest.
  const gaitBob=walk*.034*Math.sin(phase*TAU*2),n=group(p,0,.414-peck*.095-air*.105,.105+gaitBob+air*.08,.018*Math.sin(t+seed),peck*1.24-.13);
- S(b,n,neck,0,.079,.040,.159,.205,.169,0,-.08);
- if(!fan){
-  S(b,n,head,0,.129,-.072,.149,.172,.125);
- }
+ if(fan)S(b,n,neck,0,.079,.040,.159,.205,.169,0,-.08);
+ else part(b,'lahoreNeck',wing,0,.062,.024,.173,.238,.177,0,-.08,0,n);
  const h=group(n,0,.217,.089,.06*Math.sin(t*.75+seed),-.08+peck*.24+walk*.035*Math.sin(phase*TAU*2));
- S(b,h,head,0,-.009,0,.209,.199,.198);
- S(b,h,fan?'#fffaf3':'#fffdf7',0,-.046,.089,.187,.148,.135);
+ if(fan){
+  S(b,h,head,0,-.009,0,.209,.199,.198);
+  S(b,h,'#fffaf3',0,-.046,.089,.187,.148,.135);
+ }else part(b,'lahoreHead',wing,0,-.009,0,.209,.199,.198,0,0,0,h);
  // A short tapered pigeon bill and tiny waxy cere; round warm eyes and soft
  // facial markings, placed far enough to the front to read from the camera.
  const bill=fan?'#dbb2a0':'#e1b5a4',tip=fan?'#cba08f':'#cb9e8d';
@@ -406,7 +409,7 @@ export function pigeonModel(b,q,t){
  }
  // The rump tapers into one overlapping tail, not separate round paddles.
  for(let j=-2;j<=2;j++){
-  const u=j/2;S(b,p,fan?shade(coat,.96+Math.abs(u)*.025):bar,u*.049,.315,-.386,.058,.036,.184,0,.10,u*.12);
+  const u=j/2;S(b,p,fan?shade(coat,.96+Math.abs(u)*.025):bar,u*.049,.315,fan?-.386:-.414,.058,.036,fan?.184:.205,0,.10,u*.12);
  }
  if(fan){
   // An upright fantail with a continuous scalloped outline. It folds smoothly

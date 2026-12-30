@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {batch} from '../valley-engine.js?v=74';
-import {buildWorld,LOCATIONS} from '../valley-art.js?v=74';
-import {makeCollision} from '../valley-physics.js?v=74';
+import {batch} from '../valley-engine.js?v=75';
+import {buildWorld,LOCATIONS} from '../valley-art.js?v=75';
+import {makeCollision} from '../valley-physics.js?v=75';
 import {normalizePolish,discoverAnimal,ANIMAL_STICKERS,daylightAt,zoneMusic,zoneSound,labelSlots,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures,animalActivity,petIdle} from '../valley-polish.js';
 const p=normalizePolish({animals:['duck','duck','bad']});
 assert.deepEqual(p.animals,['duck']);assert(!discoverAnimal(p,'duck'));assert(discoverAnimal(p,'cow'));assert(!discoverAnimal(p,'invalid'));assert.equal(ANIMAL_STICKERS.length,10);
