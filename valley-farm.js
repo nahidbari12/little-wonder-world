@@ -1,8 +1,8 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=79';
-import {FARM_DZ,layoutMark,shiftLayout,DUCK_POND} from './valley-layout.js?v=79';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=79';
-import {scenerySnapshot,markScenery} from './valley-engine.js?v=79';
-import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=79';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=80';
+import {FARM_DZ,layoutMark,shiftLayout,DUCK_POND} from './valley-layout.js?v=80';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=80';
+import {scenerySnapshot,markScenery} from './valley-engine.js?v=80';
+import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=80';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-17,maxX:24,minZ:18+FARM_DZ,maxZ:42+FARM_DZ};
@@ -198,7 +198,11 @@ export function farmScenery(){
  fence(-27,28,7,Math.PI/2,'riding fence');fence(-22,21,5,0,'riding fence');fence(-22,35,5,0,'riding fence');
  for(const z of [23.7,32.3]){B(b,null,'#bca3db',-22,.13,z,1.4,.10,.09);for(const side of [-1,1])B(b,null,'#fff1d6',-22+side*1.4,.25,z,.065,.25,.09)}
  // A couple of comfortable picnic spots well away from the main paths.
- for(const [xx,zz] of [[-1.8,39],[21.3,22.4]]){B(b,null,'#c69f7c',xx,.50,zz,.85,.09,.30);for(const side of [-1,1])B(b,null,'#b88f70',xx+side*.62,.26,zz,.085,.24,.27);B(b,null,'#e9c8a3',xx,.85,zz-.29,.86,.23,.065);colliders.push(rect(xx,zz,.89,.32,0,1.1,'farm bench'))}
+ for(const [xx,zz] of [[-1.8,39],[21.3,22.4]]){
+  // The pond-side bench faces the center of the water; its backrest is on the far side.
+  const yaw=xx===-1.8?Math.atan2(DUCK_POND.x-xx,DUCK_POND.z-FARM_DZ-zz):0,g=group(null,xx,0,zz,yaw);
+  B(b,g,'#c69f7c',0,.50,0,.85,.09,.30);for(const side of [-1,1])B(b,g,'#b88f70',side*.62,.26,0,.085,.24,.27);B(b,g,'#e9c8a3',0,.85,-.29,.86,.23,.065);colliders.push(rect(xx,zz,.89,.36,yaw,1.1,'farm bench'))
+ }
  // Red board-and-batten barn, charcoal shingled gable, cream trim and open doors.
  const barnStart=scenerySnapshot(b),x=BARN.x,z=BARN.z-FARM_DZ;const g=group(null,x,0,z);
  B(b,g,'#bb4148',0,1.65,0,2.65,1.65,2.45);

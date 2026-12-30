@@ -26,5 +26,5 @@ assert(exchangeMarket(m,f,total(),'bench-trade',q=>q.decor==='crafted-bench'));a
 assert.deepEqual(normalizeMarket(JSON.parse(JSON.stringify(m)),now+MARKET_RESTOCK),m);
 assert(SEEDS.find(q=>q.id==='rose').market&&SEEDS.find(q=>q.id==='lavender').market);
 const game=readFileSync(new URL('../valley.js',import.meta.url),'utf8');
-for(const marker of ['put(MARKET_KEY,market)','showMarket(near.q)','market.plants.includes(q.id)',"finalAction:'market'",'exchangeMarket(market,finale,balance()'])assert(game.includes(marker),marker);
+for(const marker of ['put(MARKET_KEY,market)','showMarket(near.q)','market.plants.includes(q.id)',"kind:'market'",'exchangeMarket(market,finale,balance()'])assert(game.includes(marker),marker);
 console.log('PASS: three walkable shop entrances, physical counters, restocking, shared backpack, atomic exchanges, persistent seeds and decorations.');

@@ -1,8 +1,8 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=79';
-import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=79';
-import {DUCK_POND,farmContains} from './valley-farm.js?v=79';
-import {coastX,districtZone,zooContains} from './valley-layout.js?v=79';
+import {part,group,clamp} from './valley-engine.js?v=80';
+import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=80';
+import {DUCK_POND,farmContains} from './valley-farm.js?v=80';
+import {coastX,districtZone,zooContains} from './valley-layout.js?v=80';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
@@ -20,6 +20,19 @@ export function idleGesture(t,seed=0){const v=((t+seed)%13+13)%13;return {wave:v
 export function petIdle(t,seed=0){const p=((t+seed)%17+17)%17;return p>11&&p<15?'sleep':p>6&&p<8?'stretch':p>2&&p<4?'curious':''}
 export function animalActivity(a,t){const p=((t+(a.memberIndex||0)*3.7+(a.speciesIndex||0)*1.2)%11+11)%11;return {dip:a.dip??(!a.walk&&(a.kind||a.id)==='duck'?smooth((p-5)/.65)*(1-smooth((p-6.6)/.65)):0),alert:!a.walk?Math.sin(t*1.25+(a.memberIndex||0))*.10:0}}
 export function labelSlots(items,width,height){const taken=[];return items.slice().sort((a,b)=>a.distance-b.distance).filter(q=>{const w=Math.min(170,Math.max(72,26+q.name.length*7.8))/width,h=40/height;if(taken.some(p=>Math.abs(p.x-q.x)<(p.w+w)/2+.012&&Math.abs(p.y-q.y)<(p.h+h)/2+.008))return false;taken.push({...q,w,h});return true}).map(q=>q.id)}
+// Only the same target currently reachable by the interaction button can have a world label.
+export function contextualWorldLabel(near,player,{room=false,suppressed=false}={}){
+ if(suppressed||!near||!near.label||!Number.isFinite(near.r)||dist(near,player)>=near.r||!Number.isFinite(dist(near,player)))return null;
+ let x=near.x,z=near.z,y=room ? .92 : 1.25,name=near.label;
+ if(!room){
+  const heights={home:2.8,portal:3.7,barn:3.5,railStation:2.0,neighbor:2.25,villager:2.25,cave:2.4,swing:2.3,slide:2.2,climb:1.3,treehouse:2.8,raceTrack:2.8,horseRide:1.4,maze:2.4,market:2.8,zooPassport:3.6,zooExhibit:1.55,fish:1,life:1.8};
+  y=heights[near.kind]??y;
+  if(near.kind==='portal'&&near.portal){x=near.portal.x;z=near.portal.z;name=near.portal.name||name}
+  if(near.kind==='farmAnimal'){y=near.q?.id==='pony'?2.15:near.q?.id==='duck'?1.25:1.7}
+  if(near.kind==='forestAnimal')y=near.q?.kind==='deer'?1.8:1.1;
+ }
+ return {x,y,z,name,icon:near.icon||''};
+}
 export function markWind(b,center,start,strength){for(const [k,items] of Object.entries(b))for(let i=start[k]||0;i<items.length;i++){const item=items[i];if(k==='shadow'||k==='ground'||k==='terrain')continue;item.wind={x:item.m[12],z:item.m[14],cx:center.x,cz:center.z,strength}}}
 export const windSnapshot=b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.length]));
 export function prepareWind(b){const items=Object.values(b).flat().filter(q=>q.wind);items.cells=new Map();items.active=new Set();for(const q of items){const w=q.wind,key=Math.floor(w.cx/24)+','+Math.floor(w.cz/24);if(!items.cells.has(key))items.cells.set(key,[]);items.cells.get(key).push(q)}return items}

@@ -20,5 +20,5 @@ for(const [start,end] of [[LOCATIONS.find(q=>q.id==='home'),approach],[station,a
 }
 const saved=normalizeLife({birdhouse:true,birdColor:4,birdFeed:3,giftDecor:'rose',gifts:['rose']});assert(saved.birdhouse);assert.equal(saved.birdColor,4);assert.equal(saved.birdFeed,3);assert.equal(saved.giftDecor,'rose');
 for(let i=0;i<300;i++){const t=i*.23,q=bowHouseFlight(t);assert(Math.hypot(q.x-BOW_HOUSE.flightX,q.z-BOW_HOUSE.flightZ)<1.4);assert.equal(bowFlights(t).length,1)}
-const source=readFileSync(new URL('../valley.js',import.meta.url),'utf8');assert(source.includes('tx:q.tx??q.x,tz:q.tz??q.z,name:q.name'));assert(source.includes('relocate(player,q.tx??q.x,q.tz??q.z+1.0)'));
+const source=readFileSync(new URL('../valley.js',import.meta.url),'utf8');assert(source.includes("kind:'life',id:q.id,x:q.x,z:q.z"));assert(source.includes('contextualWorldLabel(suppressed?null:getNearest(),player'));assert(source.includes('relocate(player,q.tx??q.x,q.tz??q.z+1.0)'));
 console.log('PASS: Bow’s home is physically separated from all stations, nearby gift display is clear, both station and birdhouse are walkable and independently selectable, and existing saved progress is preserved.');
