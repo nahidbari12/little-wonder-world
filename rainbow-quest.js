@@ -1,6 +1,6 @@
 // Optional, profile-scoped main story. Existing side quests are never reset or gated.
-import {part} from './valley-engine.js?v=81';
-import {circle} from './valley-physics.js?v=81';
+import {part} from './valley-engine.js?v=82';
+import {circle} from './valley-physics.js?v=82';
 export const RAINBOW_KEY='wonder-rainbow-story-v1';
 export const RACE_STORY_KEY='wonder-rainbow-race-finished-v1';
 export const RAINBOW_TREE={x:-9,z:-6,tx:-9,tz:-3.7};

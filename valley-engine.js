@@ -1,4 +1,4 @@
-import {ponyHeadMesh} from './valley-pony-face.js?v=81';
+import {ponyHeadMesh} from './valley-pony-face.js?v=82';
 // Original miniature-world renderer. No external network resources or libraries.
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -148,7 +148,7 @@ export function pigeonFlightWingMesh(primary=false){
  }for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=start+i*(M+1)+j;g.quad(a,a+M+1,a+M+2,a+1)}}
  return g;
 }
-export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],ponyHead:[],ponyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],lahoreBody:[],lahoreNeck:[],lahoreHead:[],pondBank:[],pondWater:[],pondLily:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],zooZebra:[],zooTiger:[],zooGiraffe:[],zooTrunk:[],zooTail:[],zooTailBands:[],zooCatTail:[],zooCatBands:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
+export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],ponyHead:[],ponyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],lahoreBody:[],pondBank:[],pondWater:[],pondLily:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],zooZebra:[],zooTiger:[],zooGiraffe:[],zooTrunk:[],zooTail:[],zooTailBands:[],zooCatTail:[],zooCatBands:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
 export function part(b,mesh,color,x,y,z,sx=1,sy=1,sz=1,yaw=0,pitch=0,roll=0,parent=null){const m=trs(x,y,z,sx,sy,sz,yaw,pitch,roll);const matrix=parent?mul(parent,m):m;b[mesh].push({m:matrix,color:rgb(color),r:Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]))*1.8})}
 export function group(parent,x=0,y=0,z=0,yaw=0,pitch=0,roll=0,scale=1){const m=trs(x,y,z,scale,scale,scale,yaw,pitch,roll);return parent?mul(parent,m):m}
 // Keep a multi-part model visible or hidden as one unit. Bounds are computed
@@ -217,10 +217,65 @@ export function lahoreFaceWhite(x,y,z){
  const stripe=(1-smooth(width,width+m.edge,Math.abs(x)))*smooth(m.tipY,m.tipFade,y);
  return smooth(.18,.25,z-.48*y)*(1-stripe);
 }
+// A single closed pigeon sculpt, with a gently tapered breast, neck and crown.
+const LAHORE_PROFILE=[
+ [.055,0,-.055,0],[.085,.105,-.055,.16],[.16,.18,-.05,.28],[.25,.225,-.05,.344],
+ [.34,.235,-.045,.365],[.42,.224,-.012,.342],[.49,.185,.055,.277],[.54,.163,.129,.225],
+ [.59,.18,.177,.205],[.65,.209,.20,.198],[.72,.188,.20,.178],[.79,.133,.20,.126],[.85,0,.20,0]
+];
+function lahoreProfile(y){
+ const i=Math.max(0,Math.min(LAHORE_PROFILE.length-2,(y>=LAHORE_PROFILE.at(-1)[0]?LAHORE_PROFILE.length-1:LAHORE_PROFILE.findIndex(p=>p[0]>y))-1)),a=LAHORE_PROFILE[i],b=LAHORE_PROFILE[i+1],p=LAHORE_PROFILE[Math.max(0,i-1)],q=LAHORE_PROFILE[Math.min(LAHORE_PROFILE.length-1,i+2)],d=b[0]-a[0],t=clamp((y-a[0])/d,0,1);
+ return [1,2,3].map(k=>{const m=(b[k]-p[k])/(b[0]-p[0])*d,n=(q[k]-a[k])/(q[0]-a[0])*d;return (2*t*t*t-3*t*t+1)*a[k]+(t*t*t-2*t*t+t)*m+(-2*t*t*t+3*t*t)*b[k]+(t*t*t-t*t)*n});
+}
+const lahoreSurface=(y,a)=>{let [rx,zc,rz]=lahoreProfile(y);
+ // The upper crown is round, not a conical tip from a linearly shrinking ring.
+ if(y>.73){const u=clamp((y-.73)/.055,0,1),w=u*u*(3-2*u),dome=Math.sqrt(Math.max(0,1-((y-.65)/.20)**2));rx=lerp(rx,.205*dome,w);rz=lerp(rz,.198*dome,w)}
+ return [Math.max(0,rx)*Math.sin(a),y,zc+Math.max(0,rz)*Math.cos(a)]};
+export function lahoreBodyMesh(){
+ const g=geometry(),N=56,M=40,lo=LAHORE_PROFILE[0][0],hi=LAHORE_PROFILE.at(-1)[0];
+ // Single shared ring indices, with exactly two pole vertices. No overlapping meshes.
+ const bottom=g.vertex([0,lo,-.055],[0,-1,0]);
+ for(let j=1;j<N;j++){const y=lo+(hi-lo)*j/N;for(let i=0;i<M;i++){const a=i/M*TAU,v=lahoreSurface(y,a),u=lahoreSurface(y+.0001,a),w=lahoreSurface(y,a+.0001),no=norm(cross(w.map((x,k)=>x-v[k]),u.map((x,k)=>x-v[k])));g.vertex(v,no)}}
+ const top=g.vertex([0,hi,.20],[0,1,0]);
+ // +Z is the front. Winding agrees with the outward-facing analytic normals.
+ for(let i=0;i<M;i++){const next=(i+1)%M;g.tri(bottom,1+next,1+i);for(let j=0;j<N-2;j++){const a=1+j*M+i,b=1+j*M+next;g.quad(a,b,b+M,a+M)}const a=1+(N-2)*M+i,b=1+(N-2)*M+next;g.tri(a,b,top)}
+ return g;
+}
+const LAHORE_HEAD=[0,.22,.12];
+const soft=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)};
+export function lahoreNeckPose(q,t){
+ const air=clamp(q.air||0,0,1),peck=clamp(q.peck||0,0,1)*(1-air),walk=clamp(q.walk||0,0,1)*(1-air),wave=Math.sin((q.gaitPhase||0)*TAU*2),bob=walk*.028*wave;
+ return {pitch:peck*1.13+air*.32+walk*.055*wave,yaw:clamp((q.look||0)+.055*Math.sin(t*.75+(q.seed||0)),-.32,.32)*(1-peck*.8),dy:-peck*.045-air*.045+walk*.008*wave,dz:air*.035+peck*.05+bob};
+}
+// CPU and shader use the same pivot, weights and rigid head attachment.
+export function lahoreDeform(v,pose){
+ const w=soft(.32-.22*soft(.35,1.13,pose.pitch),.66,v[1]+.40*v[2]),p=pose.pitch*w,y=pose.yaw*w,cp=Math.cos(p),sp=Math.sin(p),cy=Math.cos(y),sy=Math.sin(y),x=v[0],a=v[1]-.43,b=v[2]-.08,ry=cp*a-sp*b,rz=sp*a+cp*b;
+ return [cy*x+sy*rz,.43+ry+pose.dy*w,.08-sy*x+cy*rz+pose.dz*w];
+}
+export function lahoreHeadFrame(parent,pose){
+ return group(group(parent,0,.43+pose.dy,.08+pose.dz,pose.yaw,pose.pitch),...LAHORE_HEAD);
+}
+export function lahorePlumageWhite(x,y,z){
+ const breast=soft(.065,.11,z-(.08+.40*(y-.34))),belly=1-soft(.19,.27,y);
+ const face=lahoreFaceWhite(x/.209,(y-.65)/.199,(z-.20)/.198);
+ return lerp(Math.max(breast,belly),face,soft(.52,.63,y));
+}
 export function createRenderer(canvas,{transparent=false}={}){
  const gl=canvas.getContext('webgl',{alpha:transparent,antialias:true,depth:true,powerPreference:'default',preserveDrawingBuffer:false});if(!gl)throw Error('3D graphics are unavailable');
  const ext=gl.getExtension('ANGLE_instanced_arrays'),matLoc=[2,3,4,5],hasInst=!!ext;
- const vs='attribute vec3 aPosition,aNormal;attribute vec4 m0,m1,m2,m3,aColor;uniform mat4 vp;uniform vec3 eye;varying vec4 color;varying vec3 normal,world,local;void main(){local=aPosition;mat4 m=mat4(m0,m1,m2,m3);vec4 p=m*vec4(aPosition,1.0);vec3 lens=vec3(dot(m0.xyz,m0.xyz),dot(m1.xyz,m1.xyz),dot(m2.xyz,m2.xyz));normal=normalize(mat3(m0.xyz,m1.xyz,m2.xyz)*(aNormal/max(lens,vec3(.0001))));color=aColor;world=p.xyz;gl_Position=vp*p;}';
+ const vs=`attribute vec3 aPosition,aNormal;attribute vec4 m0,m1,m2,m3,aColor;uniform mat4 vp;uniform mediump float materialMode;varying vec4 color;varying vec3 normal,world,local;
+ vec3 bendLahore(vec3 v){
+  float w=smoothstep(.32-.22*smoothstep(.35,1.13,m0.w),.66,v.y+.40*v.z),p=m0.w*w,y=m1.w*w,cp=cos(p),sp=sin(p),cy=cos(y),sy=sin(y);
+  vec3 r=v-vec3(0.,.43,.08);float ry=cp*r.y-sp*r.z,rz=sp*r.y+cp*r.z;
+  return vec3(cy*r.x+sy*rz,.43+ry+m2.w*w,.08-sy*r.x+cy*rz+m3.w*w);
+ }
+ void main(){local=aPosition;vec3 v=aPosition,n=aNormal;mat4 m=mat4(m0,m1,m2,m3);
+  if(materialMode>5.5&&materialMode<6.5){
+   v=bendLahore(v);vec3 u=normalize(cross(n,abs(n.y)>.9?vec3(1.,0.,0.):vec3(0.,1.,0.))),w=cross(n,u);
+   n=normalize(cross(bendLahore(aPosition+u*.001)-v,bendLahore(aPosition+w*.001)-v));
+   m=mat4(vec4(m0.xyz,0.),vec4(m1.xyz,0.),vec4(m2.xyz,0.),vec4(m3.xyz,1.));
+  }
+  vec4 p=m*vec4(v,1.);vec3 lens=vec3(dot(m0.xyz,m0.xyz),dot(m1.xyz,m1.xyz),dot(m2.xyz,m2.xyz));normal=normalize(mat3(m0.xyz,m1.xyz,m2.xyz)*(n/max(lens,vec3(.0001))));color=aColor;world=p.xyz;gl_Position=vp*p;}`;
  const fs=`precision mediump float;
  varying vec4 color;varying vec3 normal,world,local;
  uniform vec3 eye,fog;uniform float daylight,faceMode,season,surfaceTime,materialMode,sunset;uniform sampler2D faceTexture;uniform vec4 faceUV,eyeCenters;uniform vec2 eyeRadius;
@@ -274,23 +329,15 @@ export function createRenderer(canvas,{transparent=false}={}){
   fur=mix(fur,vec3(.93,.79,.60),blaze*.87);
   lit=fur*(.45+hemi+lam*.37)*warm*fill+(spec+rim)*daylight;
  }
- // Lahore plumage is painted onto the smooth anatomical surfaces rather
- // than built from raised brown ovals. The entire dorsal side is continuous.
- if(materialMode>5.5&&materialMode<8.5){
-  float white=0.0;
-  if(materialMode<6.5){
-   float breast=smoothstep(.22,.29,local.z-.56*local.y);
-   float belly=1.0-smoothstep(-.23,-.15,local.y+.44*max(0.0,-local.z));
-   white=max(breast,belly);
-  }else if(materialMode<7.5){
-   white=smoothstep(.035,.115,local.z-.12*local.y);
-  }else{
-   // The brown crown extends down the central forehead to the cere.
-   // Keep the two eye patches and lower cheeks white.
-   float stripeWidth=${LAHORE_FACE.minWidth}+${LAHORE_FACE.extraWidth}*smoothstep(${LAHORE_FACE.startY},${LAHORE_FACE.endY},local.y);
-   float stripe=(1.0-smoothstep(stripeWidth,stripeWidth+${LAHORE_FACE.edge},abs(local.x)))*smoothstep(${LAHORE_FACE.tipY},${LAHORE_FACE.tipFade},local.y);
-   white=smoothstep(.18,.25,local.z-.48*local.y)*(1.0-stripe);
-  }
+ // Paint a single flowing Lahore pattern on the continuous rest-pose skin.
+ if(materialMode>5.5&&materialMode<6.5){
+  float breast=smoothstep(.065,.11,local.z-(.08+.40*(local.y-.34)));
+  float belly=1.0-smoothstep(.19,.27,local.y);
+  vec3 h=(local-vec3(0.,.65,.20))/vec3(.209,.199,.198);
+  float stripeWidth=${LAHORE_FACE.minWidth}+${LAHORE_FACE.extraWidth}*smoothstep(${LAHORE_FACE.startY},${LAHORE_FACE.endY},h.y);
+  float stripe=(1.0-smoothstep(stripeWidth,stripeWidth+${LAHORE_FACE.edge},abs(h.x)))*smoothstep(${LAHORE_FACE.tipY},${LAHORE_FACE.tipFade},h.y);
+  float headWhite=smoothstep(.18,.25,h.z-.48*h.y)*(1.0-stripe);
+  float white=mix(max(breast,belly),headWhite,smoothstep(.52,.63,local.y));
   vec3 fur=mix(color.rgb,vec3(1.0,.98,.94),white);
   lit=fur*(.45+hemi+lam*.37)*warm*fill+(spec+rim)*daylight;
   lit*=mix(vec3(1.),vec3(1.10,.94,.87),sunset*.6);
@@ -384,7 +431,7 @@ export function createRenderer(canvas,{transparent=false}={}){
 
  function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));['aPosition','aNormal','m0','m1','m2','m3','aColor'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
- const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),ponyHead:ponyHeadMesh(),ponyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),lahoreBody:sphere(20,28),lahoreNeck:sphere(20,28),lahoreHead:sphere(20,28),pondBank:pondDiscMesh(),pondWater:pondDiscMesh(),pondLily:pondDiscMesh(true),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true),zooZebra:zooStripeMesh(),zooTiger:zooStripeMesh(true),zooGiraffe:zooGiraffeMesh(),zooTrunk:zooTrunkMesh(),zooTail:zooTailMesh(),zooTailBands:zooTailMesh(true),zooCatTail:zooTailMesh(false,true),zooCatBands:zooTailMesh(true,true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
+ const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),ponyHead:ponyHeadMesh(),ponyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),lahoreBody:lahoreBodyMesh(),pondBank:pondDiscMesh(),pondWater:pondDiscMesh(),pondLily:pondDiscMesh(true),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true),zooZebra:zooStripeMesh(),zooTiger:zooStripeMesh(true),zooGiraffe:zooGiraffeMesh(),zooTrunk:zooTrunkMesh(),zooTail:zooTailMesh(),zooTailBands:zooTailMesh(true),zooCatTail:zooTailMesh(false,true),zooCatBands:zooTailMesh(true,true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
  const textures={},faceStatus={};for(const [key,info] of Object.entries(FACE_MATERIALS)){const texture=gl.createTexture();textures[key]=texture;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const im=new Image();faceStatus[key]='loading';im.onload=()=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);faceStatus[key]='ready'};im.onerror=()=>faceStatus[key]='error';im.src=info.src;}gl.uniform1i(U.faceTexture,0);
 
  const buffers={};for(const [k,g] of Object.entries(shapes)){const v=gl.createBuffer(),n=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.p),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.ix),gl.STATIC_DRAW);buffers[k]={v,n,i,count:g.ix.length}}
@@ -392,12 +439,12 @@ export function createRenderer(canvas,{transparent=false}={}){
  const staticIndex=new WeakMap();let hidden=new Set(),visibleGroups=new Map();let vp,ivp,eye=[0,0,0],width=0,height=0,disposed=false,quality=1,instanceData=new Float32Array(0);
  let viewSize=null,resizeObserver=null;if(typeof ResizeObserver!=='undefined'){resizeObserver=new ResizeObserver(entries=>{const r=entries[0]?.contentRect;if(r)viewSize={width:r.width,height:r.height}});resizeObserver.observe(canvas)}
  function resize(){const r=viewSize||canvas.getBoundingClientRect(),d=Math.min(1.55,window.devicePixelRatio||1,Math.sqrt(1450000/Math.max(1,r.width*r.height)))*quality;const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(w!==width||h!==height){width=canvas.width=w;height=canvas.height=h;gl.viewport(0,0,w,h)}}
- function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const g=o.scenery;if(g?.bounds){if(hidden.has(g))return false;if(!visibleGroups.has(g))visibleGroups.set(g,sceneryVisible(vp,...g.center,g.radius));return visibleGroups.get(g)}return sceneryVisible(vp,o.m[12],o.m[13],o.m[14],o.r||1)})}if(!data.length)return;const material=FACE_MATERIALS[mesh];gl.uniform1f(U.faceMode,mesh==='terrain'?3:material?1:0);gl.uniform1f(U.materialMode,mesh==='pondWater'?9:mesh==='pondBank'?10:mesh==='lahoreBody'?6:mesh==='lahoreNeck'?7:mesh==='lahoreHead'?8:mesh==='ponyHead'?4:mesh==='ponyEye'?5:mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
+ function draw(mesh,data){if(mesh!=='ground'&&mesh!=='terrain'&&vp){data=data.filter(o=>{const g=o.scenery;if(g?.bounds){if(hidden.has(g))return false;if(!visibleGroups.has(g))visibleGroups.set(g,sceneryVisible(vp,...g.center,g.radius));return visibleGroups.get(g)}return sceneryVisible(vp,o.m[12],o.m[13],o.m[14],o.r||1)})}if(!data.length)return;const material=FACE_MATERIALS[mesh];gl.uniform1f(U.faceMode,mesh==='terrain'?3:material?1:0);gl.uniform1f(U.materialMode,mesh==='pondWater'?9:mesh==='pondBank'?10:mesh==='lahoreBody'?6:mesh==='ponyHead'?4:mesh==='ponyEye'?5:mesh==='storyEye'?3:mesh==='shadow'?2:mesh==='ground'?1:0);if(material){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[mesh]);gl.uniform4fv(U.faceUV,material.uv);gl.uniform4fv(U.eyeCenters,material.eye);gl.uniform2fv(U.eyeRadius,material.radius)}const shape=buffers[mesh];gl.bindBuffer(gl.ARRAY_BUFFER,shape.v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,shape.n);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,shape.i);
   if(hasInst){const count=data.length*20;if(instanceData.length<count)instanceData=new Float32Array(Math.max(count,Math.ceil(instanceData.length*1.5),1024));const flat=instanceData.subarray(0,count);for(let j=0;j<data.length;j++){flat.set(data[j].m,j*20);flat.set(data[j].color,j*20+16)}gl.bindBuffer(gl.ARRAY_BUFFER,instance);gl.bufferData(gl.ARRAY_BUFFER,flat,gl.DYNAMIC_DRAW);for(let i=0;i<5;i++){let l=i+2;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,4,gl.FLOAT,false,80,i*16);ext.vertexAttribDivisorANGLE(l,1)}ext.drawElementsInstancedANGLE(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0,data.length)}
   else{for(let i=2;i<7;i++)gl.disableVertexAttribArray(i);for(const item of data){for(let i=0;i<4;i++)gl.vertexAttrib4fv(i+2,item.m.subarray(i*4,i*4+4));gl.vertexAttrib4fv(6,item.color);gl.drawElements(gl.TRIANGLES,shape.count,gl.UNSIGNED_SHORT,0)}}
  }
  return {setQuality(value){quality=clamp(Math.round(value*20)/20,.65,1)},faceState(key){return faceStatus[key]},render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;hidden=camera.hideScenery||new Set();visibleGroups.clear();const dusk=camera.indoor?0:clamp(camera.sunset||0,0,1);const fog=camera.indoor?[.94,.89,.96]:[lerp(lerp(.72,.98,dusk*.48),.39,night),lerp(lerp(.87,.72,dusk*.46),.51,night),lerp(lerp(.98,.69,dusk*.42),.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,transparent?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);gl.uniform1f(U.sunset,dusk);gl.uniform1f(U.season,camera.indoor?0:(camera.season||0));
   gl.uniform1f(U.surfaceTime,performance.now()/1000%4096);draw('terrain',staticB.terrain.concat(dynamicB.terrain));draw('ground',staticB.ground.concat(dynamicB.ground));if(!staticIndex.has(staticB))staticIndex.set(staticB,partitionStatic(staticB));const local=batch();for(const q of visibleStaticChunks(staticIndex.get(staticB),vp))for(const [k,items] of Object.entries(q.items))for(const item of items)local[k].push(item);gl.depthMask(false);draw('shadow',local.shadow.concat(dynamicB.shadow));gl.depthMask(true);
-  for(const k of ['disc','pondBank','pondWater','pondLily','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','ponyHead','ponyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','lahoreBody','lahoreNeck','lahoreHead','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary','zooZebra','zooTiger','zooGiraffe','zooTrunk','zooTail','zooTailBands','zooCatTail','zooCatBands',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
+  for(const k of ['disc','pondBank','pondWater','pondLily','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','ponyHead','ponyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','lahoreBody','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary','zooZebra','zooTiger','zooGiraffe','zooTrunk','zooTail','zooTailBands','zooCatTail','zooCatBands',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
  },project(x,y,z){if(!vp)return null;let q=transform(vp,[x,y,z,1]);if(q[3]<=0)return null;return {x:(q[0]/q[3]+1)/2,y:(1-q[1]/q[3])/2,depth:q[3]}},groundAt(nx,ny){if(!ivp)return null;const point=z=>{const q=transform(ivp,[nx*2-1,1-ny*2,z,1]);return q.slice(0,3).map(v=>v/q[3])},a=point(-1),b=point(1),t=-a[1]/(b[1]-a[1]);return t>=0&&t<=1?{x:a[0]+(b[0]-a[0])*t,z:a[2]+(b[2]-a[2])*t}:null},dispose(){disposed=true;resizeObserver?.disconnect();for(const q of Object.values(buffers)){gl.deleteBuffer(q.v);gl.deleteBuffer(q.n);gl.deleteBuffer(q.i)}for(const tex of Object.values(textures))gl.deleteTexture(tex);gl.deleteBuffer(instance);gl.deleteProgram(prog);try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}};
 }
