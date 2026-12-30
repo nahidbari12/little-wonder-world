@@ -1,7 +1,7 @@
-import {part,group,clamp} from './valley-engine.js?v=73';
-import {rect,circle} from './valley-physics.js?v=73';
-import {zooAnimalModel,advanceAnimalGait} from './valley-animals.js?v=73';
-import {ZOO,ZOO_BOUNDS} from './valley-layout.js?v=73';
+import {part,group,clamp} from './valley-engine.js?v=74';
+import {rect,circle} from './valley-physics.js?v=74';
+import {zooAnimalModel,advanceAnimalGait} from './valley-animals.js?v=74';
+import {ZOO,ZOO_BOUNDS} from './valley-layout.js?v=74';
 const TAU=Math.PI*2;
 export const ZOO_KEY='wonder-zoo-discoveries-v1';
 const specs=[
@@ -77,7 +77,7 @@ export function zooScenery(b,colliders){
   for(let j=0;j<8;j++){const xx=x+(dragon?(j-3.5)*2:(side*7.9+Math.sin(j)*.9)),zz=z+(dragon?4.0:(j-3.5)*1.25);for(let k=0;k<3;k++)ball(b,k%2?'#92b879':'#a6c88c',xx+(k-1)*.15,.20,zz,.09,.24,.09,0,0,(k-1)*.30)}
  }
  // Rest plazas on the central path, with wide detours and flower beds.
- for(const z of [74,106,138])for(const s of [-1,1]){
+ for(const z of [74,106,142])for(const s of [-1,1]){
   const x=cx+s*3.7;box(b,'#c2a27b',x,.46,z,.54,.09,1.12);box(b,'#dbb78d',x+s*.48,.82,z,.07,.34,1.12);for(const k of [-1,1])box(b,'#a5a08a',x,.24,z+k*.82,.12,.24,.12);colliders.push(rect(x,z,.64,1.12,0,1.2,'zoo bench'));
  }
 }

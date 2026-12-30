@@ -1,9 +1,9 @@
-import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=73';
-import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=73';
-import {animalActivity} from './valley-polish.js?v=73';
+import {ponyFaceAnchor,ponyFaceSurface} from './valley-pony-face.js?v=74';
+import {riderBob,horseGrip,stirrupPoint,RIDING_SCALE} from './valley-horse.js?v=74';
+import {animalActivity} from './valley-polish.js?v=74';
 // Original low-poly animal models for Wonder Valley: species-specific silhouettes,
 // articulated limbs, side-set eyes and carefully fitted markings. +Z is forward.
-import {part,group,shade,clamp} from './valley-engine.js?v=73';
+import {part,group,shade,clamp} from './valley-engine.js?v=74';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const D=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
@@ -375,34 +375,34 @@ export function gullModel(b,x,y,z,yaw,t,seed){
 // that surface. The fantail has a single scalloped rose-shaped fan.
 export function pigeonModel(b,q,t){
  const air=clamp(q.air||0,0,1),fan=q.fantail,peck=q.peck||0,walk=q.walk||0,phase=q.gaitPhase||0,seed=q.seed||0,v=seed%3;
- const coat=fan?(v===1?'#fff3df':'#fff8ef'):v===1?'#c4b8ac':v===2?'#c4cfdf':'#b5c3d6';
- const head=fan?coat:v===1?'#b1a097':v===2?'#9fb4cc':'#9bafc8',wing=fan?(v===1?'#f3e8d7':'#f1ede8'):v===1?'#bca99a':'#a4b5cb',bar=fan?'#e5d9ce':v===1?'#877b80':'#697d98';
- const neck=fan?coat:v===1?'#bca5a8':'#86b5ad',bib=fan?'#fffaf0':v===1?'#ded0c6':'#c6d6e2';
+ const coat=fan?(v===1?'#fff3df':'#fff8ef'):'#fffaf0';
+ const head=fan?coat:v===1?'#9e7158':'#aa795c',wing=fan?(v===1?'#f3e8d7':'#f1ede8'):v===1?'#986c52':'#b08365',bar=fan?'#e5d9ce':'#f5eee3';
+ const neck=fan?coat:'#fff8ee',bib=fan?'#fffaf0':'#fffdf7';
  const p=group(null,q.x,(q.y||0)+(1-air)*walk*.012*Math.sin(phase*TAU*2),q.z,q.face||0,air*(q.pitch||0),air*(q.bank||0),q.scale||1);
  if(air<.12)part(b,'shadow',[.23,.30,.26,.18*(1-air)],q.x,.025,q.z,.28,.01,.32);
  // A single broad teardrop silhouette, breast comes forward, tucked belly.
  S(b,p,coat,0,.32,-.065,.235,.255,.355,0,-.12);
  S(b,p,bib,0,.36,.102,.218,.234,.229,0,.12);
+ if(!fan)S(b,p,wing,0,.417,-.19,.211,.173,.252,0,-.16);
  // Pigeon head follows the gait (hold phase then gentle forward bob) and pecks
  // toward ground by bending the entire neck, never separating from the chest.
  const gaitBob=walk*.034*Math.sin(phase*TAU*2),n=group(p,0,.414-peck*.095-air*.105,.105+gaitBob+air*.08,.018*Math.sin(t+seed),peck*1.24-.13);
  S(b,n,neck,0,.079,.040,.159,.205,.169,0,-.08);
  if(!fan){
-  S(b,n,v===1?'#c1a1b4':'#94c2b6',0,.081,.089,.151,.115,.133);
-  S(b,n,v===1?'#c9b2c2':'#a6a4c5',0,.164,.075,.149,.082,.125);
+  S(b,n,head,0,.129,-.072,.149,.172,.125);
  }
  const h=group(n,0,.217,.089,.06*Math.sin(t*.75+seed),-.08+peck*.24+walk*.035*Math.sin(phase*TAU*2));
  S(b,h,head,0,-.009,0,.209,.199,.198);
- S(b,h,fan?'#fffaf3':shade(head,1.065),0,-.075,.079,.170,.116,.132);
+ S(b,h,fan?'#fffaf3':'#fffdf7',0,-.046,.089,.187,.148,.135);
  // A short tapered pigeon bill and tiny waxy cere; round warm eyes and soft
  // facial markings, placed far enough to the front to read from the camera.
- const bill=fan?'#dbb2a0':'#ac929b',tip=fan?'#cba08f':'#917d8b';
+ const bill=fan?'#dbb2a0':'#e1b5a4',tip=fan?'#cba08f':'#cb9e8d';
  S(b,h,bill,0,-.058,.197,.056,.039,.085);
  S(b,h,tip,0,-.069,.240,.043,.026,.056);
  S(b,h,fan?'#fff2e6':'#e9e0dc',0,-.036,.184,.047,.025,.045);
  for(const side of [-1,1]){
   eye(b,h,side,.143,.026,.145,t+seed*.22,.075,.76,fan?'#8e654e':'#a66d46',false);
-  S(b,h,fan?'#f3c9ba':'#d1a9ad',side*.173,-.077,.120,.047,.025,.022,side*.75);
+  S(b,h,fan?'#f3c9ba':'#eed3bf',side*.173,-.077,.120,.047,.025,.022,side*.75);
  }
  // The rump tapers into one overlapping tail, not separate round paddles.
  for(let j=-2;j<=2;j++){
@@ -420,7 +420,7 @@ export function pigeonModel(b,q,t){
   const flap=Math.sin(t*TAU*3.05+seed*1.7);
   const folded=group(p,side*.204,.346,-.083,0,1.17,side*-.08),foldScale=Math.max(.015,1-air);
   part(b,'pigeonWing',wing,0,0,0,.091*foldScale,.29*foldScale,.166*foldScale,0,0,0,folded);
-  if(!fan)part(b,'pigeonBands',bar,0,0,0,side*.091*foldScale,.29*foldScale,.166*foldScale,0,0,0,folded);
+  // Lahore wings have solid brown coverts rather than rock-pigeon wing bars.
   if(air>.002){
    const shoulder=group(p,side*.165,.425,-.036,0,0,side*air*(.10+flap*.76));
    part(b,'pigeonFlightWing',wing,0,0,0,side*.39*air,1.0,.52*air,0,0,0,shoulder);
@@ -432,6 +432,11 @@ export function pigeonModel(b,q,t){
   rod(b,p,'#c88b88',[side*.089,.185,.037],[side*.092,footY+.023,.067+dz-air*.09],.019,'sphere');
   for(let j=-1;j<=1;j++)S(b,p,'#d79a93',side*.092+j*.023,footY,.097+dz-air*.09,.013,.014,.060,j*.27);
   S(b,p,'#c88b88',side*.091,footY,.030+dz-air*.09,.017,.012,.029);
+  if(!fan){
+   const muff=group(p,side*.092,footY+.035,.065+dz-air*.09,0,-air*.45);
+   S(b,muff,'#fff8ef',0,.040,0,.069,.083,.075);
+   for(let j=0;j<6;j++){const a=(j-2.5)*.31+side*.17,len=(.105+.025*(1-Math.abs(j-2.5)/3))*(1-air*.45);S(b,muff,j%2?'#fffdf8':'#eee8dd',Math.sin(a)*len*.52,.005,Math.cos(a)*len*.48,.026,.021,len,a,-.08);}
+  }
  }
 }
 

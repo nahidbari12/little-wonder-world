@@ -1,9 +1,9 @@
-import {pigeonModel,advanceAnimalGait} from './valley-animals.js?v=73';
-import {clamp,angleLerp} from './valley-engine.js?v=73';
-import {moveBody,clearLine,nearestFree} from './valley-physics.js?v=73';
-import {DUCK_POND} from './valley-farm.js?v=73';
+import {pigeonModel,advanceAnimalGait} from './valley-animals.js?v=74';
+import {clamp,angleLerp} from './valley-engine.js?v=74';
+import {moveBody,clearLine,nearestFree} from './valley-physics.js?v=74';
+import {DUCK_POND} from './valley-farm.js?v=74';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u)};
-import {GARDEN_DX} from './valley-layout.js?v=73';
+import {GARDEN_DX} from './valley-layout.js?v=74';
 const sites=[[7,7,false],[-7,5,true],[-20,8,true],[-24,5,false],[5,70,true],[9,72,false],[-20+GARDEN_DX,-10,false],[-22+GARDEN_DX,-8,true]];
 function rand(q){q.rng=(q.rng*1664525+1013904223)>>>0;return q.rng/4294967296}
 function dry(blocked,x,z,r){return blocked(x,z,r)||((x-DUCK_POND.x)/(DUCK_POND.rx+r))**2+((z-DUCK_POND.z)/(DUCK_POND.rz+r))**2<1}
