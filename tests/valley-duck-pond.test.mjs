@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {buildWorld,POND} from '../valley-art.js';
-import {DUCK_POND,duckPondLevel,duckBankApproach,FARM,makeFarmHerd,updateFarmHerd} from '../valley-farm.js';
+import {DUCK_POND,duckPondLevel,duckBankApproach,FARM,makeFarmHerd,updateFarmHerd,drawFarm} from '../valley-farm.js';
 import {makeCollision,moveBody,nearestFree,PLAYER_RADIUS,PET_RADIUS,routeTo,clearLine} from '../valley-physics.js';
 import {animalModel} from '../valley-animals.js';
-import {batch} from '../valley-engine.js';
+import {batch,pondDiscMesh} from '../valley-engine.js';
 const w=buildWorld(),c=makeCollision(w.colliders,POND),water=makeCollision(w.colliders,null);
 const p=DUCK_POND;
 for(const r of [PLAYER_RADIUS,PET_RADIUS,.58]){
@@ -37,3 +37,15 @@ assert.equal(new Set(stats.map(s=>s.first)).size,3);assert.equal(new Set(stats.m
 const ground=batch(),waterBird=batch();animalModel(ground,{id:'duck',x:0,z:0,swimBlend:0,walk:1,gaitPhase:.24},0);animalModel(waterBird,{id:'duck',x:0,z:0,swimBlend:1,walk:0},0);
 assert(ground.silk.length>waterBird.silk.length);for(const d of [ground,waterBird])for(const o of Object.values(d).flat())assert(o.m.every(Number.isFinite));
 console.log('PASS: farm pond blocks player, pets and mounts, safe save recovery and bank routes, each duck independently walks/swims and enters/exits at least twice, articulated webbed feet and blended waterline.');
+
+// Water, shoreline and all lily pads use actual registered curved meshes.
+assert.equal(w.b.pondBank.length,1);assert.equal(w.b.pondWater.length,1);assert.equal(w.b.pondLily.length,6);
+const surface=w.b.pondWater[0].m;
+assert(Math.abs(surface[12]-p.x)<1e-5&&Math.abs(surface[14]-p.z)<1e-5);
+assert(Math.abs(surface[0]-p.rx)<1e-5&&Math.abs(surface[10]-p.rz)<1e-5);
+for(const leaf of w.b.pondLily)assert(duckPondLevel(leaf.m[12],leaf.m[14])<.85);
+for(const notch of [false,true]){const mesh=pondDiscMesh(notch);assert.equal(mesh.ix.length,288);assert(mesh.p.every(Number.isFinite));assert(mesh.ix.every(i=>i<mesh.p.length/3));}
+const swim={id:'duck',x:p.x,z:p.z,face:0,swimBlend:1,duckMotion:1,duckPhase:.4,memberIndex:0,r:.58};
+const v1=batch(),v2=batch();drawFarm(v1,1,p,{},[swim]);drawFarm(v2,2,p,{},[{...swim,duckPhase:1.8}]);
+assert(v1.fountainRing.length&&v2.fountainRing.length);assert.notDeepEqual(v1.fountainRing.map(o=>[...o.m]),v2.fountainRing.map(o=>[...o.m]));
+console.log('PASS: precisely aligned water boundary, landscaped bank, six notched lily pads and animated wakes.');

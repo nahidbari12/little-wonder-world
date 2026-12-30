@@ -1,8 +1,8 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=78';
-import {FARM_DZ,layoutMark,shiftLayout,DUCK_POND} from './valley-layout.js?v=78';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=78';
-import {scenerySnapshot,markScenery} from './valley-engine.js?v=78';
-import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=78';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=79';
+import {FARM_DZ,layoutMark,shiftLayout,DUCK_POND} from './valley-layout.js?v=79';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=79';
+import {scenerySnapshot,markScenery} from './valley-engine.js?v=79';
+import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=79';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-17,maxX:24,minZ:18+FARM_DZ,maxZ:42+FARM_DZ};
@@ -174,6 +174,7 @@ export function updateFarmHerd(herd,shapes,player,pet,dt,paused=false,random=Mat
 }
 export function normalizeFarm(raw={}){return {mazeFound:MAZE_ITEMS.filter(q=>raw?.mazeFound?.includes?.(q.id)).map(q=>q.id),materials:Object.fromEntries(FARM_CROPS.map(c=>[c.id,Math.max(0,Math.min(9999,Math.floor(Number(raw?.materials?.[c.id])||0)))])),cropAt:Object.fromEntries(FARM_CROPS.map(c=>[c.id,Math.max(0,Math.min(Date.now()+FARM_REGROW,Number(raw?.cropAt?.[c.id])||0))])),friends:ANIMALS.filter(q=>raw?.friends?.includes?.(q.id)).map(q=>q.id),fed:Object.fromEntries(ANIMALS.map(q=>[q.id,Math.max(0,Math.min(9999,Math.floor(Number(raw?.fed?.[q.id])||0)))]))}}
 export function feedAnimal(farm,id){if(!ANIMALS.some(q=>q.id===id))return false;farm.fed[id]=Math.min(9999,farm.fed[id]+1);const first=!farm.friends.includes(id);if(first)farm.friends.push(id);return first}
+const TAU=Math.PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const B=(b,p,c,x,y,z,a,d,e,yaw=0)=>part(b,'box',c,x,y,z,a,d,e,yaw,0,0,p);
 const C=(b,p,c,x,y,z,a,d,e=a)=>part(b,'cylinder',c,x,y,z,a,d,e,0,0,0,p);
@@ -210,10 +211,35 @@ export function farmScenery(){
  B(b,g,'#65433b',0,1.06,2.49,1.04,1.06,.05);B(b,g,'#fff0d6',0,2.19,2.56,1.18,.10,.065);B(b,g,'#fff0d6',0,3.17,2.50,.58,.42,.09);B(b,g,'#8d5450',0,3.17,2.60,.46,.31,.035);part(b,'star','#f2d6a1',x,3.18,z+2.65,.23,.23,.045);
  B(b,g,'#d4ae7e',0,.075,2.87,1.21,.07,.43);markScenery(b,barnStart,'building');colliders.push(rect(x,z,2.7,2.54,0,4.9,'red barn'));
  hay(b,-15.2,25.7,colliders);hay(b,-8.2,24.7,colliders);
- // Shallow duck pond: smooth turquoise water, stones, reeds and lily pads.
- const p={...DUCK_POND,z:DUCK_POND.z-FARM_DZ};D(b,'#e5d4a9',p.x,p.z,p.rx+.35,p.rz+.35,.067);D(b,'#71b8c5',p.x,p.z,p.rx,p.rz,.073);D(b,'#9bdad6',p.x,p.z,p.rx*.91,p.rz*.88,.08);
- for(let i=0;i<10;i++){let a=i*2.4,xx=p.x+Math.cos(a)*(p.rx+.04),zz=p.z+Math.sin(a)*(p.rz+.04);S(b,null,'#c6bfa5',xx,.12,zz,.18,.12,.14);if(i%2===0)for(let j=0;j<3;j++)S(b,null,'#79ac78',xx+(j-1)*.12,.31,zz,.045,.30,.07,0,0,(j-1)*.17)}
- for(const [xx,zz] of [[-8.1,35.3],[-2.6,33.2]]){D(b,'#78bb84',xx,zz,.36,.26,.093);S(b,null,'#eda9c7',xx,.15,zz,.13,.08,.13)}
+ // A landscaped duck habitat. One softly shaded, animated water surface
+ // stays aligned to the actual pond boundary. Wide gaps separate reed beds.
+ const p={...DUCK_POND,z:DUCK_POND.z-FARM_DZ};
+ part(b,'pondBank','#e5d4a9',p.x,.066,p.z,p.rx+.57,.01,p.rz+.57);
+ part(b,'pondWater','#8ad1ca',p.x,.084,p.z,p.rx,.01,p.rz);
+ for(const [i,a] of [.64,1.98,3.32,4.62,5.77].entries()){
+  const xx=p.x+Math.cos(a)*(p.rx+.28),zz=p.z+Math.sin(a)*(p.rz+.28),g=group(null,xx,0,zz,a);
+  // A few smooth pebbles in asymmetrical groups, not a hard stone wall.
+  S(b,g,'#b7b5a0',0,.13,0,.30,.17,.22,.3);
+  S(b,g,'#d2c6a7',.28,.10,.12,.16,.11,.14,-.4);
+  S(b,g,'#9da995',-.23,.075,.10,.14,.09,.11,.7);
+  colliders.push(circle(xx,zz,.39,.31,'farm pond rock'));
+  for(let k=0;k<4;k++){
+   const sx=(k-1.5)*.11,sz=.20+.06*Math.sin(k),h=.38+.10*(k%3);
+   S(b,g,k%2?'#83b874':'#5e9c6c',sx,h*.49,sz,.042,h*.53,.07,0,0,(k-1.5)*-.18);
+   if(k===0||k===3){C(b,g,'#75995d',sx,h*.62,sz,.018,h*.62);S(b,g,'#b88555',sx,h*1.15,sz,.044,.122,.048)}
+  }
+ }
+ // Floating lily pads have a real notch, pale midrib, and sculpted blossoms.
+ for(const [i,[ang,rad,size]] of [[.24,.70,.44],[.53,.79,.31],[1.72,.68,.39],[2.85,.72,.46],[3.17,.78,.28],[4.57,.70,.41]].entries()){
+  const xx=p.x+Math.cos(ang)*p.rx*rad,zz=p.z+Math.sin(ang)*p.rz*rad,g=group(null,xx,.093,zz,ang*1.7);
+  part(b,'pondLily',i%2?'#78ad78':'#74b587',0,0,0,size,.01,size*.83,0,0,0,g);
+  for(let j=0;j<3;j++){const a=1.10+j*1.40;S(b,g,'#a7cf91',Math.cos(a)*size*.30,.008,Math.sin(a)*size*.26,.025,.009,size*.24,Math.PI/2-a);}
+  if(i%2===0){
+   for(let j=0;j<7;j++){const a=j*TAU/7;S(b,g,j%2?'#f2b6cf':'#f8d0e1',Math.sin(a)*.105,.064,Math.cos(a)*.105,.062,.060,.13,a,-.35)}
+   for(let j=0;j<5;j++){const a=j*TAU/5+.4;S(b,g,'#fff2d9',Math.sin(a)*.060,.105,Math.cos(a)*.060,.044,.062,.076,a,-.45)}
+   S(b,g,'#eac86f',0,.13,0,.065,.048,.065);
+  }
+ }
  // Muddy fenced pig yard. The north gate is a genuine 2.5-unit opening.
  const m={...PIG_PEN,z:PIG_PEN.z-FARM_DZ,gateZ:PIG_PEN.gateZ-FARM_DZ};D(b,'#bc926d',m.x,m.z,m.rx-.18,m.rz-.18,.069);D(b,'#a77959',m.x+.35,m.z+.2,4.4,3.3,.076);
  for(let i=0;i<8;i++){const a=i*2.4;D(b,i%2?'#c79b76':'#b38a65',m.x+Math.cos(a)*2.2,m.z+Math.sin(a)*1.5,.68,.30,.084)}
@@ -269,7 +295,14 @@ export function drawFarm(b,t,player,happy={},herd=HERD,farm=null){
   if(Math.hypot(player.x-a.x,player.z-a.z)>20)continue;
   const tick=t+a.memberIndex*.71,yaw=a.face??Math.atan2(player.x-a.x,player.z-a.z),opt=Math.max(happy[a.member]||0,happy[a.id]||0)>performance.now();
   animalModel(b,{...a,face:yaw},tick);
-  if(a.id==='duck'&&(a.swimBlend??1)>.80)for(let j=0;j<2;j++){const wave=(a.duckPhase||0)+j*1.9;const d=.52+j*.25+.045*Math.sin(wave),motion=a.duckMotion??0;if(j===0||motion>.15)D(b,'#b6e6dc',a.x-Math.sin(yaw)*d,a.z-Math.cos(yaw)*d,.16+j*.07+.04*Math.sin(wave),.055+.025*motion,.10);}
+  if(a.id==='duck'&&(a.swimBlend??1)>.80){
+   const motion=a.duckMotion??0;
+   for(let j=0;j<2;j++){
+    const u=((a.duckPhase||t*1.8)*.38+j*.5)%1,d=.18+u*.62*motion,xx=a.x-Math.sin(yaw)*d,zz=a.z-Math.cos(yaw)*d,rr=.31+u*.46;
+    // A subtle expanding wake, clipped to the water instead of spilling onto grass.
+    if(duckPondLevel(xx,zz)+rr/DUCK_POND.rz<.98)part(b,'fountainRing',[.79,.96,.92,(1-u)*(.34+.24*motion)],xx,.105,zz,rr,.004,rr*.65,yaw);
+   }
+  }
   if(opt)part(b,'star','#ffdf94',a.x,a.id==='pony'?2.04:1.70,a.z,.10,.10,.10,t);
  }
 }

@@ -21,7 +21,7 @@ const woods=batch(),woodland=makeWoodland([]);updateWoodland(woodland,[],FOREST,
 const coast=batch();drawBeach(coast,1,BEACH,normalizeForest(),makeBeach([]));check(coast);
 console.log('PASS: nine distinct land-animal silhouettes, 324 pose/coat variants, crab/gull animation, distance-driven gait, all 17 farm animals, woodland and beach scenes.');
 // Four grounded, continuous single-piece legs and hooves on both livestock.
-const {farmLegPose}=await import('../valley-animals.js?v=78');
+const {farmLegPose}=await import('../valley-animals.js?v=79');
 for(const cow of [false,true])for(let i=0;i<120;i++)for(const side of [-1,1])for(const front of [false,true]){
  const f=farmLegPose(i/120,side,front,1,cow),rest=farmLegPose(i/120,side,front,0,cow);
  assert.equal(f.hip[0],f.ankle[0]);assert(f.ankle[1]>=.115&&f.ankle[1]<=.225001);
