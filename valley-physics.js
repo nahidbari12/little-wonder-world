@@ -1,6 +1,6 @@
 // Collision and movement for Wonder Valley. Coordinates are in world units.
 // Low decorations and paths are intentionally passable; solid scenery is not.
-import {WORLD_LIMIT,coastX,POND_DX} from './valley-layout.js?v=77';
+import {WORLD_LIMIT,coastX,POND_DX,DUCK_POND} from './valley-layout.js?v=78';
 export {WORLD_LIMIT};
 export const PLAYER_RADIUS=.36, PET_RADIUS=.27;
 export const circle=(x,z,r,h=2,name='object')=>({kind:'ellipse',x,z,rx:r,rz:r,h,name});
@@ -41,6 +41,8 @@ export function makeCollision(colliders,pond){
  function setBuilds(items){dynamicShapes=items.map(buildCollider).filter(Boolean)}
  function blocked(x,z,r=PLAYER_RADIUS){
   if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>WORLD_LIMIT-r||Math.abs(z)>WORLD_LIMIT-r)return true;
+  // The farm duck pond is always closed to player, pet and mount movement.
+  if(((x-DUCK_POND.x)/(DUCK_POND.rx+r))**2+((z-DUCK_POND.z)/(DUCK_POND.rz+r))**2<1)return true;
   // Dock is a deliberately walkable exception to the water boundary.
   if(pond&&((x-pond.x)/(pond.rx+r))**2+((z-pond.z)/(pond.rz+r))**2<1&&!(Math.abs(x-21-POND_DX)<.75-r*.6&&z>=-10.30))return true;
   for(const c of nearby(x,z))if(overlaps(c,x,z,r))return true;for(const c of moving)if(overlaps(c,x,z,r))return true;

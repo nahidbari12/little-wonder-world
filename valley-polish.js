@@ -1,8 +1,8 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=77';
-import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=77';
-import {DUCK_POND,farmContains} from './valley-farm.js?v=77';
-import {coastX,districtZone,zooContains} from './valley-layout.js?v=77';
+import {part,group,clamp} from './valley-engine.js?v=78';
+import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=78';
+import {DUCK_POND,farmContains} from './valley-farm.js?v=78';
+import {coastX,districtZone,zooContains} from './valley-layout.js?v=78';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
@@ -18,7 +18,7 @@ export function daylightAt(seconds){ // Eight-minute, softly blended storybook d
 }
 export function idleGesture(t,seed=0){const v=((t+seed)%13+13)%13;return {wave:v>8&&v<10?Math.sin((v-8)*Math.PI/2)*(.60+.15*Math.sin(v*12)):0,look:Math.sin(t*.75+seed)*.09,stretch:v>3&&v<5?Math.sin((v-3)*Math.PI/2):0}}
 export function petIdle(t,seed=0){const p=((t+seed)%17+17)%17;return p>11&&p<15?'sleep':p>6&&p<8?'stretch':p>2&&p<4?'curious':''}
-export function animalActivity(a,t){const p=((t+(a.memberIndex||0)*3.7+(a.speciesIndex||0)*1.2)%11+11)%11;return {dip:!a.walk&&(a.kind||a.id)==='duck'?smooth((p-5)/.65)*(1-smooth((p-6.6)/.65)):0,alert:!a.walk?Math.sin(t*1.25+(a.memberIndex||0))*.10:0}}
+export function animalActivity(a,t){const p=((t+(a.memberIndex||0)*3.7+(a.speciesIndex||0)*1.2)%11+11)%11;return {dip:a.dip??(!a.walk&&(a.kind||a.id)==='duck'?smooth((p-5)/.65)*(1-smooth((p-6.6)/.65)):0),alert:!a.walk?Math.sin(t*1.25+(a.memberIndex||0))*.10:0}}
 export function labelSlots(items,width,height){const taken=[];return items.slice().sort((a,b)=>a.distance-b.distance).filter(q=>{const w=Math.min(170,Math.max(72,26+q.name.length*7.8))/width,h=40/height;if(taken.some(p=>Math.abs(p.x-q.x)<(p.w+w)/2+.012&&Math.abs(p.y-q.y)<(p.h+h)/2+.008))return false;taken.push({...q,w,h});return true}).map(q=>q.id)}
 export function markWind(b,center,start,strength){for(const [k,items] of Object.entries(b))for(let i=start[k]||0;i<items.length;i++){const item=items[i];if(k==='shadow'||k==='ground'||k==='terrain')continue;item.wind={x:item.m[12],z:item.m[14],cx:center.x,cz:center.z,strength}}}
 export const windSnapshot=b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.length]));

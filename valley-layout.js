@@ -1,6 +1,7 @@
 // Districts retain the same model scale, but the world has roughly triple the previous ground area.
 export const WORLD_LIMIT=185;
 export const FARM_DZ=48, PLAY_DX=83, TRACK_DX=106, TRACK_DZ=82, GARDEN_DX=-90, WOODS_DZ=-98;
+export const DUCK_POND={x:-5.3,z:34+FARM_DZ,rx:4.8,rz:3.6};
 export const FOREST_SHIFT=-85, BEACH_DX=-103, BEACH_DZ=40, POND_DX=32;
 export const FOREST={id:'forest',name:'Magic Woods',icon:'🌳',x:0,z:-38+FOREST_SHIFT,color:'#94caaa'};
 export const BEACH={id:'beach',name:'Seashell Beach',icon:'🏖️',x:-36+BEACH_DX,z:33+BEACH_DZ,color:'#f7dca5'};

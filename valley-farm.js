@@ -1,8 +1,8 @@
-import {animalModel,advanceAnimalGait} from './valley-animals.js?v=77';
-import {FARM_DZ,layoutMark,shiftLayout} from './valley-layout.js?v=77';
-import {batch,part,group,angleLerp} from './valley-engine.js?v=77';
-import {scenerySnapshot,markScenery} from './valley-engine.js?v=77';
-import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=77';
+import {animalModel,advanceAnimalGait} from './valley-animals.js?v=78';
+import {FARM_DZ,layoutMark,shiftLayout,DUCK_POND} from './valley-layout.js?v=78';
+import {batch,part,group,angleLerp} from './valley-engine.js?v=78';
+import {scenerySnapshot,markScenery} from './valley-engine.js?v=78';
+import {circle,rect,overlaps,moveBody,clearLine} from './valley-physics.js?v=78';
 export const FARM_KEY='wonder-valley-farm-v1';
 export const FARM={id:'farm',name:'Sunnybrook Farm',icon:'🌾',x:5,z:27.5+FARM_DZ,color:'#f5dfad'};
 export const FARM_BOUNDS={minX:-17,maxX:24,minZ:18+FARM_DZ,maxZ:42+FARM_DZ};
@@ -16,7 +16,10 @@ export const FARM_CROPS=[
  {id:'berry',name:'Strawberries',icon:'🍓',x:18.5,z:20.8+FARM_DZ,color:'#e98596'}];
 export const FARM_REGROW=18000;
 export function harvestFarmCrop(farm,id,now=Date.now()){if(!FARM_CROPS.some(c=>c.id===id)||farm.cropAt[id]>now)return false;farm.materials[id]=Math.min(9999,farm.materials[id]+1);farm.cropAt[id]=now+FARM_REGROW;return true}
-export const DUCK_POND={x:-5.3,z:34+FARM_DZ,rx:4.8,rz:3.6};
+export {DUCK_POND};
+export const duckPondLevel=(x,z)=>Math.hypot((x-DUCK_POND.x)/DUCK_POND.rx,(z-DUCK_POND.z)/DUCK_POND.rz);
+const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t)};
+export function duckBankApproach(a){const dx=(a.x-DUCK_POND.x)/DUCK_POND.rx,dz=(a.z-DUCK_POND.z)/DUCK_POND.rz,angle=Math.hypot(dx,dz)>.05?Math.atan2(dz,dx):-Math.PI/2;return {x:DUCK_POND.x+Math.cos(angle)*(DUCK_POND.rx+.9),z:DUCK_POND.z+Math.sin(angle)*(DUCK_POND.rz+.9)}}
 // Five-by-five corn maze: four-unit corridors, connected branching paths,
  // a broad west entrance and an east exit. Coordinates are world-space.
 export const MAZE={minX:27,maxX:47,minZ:17.5+FARM_DZ,maxZ:37.5+FARM_DZ,cell:4,cols:5,rows:5,entrance:{x:26,z:27.5+FARM_DZ},exit:{x:48,z:27.5+FARM_DZ}};
@@ -45,7 +48,7 @@ export function collectMazeItem(farm,id){const item=MAZE_ITEMS.find(q=>q.id===id
 export const farmContains=(x,z)=>x>-29&&x<MAZE.maxX+3&&z>Math.min(FARM_BOUNDS.minZ,MAZE.minZ)-3&&z<FARM_BOUNDS.maxZ+3;
 
 export function animalBounds(a,x,z,r=a.r){
- if(a.id==='duck')return ((x-DUCK_POND.x)/(DUCK_POND.rx-r))**2+((z-DUCK_POND.z)/(DUCK_POND.rz-r))**2<=1;
+ if(a.id==='duck')return x>=FARM_BOUNDS.minX+r&&x<=FARM_BOUNDS.maxX-r&&z>=FARM_BOUNDS.minZ+r&&z<=FARM_BOUNDS.maxZ-r&&Math.hypot((x-DUCK_POND.x)/8.8,(z-DUCK_POND.z)/7.2)<1;
  if(a.id==='pig')return Math.abs(x-PIG_PEN.x)<PIG_PEN.rx-r-.15&&Math.abs(z-PIG_PEN.z)<PIG_PEN.rz-r-.15;
  return x>=FARM_BOUNDS.minX+r&&x<=FARM_BOUNDS.maxX-r&&z>=FARM_BOUNDS.minZ+r&&z<=FARM_BOUNDS.maxZ-r&&((x-DUCK_POND.x)/(DUCK_POND.rx+r))**2+((z-DUCK_POND.z)/(DUCK_POND.rz+r))**2>1&&!(Math.abs(x-PIG_PEN.x)<PIG_PEN.rx+r&&Math.abs(z-PIG_PEN.z)<PIG_PEN.rz+r);
 }
@@ -59,17 +62,72 @@ export const ANIMALS=[
 ].map(q=>({...q,z:q.z+FARM_DZ,az:q.az+FARM_DZ}));
 // Three chickens and ducks, and two of each larger animal. Each individual
 // has a collision body and an accessible interaction spot.
-export const HERD=ANIMALS.flatMap((q,i)=>[0,...(i<2?[-2.0,2.0]:[2.6])].map((offset,n)=>({...q,member:q.id+'-'+n,x:q.x+offset,z:q.z+(n===2?.16:0),az:q.az+(n===2?.12:0),speciesIndex:i,memberIndex:n})));
+export const HERD=ANIMALS.flatMap((q,i)=>[0,...(i<2?[-2.0,2.0]:[2.6])].map((offset,n)=>({...q,member:q.id+'-'+n,x:q.x+offset,z:q.z+(n===2?.16:0),az:q.az+(n===2?.12:0),speciesIndex:i,memberIndex:n}))).map(q=>q.member==='duck-2'?{...q,x:-2.7,z:DUCK_POND.z-4.7,az:DUCK_POND.z-5.9}:q);
 // Local-only roaming state; no save migration necessary. The bodies are the
 // same mutable shape objects used by player collision, not ghost obstacles.
 export const CHICKS=Array.from({length:3},(_,i)=>({...ANIMALS[0],member:'chick-'+i,kind:'chick',name:'Baby chick',r:.19,scale:.53,memberIndex:i,x:ANIMALS[0].x+(i-1)*.82,z:ANIMALS[0].z-1.55-(i%2)*.42,az:ANIMALS[0].z-1.55}));
+function duckRandom(a){a.duckRng=(Math.imul(a.duckRng,1664525)+1013904223)>>>0;return a.duckRng/4294967296}
 export function makeFarmHerd(shapes){
- return [...HERD,...CHICKS].map((q,i)=>({...q,face:((i*1.7)%6.28),walk:0,gaitPhase:0,grazing:0,wait:.2+(i%5)*.38,goal:null,shape:shapes.find(s=>s.name==='farm '+q.member)}))
+ return [...HERD,...CHICKS].map((q,i)=>{
+  const a={...q,face:((i*1.7)%6.28),walk:0,gaitPhase:0,grazing:0,wait:.2+(i%5)*.38,goal:null,shape:shapes.find(s=>s.name==='farm '+q.member)};
+  if(a.id==='duck'){
+   a.duckRng=(0x918ee3+Math.imul(a.memberIndex+1,0x85ebca6b))>>>0;
+   a.duckMedium=duckPondLevel(a.x,a.z)<1?'water':'land';a.swimBlend=a.duckMedium==='water'?1:0;
+   a.duckActivity='rest';a.wait=.7+duckRandom(a)*2.6;a.duckChange=4+duckRandom(a)*13;
+   a.duckWalkSpeed=.49+duckRandom(a)*.20;a.duckSwimSpeed=.55+duckRandom(a)*.25;
+   a.duckPhase=duckRandom(a)*Math.PI*2;a.dip=0;a.duckMotion=0;
+  }return a;
+ })
+}
+// Target either a swimming destination or dry grass. Cross the shoreline
+// only during a planned entry or exit; each duck has its own timer and route.
+function duckGoal(a,herd,blocked,medium,transition){
+ for(let n=0;n<26;n++){
+  const angle=duckRandom(a)*Math.PI*2,r=medium==='water'?.18+duckRandom(a)*.60:1.23+duckRandom(a)*.38;
+  const p={x:DUCK_POND.x+Math.cos(angle)*DUCK_POND.rx*r,z:DUCK_POND.z+Math.sin(angle)*DUCK_POND.rz*r};
+  if(Math.hypot(a.x-p.x,a.z-p.z)<.8||blocked(p.x,p.z,a.r)||herd.some(q=>q!==a&&q.id==='duck'&&q.goal&&Math.hypot(q.goal.x-p.x,q.goal.z-p.z)<1.35))continue;
+  const allowed=(x,z,radius)=>blocked(x,z,radius)||(!transition&&(medium==='water'?duckPondLevel(x,z)>.85:duckPondLevel(x,z)<1.13));
+  if(clearLine(a,p,allowed,a.r))return p;
+ }return null
+}
+function updateDuck(a,herd,blocked,dt,paused){
+ // Smoothly lower the body into water and raise it on the grassy bank.
+ const blend=1-smooth(.88,1.10,duckPondLevel(a.x,a.z));a.swimBlend=blend;
+ a.duckPhase+=dt*(1.75+a.duckSwimSpeed*.5);a.duckMotion=0;
+ const bank=blend>.05?duckBankApproach(a):{x:a.x,z:a.z+(a.r+.68)};
+ a.approach=bank;a.az=bank.z;
+ if(paused){advanceAnimalGait(a,0,dt);return}
+ a.duckChange-=dt;
+ if(a.wait>0){
+  a.wait-=dt;advanceAnimalGait(a,0,dt);const dip=a.duckActivity==='dabble'?Math.sin(Math.PI*Math.max(0,Math.min(1,a.wait/a.duckPause)))**2:0;
+  a.dip+=(dip-a.dip)*(1-Math.exp(-dt*8));return
+ }
+ if(!a.goal){
+  const transition=a.duckChange<=0||a.duckMedium==='water'&&blend<.4||a.duckMedium==='land'&&blend>.6;
+  const medium=transition?(a.duckMedium==='water'?'land':'water'):a.duckMedium;
+  a.goal=duckGoal(a,herd,blocked,medium,transition);
+  if(a.goal){a.duckTargetMedium=medium;a.duckActivity=transition?(medium==='water'?'enter':'exit'):(medium==='water'?'swim':'wander')}
+  else{a.wait=.4+duckRandom(a)*1.1;a.duckActivity='rest';return}
+ }
+ const dx=a.goal.x-a.x,dz=a.goal.z-a.z,d=Math.hypot(dx,dz);
+ if(d<.13){
+  if(a.duckMedium!==a.duckTargetMedium){a.duckMedium=a.duckTargetMedium;a.duckChange=9+duckRandom(a)*16}
+  a.goal=null;a.duckActivity=duckRandom(a)<.53?'dabble':'rest';a.duckPause=a.wait=1+duckRandom(a)*3.1;advanceAnimalGait(a,0,dt);return
+ }
+ a.face=angleLerp(a.face,Math.atan2(dx,dz),1-Math.exp(-dt*4));
+ const speed=a.duckWalkSpeed*(1-blend)+a.duckSwimSpeed*blend,step=Math.min(d,dt*speed),transition=a.duckActivity==='enter'||a.duckActivity==='exit';
+ const allowed=(x,z,r)=>blocked(x,z,r)||(!transition&&(a.duckTargetMedium==='water'?duckPondLevel(x,z)>.86:duckPondLevel(x,z)<1.12));
+ const moved=moveBody(a,dx/d*step,dz/d*step,allowed,a.r).distance;
+ if(a.shape){a.shape.x=a.x;a.shape.z=a.z}
+ a.swimBlend=1-smooth(.88,1.10,duckPondLevel(a.x,a.z));a.duckMotion=Math.min(1,moved/Math.max(.001,dt)/speed);
+ advanceAnimalGait(a,moved*(1-a.swimBlend),dt,.31);a.dip*=Math.exp(-dt*8);
+ if(moved<step*.2){a.goal=null;a.wait=.35+duckRandom(a)*.85;a.duckMedium=duckPondLevel(a.x,a.z)<1?'water':'land';a.duckChange=0}
 }
 export function updateFarmHerd(herd,shapes,player,pet,dt,paused=false,random=Math.random){
 
  for(const a of herd){
   const blocked=(x,z,r)=>!animalBounds(a,x,z,r)||Math.hypot(x-player.x,z-player.z)<r+.55||(pet&&Math.hypot(x-pet.x,z-pet.z)<r+.35)||shapes.some(s=>s!==a.shape&&!(a.member==='chicken-0'&&s.name?.startsWith('farm chick-'))&&overlaps(s,x,z,r+.04));
+  if(a.id==='duck'){updateDuck(a,herd,blocked,dt,paused);continue}
   a.az=a.z+(a.z<28.6+FARM_DZ?1:-1)*(a.r+.68);
   if(a.kind==='chick'){
    const hen=herd.find(q=>q.member==='chicken-0');if(!hen)continue;
@@ -211,7 +269,7 @@ export function drawFarm(b,t,player,happy={},herd=HERD,farm=null){
   if(Math.hypot(player.x-a.x,player.z-a.z)>20)continue;
   const tick=t+a.memberIndex*.71,yaw=a.face??Math.atan2(player.x-a.x,player.z-a.z),opt=Math.max(happy[a.member]||0,happy[a.id]||0)>performance.now();
   animalModel(b,{...a,face:yaw},tick);
-  if(a.id==='duck')for(let j=0;j<2;j++)D(b,'#b6e6dc',a.x-Math.sin(yaw)*(.55+j*.26),a.z-Math.cos(yaw)*(.55+j*.26),.22+j*.07,.10,.10);
+  if(a.id==='duck'&&(a.swimBlend??1)>.80)for(let j=0;j<2;j++){const wave=(a.duckPhase||0)+j*1.9;const d=.52+j*.25+.045*Math.sin(wave),motion=a.duckMotion??0;if(j===0||motion>.15)D(b,'#b6e6dc',a.x-Math.sin(yaw)*d,a.z-Math.cos(yaw)*d,.16+j*.07+.04*Math.sin(wave),.055+.025*motion,.10);}
   if(opt)part(b,'star','#ffdf94',a.x,a.id==='pony'?2.04:1.70,a.z,.10,.10,.10,t);
  }
 }
