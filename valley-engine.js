@@ -1,4 +1,4 @@
-import {ponyHeadMesh} from './valley-pony-face.js?v=80';
+import {ponyHeadMesh} from './valley-pony-face.js?v=81';
 // Original miniature-world renderer. No external network resources or libraries.
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;

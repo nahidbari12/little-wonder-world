@@ -1,0 +1,13 @@
+.rainbow-hud{display:flex;justify-content:center;margin-top:5px;pointer-events:none}
+.rainbow-hud[hidden]{display:none!important}
+.rainbow-hud button{pointer-events:auto;display:flex;align-items:center;gap:.45rem;max-width:min(90vw,330px);background:#fffaf0f5;border:2px solid white;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 #a7b5a1a0;color:#456757;font:inherit;line-height:1.1;min-height:36px;cursor:pointer}
+.rainbow-hud button strong{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rainbow-hud button small{color:#77658d;font-size:.65rem;white-space:nowrap}
+.rainbow-hero{display:flex;gap:14px;align-items:center;padding:17px;border:1px solid #f3e9db;border-radius:20px;background:linear-gradient(120deg,#fff7e1,#f2e9ff 55%,#e7f7e9);color:#4e4067;margin-bottom:13px}
+.rainbow-hero .rainbow-emblem{font-size:2.5rem;flex:none}.rainbow-hero strong{font-size:1.16rem;display:block}.rainbow-hero p{font-size:.95rem;line-height:1.45;margin:.45rem 0 0}
+.rainbow-crystals{display:flex;justify-content:center;gap:7px;padding:8px 0 12px}.rainbow-crystals i{display:block;width:22px;height:27px;clip-path:polygon(50% 0,100% 32%,80% 82%,50% 100%,20% 82%,0 32%);background:#e0ddd9}.rainbow-crystals i.earned{background:linear-gradient(135deg,#fff 3%,var(--gem) 40%,var(--gem) 72%,#fff 100%)}
+.rainbow-tasks{display:grid;gap:7px;margin:8px 0 14px}.rainbow-task{display:flex;gap:10px;align-items:center;background:#f8f7f1;border:1px solid #ebe8df;border-radius:13px;padding:10px;color:#4c5961}.rainbow-task b:first-child{font-size:1.15rem;color:#629777;min-width:22px}.rainbow-task span{flex:1;font-size:.9rem}.rainbow-task small{white-space:nowrap;font-weight:800;color:#726583}
+.rainbow-actions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:12px}.rainbow-actions button{min-height:44px}.rainbow-actions .wide{grid-column:1/-1}
+.rainbow-chapters{display:grid;gap:5px;margin-top:8px}.rainbow-chapter{display:flex;align-items:center;gap:.65rem;border-radius:10px;padding:8px;color:#6c6575;background:#f7f3ef;font-size:.81rem}.rainbow-chapter strong{flex:1}.rainbow-chapter.active{background:#e5f2df;color:#355b41}.rainbow-chapter small{white-space:nowrap}
+.rainbow-note{font-size:.8rem;color:#766e82;line-height:1.4}.rainbow-story-title{font-size:.78rem;color:#6f588d;font-weight:800;margin-bottom:4px}
+@media(max-height:450px){.rainbow-hud{margin-top:2px}.rainbow-hud button{min-height:29px;padding:3px 8px}.rainbow-hud button strong{font-size:.65rem}}

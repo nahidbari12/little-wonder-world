@@ -25,7 +25,7 @@ assert.equal(taps,0);win.dispatchEvent(new Event('pageshow'));assert.equal(resum
 console.log('PASS: first-gesture gate, retry after Safari rejects playback, mute toggle, visibility resume, game transitions, fallback soundtrack and page restore.');
 // iOS-style audio: native media may be blocked, but the same AudioContext
 // used by game effects must play the soundtrack without a second permission.
-const {createBufferedMusic}=await import('../music-player.js?v=80');
+const {createBufferedMusic}=await import('../music-player.js?v=81');
 const nodes=[],gains=[];let fetches=0,decodes=0,contextResumes=0;
 const ctx={state:'suspended',currentTime:0,destination:{},resume(){contextResumes++;return Promise.resolve()},decodeAudioData(data,ok){decodes++;ok({duration:44.75})},createGain(){const g={gain:{value:0},connect(){},disconnect(){}};gains.push(g);return g},createBufferSource(){const node={connect(){},disconnect(){},start(when,offset){this.offset=offset;this.started=true},stop(){this.stopped=true}};nodes.push(node);return node}};
 const backend=createBufferedMusic(()=>ctx,{fetchAudio:async()=>{fetches++;return new ArrayBuffer(4)}});

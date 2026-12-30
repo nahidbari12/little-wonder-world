@@ -1,8 +1,8 @@
 // Storybook polish: bounded, deterministic scenery, discovery and presentation helpers.
-import {part,group,clamp} from './valley-engine.js?v=80';
-import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=80';
-import {DUCK_POND,farmContains} from './valley-farm.js?v=80';
-import {coastX,districtZone,zooContains} from './valley-layout.js?v=80';
+import {part,group,clamp} from './valley-engine.js?v=81';
+import {LOCATIONS,flower,butterflyModel,POND,HOME} from './valley-art.js?v=81';
+import {DUCK_POND,farmContains} from './valley-farm.js?v=81';
+import {coastX,districtZone,zooContains} from './valley-layout.js?v=81';
 const TAU=Math.PI*2,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export const POLISH_KEY='wonder-valley-storybook-v1';
 export const ANIMAL_STICKERS=[['chicken','🐤','Chicken'],['duck','🦆','Duck'],['sheep','🐑','Sheep'],['cow','🐄','Cow'],['pig','🐷','Pig'],['pony','🐴','Horse'],['rabbit','🐇','Rabbit'],['squirrel','🐿️','Squirrel'],['deer','🦌','Deer'],['crab','🦀','Crab']].map(([id,icon,name])=>({id,icon,name}));
@@ -25,7 +25,7 @@ export function contextualWorldLabel(near,player,{room=false,suppressed=false}={
  if(suppressed||!near||!near.label||!Number.isFinite(near.r)||dist(near,player)>=near.r||!Number.isFinite(dist(near,player)))return null;
  let x=near.x,z=near.z,y=room ? .92 : 1.25,name=near.label;
  if(!room){
-  const heights={home:2.8,portal:3.7,barn:3.5,railStation:2.0,neighbor:2.25,villager:2.25,cave:2.4,swing:2.3,slide:2.2,climb:1.3,treehouse:2.8,raceTrack:2.8,horseRide:1.4,maze:2.4,market:2.8,zooPassport:3.6,zooExhibit:1.55,fish:1,life:1.8};
+  const heights={rainbowTree:2.3,home:2.8,portal:3.7,barn:3.5,railStation:2.0,neighbor:2.25,villager:2.25,cave:2.4,swing:2.3,slide:2.2,climb:1.3,treehouse:2.8,raceTrack:2.8,horseRide:1.4,maze:2.4,market:2.8,zooPassport:3.6,zooExhibit:1.55,fish:1,life:1.8};
   y=heights[near.kind]??y;
   if(near.kind==='portal'&&near.portal){x=near.portal.x;z=near.portal.z;name=near.portal.name||name}
   if(near.kind==='farmAnimal'){y=near.q?.id==='pony'?2.15:near.q?.id==='duck'?1.25:1.7}
