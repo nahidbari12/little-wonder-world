@@ -4,8 +4,8 @@ import {lifeScenery} from '../valley-life.js';
 import {treeCollision} from '../wonder-story.js';
 import {rainbowTreeCollision} from '../rainbow-quest.js';
 import {makeCollision} from '../valley-physics.js';
-import {batch,swanNeckMesh} from '../valley-engine.js';
-import {makeSwans,updateSwans,drawSwans,pondLevel} from '../valley-swans.js';
+import {batch,swanNeckMesh,swanSailMesh,swanFeatherMesh,transform} from '../valley-engine.js';
+import {makeSwans,updateSwans,drawSwans,pondLevel,swanPose,swanModel} from '../valley-swans.js';
 const world=buildWorld(),all=[...world.colliders,...lifeScenery().colliders,...treeCollision(),rainbowTreeCollision()];
 const land=makeCollision(all,POND),water=makeCollision(all,null);
 assert(land.blocked(POND.x,POND.z));assert(!land.blocked(POND_BENCH.tx,POND_BENCH.tz));
@@ -29,3 +29,24 @@ for(const fps of [15,30,60]){
  assert(unsynced>fps*70);
 }
 console.log('PASS: Sparkle Pond animated water, safe bench, lily geometry, two separate swans swimming/walking/entering/exiting at 15/30/60 FPS, continuous neck mesh and clear obstacle avoidance.');
+
+// Reference pose: raised pair of feathered sails, lowered bill, submerged feet,
+// graceful continuous neck that bends back before sweeping forward to the head.
+for(const mesh of [swanNeckMesh(),swanSailMesh(),swanFeatherMesh()]){
+ assert(mesh.p.every(Number.isFinite)&&mesh.n.every(Number.isFinite));
+ assert(mesh.ix.every(i=>i<mesh.p.length/3));
+}
+const example=makeSwans(POND)[0],walking=batch(),swimming=batch();
+swanModel(walking,{...example,x:0,z:0,face:0,swim:0,walk:1,phase:.25},0);
+swanModel(swimming,{...example,x:0,z:0,face:0,swim:1,walk:0},0);
+assert.equal(walking.swanSail.length,2);assert.equal(swimming.swanSail.length,2);
+assert(swimming.swanFeather.length>=26);
+const wing=swanSailMesh(),maxY=(b)=>Math.max(...b.swanSail.flatMap(o=>Array.from({length:wing.p.length/3},(_,i)=>transform(o.m,wing.p.slice(i*3,i*3+3))[1])));
+assert(maxY(swimming)>maxY(walking)+.25);
+assert(swimming.silk.length<walking.silk.length,'feet must be tucked under while swimming');
+assert(swanPose(1).headPitch>swanPose(0).headPitch+.45);
+for(let i=1;i<=100;i++){
+ const a=swanPose((i-1)/100),b=swanPose(i/100);
+ assert(b.wingHeight>=a.wingHeight&&b.wingHeight-a.wingHeight<.025&&Math.abs(b.headPitch-a.headPitch)<.02);
+}
+console.log('PASS: tall arched swimming wings, layered feathers, downward bill, submerged feet, stable continuous wading pose.');
