@@ -1,7 +1,7 @@
-import {part,group,clamp} from './valley-engine.js?v=83';
-import {rect,circle} from './valley-physics.js?v=83';
-import {zooAnimalModel,advanceAnimalGait} from './valley-animals.js?v=83';
-import {ZOO,ZOO_BOUNDS} from './valley-layout.js?v=83';
+import {part,group,clamp} from './valley-engine.js?v=84';
+import {rect,circle} from './valley-physics.js?v=84';
+import {zooAnimalModel,advanceAnimalGait} from './valley-animals.js?v=84';
+import {ZOO,ZOO_BOUNDS} from './valley-layout.js?v=84';
 const TAU=Math.PI*2;
 export const ZOO_KEY='wonder-zoo-discoveries-v1';
 const specs=[

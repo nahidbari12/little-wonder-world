@@ -1,19 +1,20 @@
-import {clearTreeConflicts} from './valley-map-clearance.js?v=83';
-import {lifeScenery} from './valley-life.js?v=83';
-import {treeCollision} from './wonder-story.js?v=83';
-import {riderLeg,riderArm} from './valley-horse.js?v=83';
-import {MARKET_STALLS} from './valley-market.js?v=83';
-import {zooScenery} from './valley-zoo.js?v=83';
-import {ZOO,zooContains} from './valley-layout.js?v=83';
-import {markWind,windSnapshot} from './valley-polish.js?v=83';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=83';
-import {finaleScenery} from './valley-finale.js?v=83';
-import {beachScenery,beachContains} from './valley-beach.js?v=83';
-import {forestScenery} from './valley-forest.js?v=83';
-import {BOW_HOUSE,WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=83';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=83';
-import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=83';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=83';
+import {sparklePondScenery} from './valley-swans.js?v=84';
+import {clearTreeConflicts} from './valley-map-clearance.js?v=84';
+import {lifeScenery} from './valley-life.js?v=84';
+import {treeCollision} from './wonder-story.js?v=84';
+import {riderLeg,riderArm} from './valley-horse.js?v=84';
+import {MARKET_STALLS} from './valley-market.js?v=84';
+import {zooScenery} from './valley-zoo.js?v=84';
+import {ZOO,zooContains} from './valley-layout.js?v=84';
+import {markWind,windSnapshot} from './valley-polish.js?v=84';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=84';
+import {finaleScenery} from './valley-finale.js?v=84';
+import {beachScenery,beachContains} from './valley-beach.js?v=84';
+import {forestScenery} from './valley-forest.js?v=84';
+import {BOW_HOUSE,WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=84';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=84';
+import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=84';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=84';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -292,8 +293,7 @@ export function buildWorld(){
  for(const q of GARDEN){box(q.x,q.z,1.70,1.42,0,.48,'garden bed');B(b,null,'#cfa77e',q.x,.13,q.z,1.7,.13,1.42);B(b,null,'#a87f5b',q.x,.27,q.z,1.52,.035,1.24);for(const dx of [-1.48,1.48])B(b,null,'#e2bb8c',q.x+dx,.37,q.z,.065,.11,1.38);for(const dz of [-1.35,1.35])B(b,null,'#e2bb8c',q.x,.37,q.z+dz,1.62,.11,.07)}
  for(let i=0;i<5;i++)flowers(b,-27+GARDEN_DX+i*2.25,-16.5,1,i);
  // Lake with sandy bank, floating stepping lily pads and a timber fishing dock.
- D(b,null,'#f5deae',POND.x,.026,POND.z,POND.rx+.65,POND.rz+.65);D(b,null,'#80cadf',POND.x,.035,POND.z,POND.rx,POND.rz);D(b,null,'#a3e2e8',POND.x-.6,.038,POND.z+.6,POND.rx*.84,POND.rz*.80);
- for(let i=0;i<14;i++){let x=POND.x+Math.cos(i*2.4)*7.6,z=POND.z+Math.sin(i*2.4)*5.8;D(b,null,'#81c69d',x,.055,z,.42,.32);if(i%2===0)S(b,null,'#f4b3d0',x,.12,z,.15,.10,.15)}
+ sparklePondScenery(b,POND);
  for(let i=0;i<9;i++)B(b,null,'#d5ac80',21+POND_DX,.15,-7.5-i*.32,.72,.12,.15);for(let side of [-1,1])for(let i=0;i<3;i++){C(b,null,'#bb8f63',21+POND_DX+side*.77,.26,-8.2-i*.95,.07,.26,.07);add(21+POND_DX+side*.77,-8.2-i*.95,.09,.52,'dock post')}
  bench(b,null,POND_BENCH.x,0,POND_BENCH.z,'#e9b997',POND_BENCH.yaw);box(POND_BENCH.x,POND_BENCH.z,.66,.30,POND_BENCH.yaw,.95,'bench');lamp(b,null,19+POND_DX,0,-6);add(19+POND_DX,-6,.23,1.92,'lamppost');
  // Playground: rainbow arch, trampoline, seesaw and bright playhouse.
@@ -456,7 +456,7 @@ export function dynamicWorld(b,state,t,fish,particles,visual=[]){
  // Continuous flowing fountain jets and surface ripples.
  fountainWater(b,0,0,t);
  for(const item of state.builds||[])if(item.type==='fountain')fountainWater(b,item.x,item.z,t,.315,item.y||0);
- for(let i=0;i<5;i++){const a=t*.27+i*2.2,x=POND.x+Math.sin(a)*6.7,z=POND.z+Math.cos(a)*5.3;S(b,null,'#c2ecf0',x,.065,z,.20,.015,.065)}
+
  // Ambient butterflies are rendered by atmosphere() in world-space patches.
  if(fish.stage){const bob=fish.stage===2?.18+Math.sin(t*15)*.10:.12+Math.sin(t*3)*.04;C(b,null,'#fff2d5',21+POND_DX,bob,-10.7,.10,.10,.10);S(b,null,'#f5a0a9',21+POND_DX,bob+.095,-10.7,.11,.09,.11)}
  for(const a of particles)star(b,null,a.col,a.x,a.y,a.z,a.size,a.spin+t*2);

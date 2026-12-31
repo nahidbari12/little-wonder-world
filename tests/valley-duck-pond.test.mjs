@@ -39,11 +39,12 @@ assert(ground.silk.length>waterBird.silk.length);for(const d of [ground,waterBir
 console.log('PASS: farm pond blocks player, pets and mounts, safe save recovery and bank routes, each duck independently walks/swims and enters/exits at least twice, articulated webbed feet and blended waterline.');
 
 // Water, shoreline and all lily pads use actual registered curved meshes.
-assert.equal(w.b.pondBank.length,1);assert.equal(w.b.pondWater.length,1);assert.equal(w.b.pondLily.length,6);
-const surface=w.b.pondWater[0].m;
+const farmMesh=k=>w.b[k].filter(o=>duckPondLevel(o.m[12],o.m[14])<1);
+assert.equal(farmMesh('pondBank').length,1);assert.equal(farmMesh('pondWater').length,1);assert.equal(farmMesh('pondLily').length,6);
+const surface=farmMesh('pondWater')[0].m;
 assert(Math.abs(surface[12]-p.x)<1e-5&&Math.abs(surface[14]-p.z)<1e-5);
 assert(Math.abs(surface[0]-p.rx)<1e-5&&Math.abs(surface[10]-p.rz)<1e-5);
-for(const leaf of w.b.pondLily)assert(duckPondLevel(leaf.m[12],leaf.m[14])<.85);
+for(const leaf of farmMesh('pondLily'))assert(duckPondLevel(leaf.m[12],leaf.m[14])<.85);
 for(const notch of [false,true]){const mesh=pondDiscMesh(notch);assert.equal(mesh.ix.length,288);assert(mesh.p.every(Number.isFinite));assert(mesh.ix.every(i=>i<mesh.p.length/3));}
 const swim={id:'duck',x:p.x,z:p.z,face:0,swimBlend:1,duckMotion:1,duckPhase:.4,memberIndex:0,r:.58};
 const v1=batch(),v2=batch();drawFarm(v1,1,p,{},[swim]);drawFarm(v2,2,p,{},[{...swim,duckPhase:1.8}]);
