@@ -1,4 +1,4 @@
-import {ponyHeadMesh} from './valley-pony-face.js?v=85';
+import {ponyHeadMesh} from './valley-pony-face.js?v=86';
 // Original miniature-world renderer. No external network resources or libraries.
 export const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const lerp=(a,b,t)=>a+(b-a)*t;
@@ -37,16 +37,35 @@ export function swanNeckMesh(){
   for(let i=0;i<=M;i++){const a=i/M*TAU,x=Math.cos(a),s=Math.sin(a),no=[x,-s*dz/len,s*dy/len];g.vertex(c.map((v,k)=>v+r*no[k]),no)}}
  for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i;g.quad(a,a+M+1,a+M+2,a+1)}return g
 }
+export function swanBodyMesh(){
+ const g=geometry(),N=40,M=32;
+ const surf=(u,a)=>{
+  const span=Math.max(.001,Math.sin(Math.PI*u))**.63;
+  const y=.435+.065*Math.cos(Math.PI*u)+.16*u**5;
+  const rx=(.42+.085*Math.sin(Math.PI*u))*span,ry=(.315+.055*Math.cos(Math.PI*u))*span;
+  return [rx*Math.cos(a),y+ry*Math.sin(a),.77-1.86*u];
+ };
+ for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){
+  const u=j/N,a=i/M*TAU,v=surf(u,a),p=surf(Math.max(0,u-.001),a),q=surf(Math.min(1,u+.001),a),r=surf(u,a+.001),s=surf(u,a-.001);
+  g.vertex(v,norm(cross(q.map((x,k)=>x-p[k]),r.map((x,k)=>x-s[k]))));
+ }
+ for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i;g.quad(a,a+M+1,a+M+2,a+1)}return g
+}
 // One sculpted, cupped wing, with fine feather scallops along the upper
 // trailing margin. Its vertical scale changes continuously as the swan wades.
 export function swanSailMesh(){
- const g=geometry(),N=46,M=32;
+ const g=geometry(),N=64,M=40;
  const surf=(u,a)=>{
   const h=Math.max(.001,Math.sin(Math.PI*u)),span=h**.63;
-  const top=.045+.79*span*(.60+.70*u)+.20*u,bot=-.10+.13*u;
-  const feather=.023*Math.sin(u*TAU*8)*Math.max(0,Math.sin(a))**5*h;
+  const top=.045+.72*span*(.75+.46*u)+.14*u,bot=-.145+.14*u;
+  const feather=.012*Math.sin(u*TAU*7)*Math.max(0,Math.sin(a))**5*h;
+  // Broad, shallow feather relief carved into the closed wing itself.
+  // No tiny disconnected ovals or exposed floating feather tips.
+  const contour=u+.10*Math.sin(a)-.055*Math.sin(2*a);
+  const row=Math.sin(a),band=.50+.50*Math.cos((row+.10)*TAU*1.65);
+  const relief=.0052*Math.cos(contour*TAU*8+band*.8)*h*Math.abs(Math.cos(a))**3*(.36+.64*band);
   const taper=Math.max(.005,Math.min(1,h*8));
-  return [(.015+.135*h**.61)*Math.cos(a)*taper, (top+bot)/2+((top-bot)/2+feather)*Math.sin(a)*taper,.47-1.17*u];
+  return [(.018+.155*h**.61+relief)*Math.cos(a)*taper, (top+bot)/2+((top-bot)/2+feather)*Math.sin(a)*taper,.47-1.17*u];
  };
  for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){
   const u=j/N,a=i/M*TAU,v=surf(u,a),p=surf(Math.max(0,u-.001),a),q=surf(Math.min(1,u+.001),a),r=surf(u,a+.001),s=surf(u,a-.001);
@@ -183,7 +202,7 @@ export function pigeonFlightWingMesh(primary=false){
  }for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=start+i*(M+1)+j;g.quad(a,a+M+1,a+M+2,a+1)}}
  return g;
 }
-export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],ponyHead:[],ponyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],lahoreBody:[],pondBank:[],pondWater:[],pondLily:[],swanNeck:[],swanSail:[],swanFeather:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],zooZebra:[],zooTiger:[],zooGiraffe:[],zooTrunk:[],zooTail:[],zooTailBands:[],zooCatTail:[],zooCatBands:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
+export function batch(){return {terrain:[],ground:[],shadow:[],sphere:[],silk:[],fleece:[],storyEye:[],ponyHead:[],ponyEye:[],lock:[],ear:[],tail:[],dress:[],box:[],cylinder:[],cone:[],skirt:[],roof:[],wingUpper:[],wingLower:[],star:[],disc:[],fountainBasin:[],fountainRing:[],fountainJet:[],fountainSpray:[],farmLeg:[],farmHoof:[],cowCoat:[],cowFaceCoat:[],lahoreBody:[],pondBank:[],pondWater:[],pondLily:[],swanNeck:[],swanBody:[],swanSail:[],swanFeather:[],pigeonWing:[],pigeonBands:[],fantail:[],pigeonFlightWing:[],pigeonPrimary:[],zooZebra:[],zooTiger:[],zooGiraffe:[],zooTrunk:[],zooTail:[],zooTailBands:[],zooCatTail:[],zooCatBands:[],...Object.fromEntries(Object.keys(FACE_MATERIALS).map(k=>[k,[]]))}}
 export function part(b,mesh,color,x,y,z,sx=1,sy=1,sz=1,yaw=0,pitch=0,roll=0,parent=null){const m=trs(x,y,z,sx,sy,sz,yaw,pitch,roll);const matrix=parent?mul(parent,m):m;b[mesh].push({m:matrix,color:rgb(color),r:Math.max(Math.hypot(matrix[0],matrix[1],matrix[2]),Math.hypot(matrix[4],matrix[5],matrix[6]),Math.hypot(matrix[8],matrix[9],matrix[10]))*1.8})}
 export function group(parent,x=0,y=0,z=0,yaw=0,pitch=0,roll=0,scale=1){const m=trs(x,y,z,scale,scale,scale,yaw,pitch,roll);return parent?mul(parent,m):m}
 // Keep a multi-part model visible or hidden as one unit. Bounds are computed
@@ -473,7 +492,7 @@ export function createRenderer(canvas,{transparent=false}={}){
 
  function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));['aPosition','aNormal','m0','m1','m2','m3','aColor'].forEach((n,i)=>gl.bindAttribLocation(prog,i,n));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);
- const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),ponyHead:ponyHeadMesh(),ponyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),lahoreBody:lahoreBodyMesh(),pondBank:pondDiscMesh(),pondWater:pondDiscMesh(),pondLily:pondDiscMesh(true),swanNeck:swanNeckMesh(),swanSail:swanSailMesh(),swanFeather:swanFeatherMesh(),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true),zooZebra:zooStripeMesh(),zooTiger:zooStripeMesh(true),zooGiraffe:zooGiraffeMesh(),zooTrunk:zooTrunkMesh(),zooTail:zooTailMesh(),zooTailBands:zooTailMesh(true),zooCatTail:zooTailMesh(false,true),zooCatBands:zooTailMesh(true,true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
+ const U=Object.fromEntries(['vp','eye','fog','daylight','season','faceMode','faceTexture','faceUV','eyeCenters','eyeRadius','surfaceTime','materialMode','sunset'].map(k=>[k,gl.getUniformLocation(prog,k)])),instance=gl.createBuffer(),shapes={sphere:sphere(),silk:sphere(20,28),fleece:fleeceGeometry(),storyEye:sphere(20,28),ponyHead:ponyHeadMesh(),ponyEye:sphere(20,28),lock:hairLock(),ear:kittenEar(),tail:curledTail(),dress:dressShape(),box:box(),cylinder:cylinder(),cone:cylinder(.06,1),skirt:cylinder(.42,1),roof:roof(),wingUpper:butterflyWing(),wingLower:butterflyWing(true),star:star(),disc:disc(),fountainBasin:fountainBasin(),fountainRing:fountainRing(),fountainJet:fountainJet(),fountainSpray:fountainJet(true),farmLeg:farmLimb(),farmHoof:farmLimb(true),cowCoat:cowCoat(),cowFaceCoat:cowCoat(true),lahoreBody:lahoreBodyMesh(),pondBank:pondDiscMesh(),pondWater:pondDiscMesh(),pondLily:pondDiscMesh(true),swanNeck:swanNeckMesh(),swanBody:swanBodyMesh(),swanSail:swanSailMesh(),swanFeather:swanFeatherMesh(),pigeonWing:pigeonWingMesh(),pigeonBands:pigeonWingMesh(true),fantail:fanTailMesh(),pigeonFlightWing:pigeonFlightWingMesh(),pigeonPrimary:pigeonFlightWingMesh(true),zooZebra:zooStripeMesh(),zooTiger:zooStripeMesh(true),zooGiraffe:zooGiraffeMesh(),zooTrunk:zooTrunkMesh(),zooTail:zooTailMesh(),zooTailBands:zooTailMesh(true),zooCatTail:zooTailMesh(false,true),zooCatBands:zooTailMesh(true,true)};shapes.ground=shapes.box;shapes.terrain=shapes.box;shapes.shadow=shapes.disc;const humanHead=sculptedHead(),animalHead=sculptedHead(true);for(const key of Object.keys(FACE_MATERIALS))shapes[key]=key.startsWith('pet')?animalHead:humanHead;
  const textures={},faceStatus={};for(const [key,info] of Object.entries(FACE_MATERIALS)){const texture=gl.createTexture();textures[key]=texture;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,0]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);const im=new Image();faceStatus[key]='loading';im.onload=()=>{if(gl.isContextLost())return;gl.bindTexture(gl.TEXTURE_2D,texture);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);faceStatus[key]='ready'};im.onerror=()=>faceStatus[key]='error';im.src=info.src;}gl.uniform1i(U.faceTexture,0);
 
  const buffers={};for(const [k,g] of Object.entries(shapes)){const v=gl.createBuffer(),n=gl.createBuffer(),i=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.p),gl.STATIC_DRAW);gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(g.n),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.ix),gl.STATIC_DRAW);buffers[k]={v,n,i,count:g.ix.length}}
@@ -487,6 +506,6 @@ export function createRenderer(canvas,{transparent=false}={}){
  }
  return {setQuality(value){quality=clamp(Math.round(value*20)/20,.65,1)},faceState(key){return faceStatus[key]},render(staticB,dynamicB,camera,night=0){if(disposed||gl.isContextLost())return;resize();eye=camera.eye;hidden=camera.hideScenery||new Set();visibleGroups.clear();const dusk=camera.indoor?0:clamp(camera.sunset||0,0,1);const fog=camera.indoor?[.94,.89,.96]:[lerp(lerp(.72,.98,dusk*.48),.39,night),lerp(lerp(.87,.72,dusk*.46),.51,night),lerp(lerp(.98,.69,dusk*.42),.77,night)];vp=mul(perspective(camera.fov||Math.PI/3,width/height,.15,105),lookAt(eye,camera.target));ivp=inverse(vp);gl.clearColor(...fog,transparent?0:1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.vp,false,vp);gl.uniform3fv(U.eye,eye);gl.uniform3fv(U.fog,fog);gl.uniform1f(U.daylight,1-night*.6);gl.uniform1f(U.sunset,dusk);gl.uniform1f(U.season,camera.indoor?0:(camera.season||0));
   gl.uniform1f(U.surfaceTime,performance.now()/1000%4096);draw('terrain',staticB.terrain.concat(dynamicB.terrain));draw('ground',staticB.ground.concat(dynamicB.ground));if(!staticIndex.has(staticB))staticIndex.set(staticB,partitionStatic(staticB));const local=batch();for(const q of visibleStaticChunks(staticIndex.get(staticB),vp))for(const [k,items] of Object.entries(q.items))for(const item of items)local[k].push(item);gl.depthMask(false);draw('shadow',local.shadow.concat(dynamicB.shadow));gl.depthMask(true);
-  for(const k of ['disc','pondBank','pondWater','pondLily','swanNeck','swanSail','swanFeather','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','ponyHead','ponyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','lahoreBody','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary','zooZebra','zooTiger','zooGiraffe','zooTrunk','zooTail','zooTailBands','zooCatTail','zooCatBands',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
+  for(const k of ['disc','pondBank','pondWater','pondLily','swanNeck','swanBody','swanSail','swanFeather','box','cylinder','cone','skirt','dress','roof','sphere','silk','fleece','storyEye','ponyHead','ponyEye','lock','ear','tail','wingUpper','wingLower','star','fountainBasin','fountainRing','fountainJet','fountainSpray','farmLeg','farmHoof','cowCoat','cowFaceCoat','lahoreBody','pigeonWing','pigeonBands','fantail','pigeonFlightWing','pigeonPrimary','zooZebra','zooTiger','zooGiraffe','zooTrunk','zooTail','zooTailBands','zooCatTail','zooCatBands',...Object.keys(FACE_MATERIALS)])draw(k,dynamicB[k].length?local[k].concat(dynamicB[k]):local[k]);
  },project(x,y,z){if(!vp)return null;let q=transform(vp,[x,y,z,1]);if(q[3]<=0)return null;return {x:(q[0]/q[3]+1)/2,y:(1-q[1]/q[3])/2,depth:q[3]}},groundAt(nx,ny){if(!ivp)return null;const point=z=>{const q=transform(ivp,[nx*2-1,1-ny*2,z,1]);return q.slice(0,3).map(v=>v/q[3])},a=point(-1),b=point(1),t=-a[1]/(b[1]-a[1]);return t>=0&&t<=1?{x:a[0]+(b[0]-a[0])*t,z:a[2]+(b[2]-a[2])*t}:null},dispose(){disposed=true;resizeObserver?.disconnect();for(const q of Object.values(buffers)){gl.deleteBuffer(q.v);gl.deleteBuffer(q.n);gl.deleteBuffer(q.i)}for(const tex of Object.values(textures))gl.deleteTexture(tex);gl.deleteBuffer(instance);gl.deleteProgram(prog);try{gl.getExtension('WEBGL_lose_context')?.loseContext()}catch{}}};
 }

@@ -1,6 +1,6 @@
 // Sparkle Pond: lightweight landscape and two independent resident mute swans.
-import {part,group,clamp,angleLerp} from './valley-engine.js?v=85';
-import {clearLine,moveBody} from './valley-physics.js?v=85';
+import {part,group,clamp,angleLerp} from './valley-engine.js?v=86';
+import {clearLine,moveBody} from './valley-physics.js?v=86';
 const TAU=Math.PI*2,white='#fffdf7',shade='#e8e8e5';
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const smooth=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
@@ -59,42 +59,34 @@ export function updateSwans(all,p,dt,obstacle,player=null,pet=null){
 // swan. Both wings remain attached at their shoulders; they fold down on land.
 export function swanPose(swim,clock=0){
  const raise=smooth(.28,.94,swim);
- return {raise,wingHeight:.32+.68*raise,wingRoll:.08+.19*raise,headPitch:.08+.55*raise,bodySink:-.20*swim,wingBreath:.011*Math.sin(clock*1.8)};
+ return {raise,wingHeight:.34+.52*raise,wingRoll:.06-.29*raise,headPitch:.08+.49*raise,bodySink:-.18*swim,wingBreath:.006*Math.sin(clock*1.8)};
 }
 export function swanModel(b,a,t){
  const swim=a.swim,walk=a.walk,phase=a.phase,preen=a.activity==='preen'?.035*Math.sin(a.clock*2.5):0,pose=swanPose(swim,a.clock);
  const y=.017+pose.bodySink+swim*.014*Math.sin(a.clock*2.1)+(1-swim)*.037*Math.abs(Math.sin(phase*TAU))*walk;
  const g=group(null,a.x,y,a.z,a.face,0,(1-swim)*.036*Math.sin(phase*TAU)*walk);
  if(swim<.8)part(b,'shadow',[.18,.30,.22,.20*(1-swim)],a.x,.055,a.z,.48,.01,.72,a.face);
- // A long low white hull with a gently raised breast and swept tail.
- S(b,g,white,0,.43,-.16,.43,.286,.77);
- S(b,g,white,0,.48,.29,.34,.285,.39,0,-.12);
- S(b,g,'#faf9f5',0,.38,-.40,.39,.23,.51);
- for(let i=0;i<5;i++)part(b,'swanFeather',i%2?'#f7f6f2':white,(i-2)*.080,.43+Math.abs(i-2)*.016,-.79,.10,.047,.32,(i-2)*-.09+Math.PI,-.16,0,g);
+ // Plump continuous hull, gently tapered tail and wings tucked into the
+ // back. On water the two raised wing tops lean toward one another.
+ part(b,'swanBody',white,0,0,0,1,1,1,0,0,0,g);
+ for(let i=0;i<5;i++)part(b,'swanFeather',i%2?'#faf9f6':white,(i-2)*.059,.51+Math.abs(i-2)*.008,-.91,.078,.035,.19,(i-2)*-.06+Math.PI,-.10,0,g);
  for(const side of [-1,1]){
-  const w=group(g,side*.255,.45,-.12,0,-.015,-side*(pose.wingRoll+pose.wingBreath));
-  part(b,'swanSail',white,0,0,0,1,pose.wingHeight,1,0,0,0,w);
-  // Overlapping tapered coverts and broad primaries follow the surface,
-  // rather than floating as separate spheres. Their height follows the sail.
-  for(let row=0;row<2;row++)for(let i=0;i<6;i++){
-   const u=i/5,zz=.17-.65*u-row*.075,yy=(.12+.38*Math.sin(Math.PI*(.20+.72*u))+row*.20)*pose.wingHeight;
-   const xx=side*(.081+.035*Math.sin(Math.PI*u)-row*.017);
-   part(b,'swanFeather',row===0?(i%2?'#f1f1ed':'#f7f7f3'):white,xx,yy,zz,.025,.078*pose.wingHeight+.018,.163+i*.011,Math.PI-side*.07,-(.12+pose.raise*.38+row*.13),0,w);
-  }
+  const w=group(g,side*.270,.475,-.16,0,-.015,-side*(pose.wingRoll+pose.wingBreath));
+  part(b,'swanSail',white,0,0,0,1,pose.wingHeight,1.04,0,0,0,w);
  }
  // The curved neck and head stay continuously joined while the head nods.
- const neck=group(g,0,0,0,0,preen,Math.sin(a.clock*1.1)*.015);
+ const neck=group(g,0,0,0,0,preen,Math.sin(a.clock*1.1)*.015,.94);
  part(b,'swanNeck',white,0,0,0,1,1,1,0,0,0,neck);
  const h=group(neck,0,1.49,.40,Math.sin(a.clock*.73)*.045,pose.headPitch);
- S(b,h,white,0,.014,.032,.155,.154,.197);
+ S(b,h,white,0,.014,.032,.176,.166,.205);
  // Mute swan: black facial wedge and orange pointed bill angled downward.
- S(b,h,'#292b2d',0,-.013,.177,.105,.088,.099);
+ S(b,h,'#292b2d',0,-.018,.182,.102,.077,.092);
  part(b,'swanFeather','#ed9950',0,-.038,.279,.077,.050,.156,0,.12,0,h);
  part(b,'swanFeather','#c87135',0,-.060,.270,.067,.018,.140,0,.12,0,h);
- S(b,h,'#292b2d',0,.038,.208,.063,.049,.052);
+ S(b,h,'#292b2d',0,.031,.207,.048,.039,.043);
  for(const side of [-1,1]){
-  const eye=group(h,side*.128,.044,.100,side*1.02),blink=(a.clock+side*.012)%5.6,open=blink<.15?Math.max(.07,Math.abs(blink-.075)/.075):1;
-  S(b,h,'#373436',side*.115,.025,.147,.041,.052,.055,side*.55);
+  const eye=group(h,side*.151,.048,.098,side*1.02),blink=(a.clock+side*.012)%5.6,open=blink<.15?Math.max(.07,Math.abs(blink-.075)/.075):1;
+  S(b,h,'#373436',side*.133,.023,.151,.032,.044,.045,side*.55);
   part(b,'storyEye','#614936',0,0,0,.050,.057*open,.017,0,0,0,eye);
  }
  // Land feet take alternating steps; gently tuck up into the plumage in water.
