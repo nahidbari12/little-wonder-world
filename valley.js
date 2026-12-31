@@ -1,27 +1,27 @@
-import {RAINBOW_KEY,RACE_STORY_KEY,RAINBOW_TREE,CHAPTERS,CRYSTAL_COLORS,normalizeCampaign,currentChapter,crystalCount,recordCampaign,chapterTasks,chapterReady,claimChapter,rainbowTreeCollision,drawRainbowTree} from './rainbow-quest.js?v=82';
-import {riderBase,horseLocal,RIDER_OFFSET_Z,HORSE_RADIUS,HORSE_SPEED,ponyCamera} from './valley-horse.js?v=82';
-import {MARKET_KEY,MARKET_STALLS,MARKET_GOODS,MARKET_TRADES,MARKET_PLANTS,normalizeMarket,collectMarket,canExchange,exchangeMarket} from './valley-market.js?v=82';
-import {ZOO_KEY,EXHIBITS,normalizeZoo,discoverZoo,makeZooHerd,updateZoo,drawZoo} from './valley-zoo.js?v=82';
-import {ZOO} from './valley-layout.js?v=82';
-import {makePigeons,updatePigeons,drawPigeons} from './valley-birds.js?v=82';
-import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,contextualWorldLabel,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=82';
-import {directTrainCamera,trainFramingPoints,blendRailShot} from './valley-train-camera.js?v=82';
-import {planTrain,makeTrain,stepTrain,trainExit,requestTrainStop,passengerPose,drawSteamTrain} from './valley-train.js?v=82';
-import {animalModel} from './valley-animals.js?v=82';
-import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=82';
-import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=82';
-import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=82';
-import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=82';
-import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=82';
-import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,MAZE,MAZE_ITEMS,farmContains,collectMazeItem,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=82';
-import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=82';
+import {RAINBOW_KEY,RACE_STORY_KEY,RAINBOW_TREE,CHAPTERS,CRYSTAL_COLORS,normalizeCampaign,currentChapter,crystalCount,recordCampaign,chapterTasks,chapterReady,claimChapter,rainbowTreeCollision,drawRainbowTree} from './rainbow-quest.js?v=83';
+import {riderBase,horseLocal,RIDER_OFFSET_Z,HORSE_RADIUS,HORSE_SPEED,ponyCamera} from './valley-horse.js?v=83';
+import {MARKET_KEY,MARKET_STALLS,MARKET_GOODS,MARKET_TRADES,MARKET_PLANTS,normalizeMarket,collectMarket,canExchange,exchangeMarket} from './valley-market.js?v=83';
+import {ZOO_KEY,EXHIBITS,normalizeZoo,discoverZoo,makeZooHerd,updateZoo,drawZoo} from './valley-zoo.js?v=83';
+import {ZOO} from './valley-layout.js?v=83';
+import {makePigeons,updatePigeons,drawPigeons} from './valley-birds.js?v=83';
+import {POLISH_KEY,ANIMAL_STICKERS,normalizePolish,discoverAnimal,district,zoneSound,zoneMusic,daylightAt,idleGesture,petIdle,contextualWorldLabel,prepareWind,swayWind,makeStorybookGarden,drawStorybook,railGeometry,chooseRailFeatures,drawRailFeatures} from './valley-polish.js?v=83';
+import {directTrainCamera,trainFramingPoints,blendRailShot} from './valley-train-camera.js?v=83';
+import {planTrain,makeTrain,stepTrain,trainExit,requestTrainStop,passengerPose,drawSteamTrain} from './valley-train.js?v=83';
+import {animalModel} from './valley-animals.js?v=83';
+import {makeMotion,beginJump,advanceJump,advanceGait,jumpPose,resetJump,frameScale,makePetGait,petFollowTarget,advancePetGait,makePetRoam,petRoamTarget} from './valley-motion.js?v=83';
+import {FINAL_KEY,PHOTO_KEY,MATERIALS,RECIPES,VILLAGERS,TREASURE_SPOTS,SECRET,normalizeFinal,totals,inventory,canCraft,spendCraft,claimFriend,digTreasure,secretOpen,stationFor,stations,drawFinale,normalizePhotos} from './valley-finale.js?v=83';
+import {makeBeach,updateBeach,drawBeach} from './valley-beach.js?v=83';
+import {WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,coastX,migratePosition,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=83';
+import {FOREST_KEY,FOREST_ITEMS,normalizeForest,gatherForest,makeWoodland,updateWoodland,drawForest} from './valley-forest.js?v=83';
+import {FARM_KEY,FARM,BARN,RIDING,PIG_PEN,MAZE,MAZE_ITEMS,farmContains,collectMazeItem,FARM_CROPS,harvestFarmCrop,ANIMALS,HERD,normalizeFarm,feedAnimal,drawFarm,makeFarmHerd,updateFarmHerd} from './valley-farm.js?v=83';
+import {FISH_KEY,FISH,REEL_STEPS,normalizeFishing,freshCast,fishStep,recordCatch,FISH_DOCK,drawFishing} from './valley-fishing.js?v=83';
 import {AVATAR_KEY,BOY_KEY,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=82';
-import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=82';
-import {batch,part,createRenderer,clamp,lerp,angleLerp,prepareScenery,hiddenScenery} from './valley-engine.js?v=82';
-import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=82';
-import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=82';
-import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=82';
+import {STORY_KEY,TREE,WOOD,ROOFS,UPGRADES,normalizeStory,missionProgress,claimUpgrade,collectWood,buildTree,cloudUnlocked,treeCollision,drawStory} from './wonder-story.js?v=83';
+import {makeCollision,moveBody,nearestFree,routeTo,clearLine,companionSpot,safeCamera,stableCamera,followCamera,buildCollider,overlaps,PLAYER_RADIUS,PET_RADIUS} from './valley-physics.js?v=83';
+import {batch,part,createRenderer,clamp,lerp,angleLerp,prepareScenery,hiddenScenery} from './valley-engine.js?v=83';
+import {avatar,petModel,buildWorld,dynamicWorld,buildItem,PORTALS,LOCATIONS,TRACK,GARDEN,HOME,POND,POND_BENCH,TREASURES,BUILD_ITEMS,BUILD_COLORS,PET_NAMES,STYLE_NAMES} from './valley-art.js?v=83';
+import {ROOMS,COLORS,VEHICLES,FINDS,QUESTS,normalizeExpansion,questProgress,makeRoom,roomCollision,vehicleMesh,atmosphere,drawBow,roomAnimation} from './valley-expansion.js?v=83';
+import {SEEDS,EGGS,BUTTERFLIES,LANDMARKS,GIFTS,normalizeLife,dayKey,nextGift,seedById,cropProgress,lifeScenery,drawLife,butterflyPos} from './valley-life.js?v=83';
 const LIFE_KEY='wonder-valley-life-v1';
 const EXPANSION_KEY='wonder-valley-expansion-v1';
 const UI_CUDDLE_DURATION=2330,TAU=Math.PI*2,dist=(x,z,a,b)=>Math.hypot(x-a,z-b),int=(x,a,b)=>clamp(Number.isFinite(+x)?Math.floor(+x):a,a,b);
@@ -145,7 +145,7 @@ export function mountValley(p,api){
  function moveTo(x,z,wish=null){if(steamRide)return;endFishing();cancelCuddle();pose=null;petActivity=null;const route=routeTo(player,{x,z},blocked);if(!route.length){hint('Try another spot.');return}goal={route,wish};hint(wish?'Let’s go to '+wish+'!':'Let’s explore!')}
  function stop(){cancelCuddle();goal=null;keys.clear();joystick.x=joystick.y=0;joystick.id=null;$('valleyStick').style.transform='translate(-50%,-50%)'}
  function travel(id){railHandoff=railEnter=null;endFishing();if(roomId)leaveRoom(false);if(ride!=='walk')dismount();const q=LOCATIONS.find(q=>q.id===id);if(!q)return;stop();relocate(player,q.x,q.z);if(id==='beach'){desiredYaw=yaw=Math.PI/2;player.face=-Math.PI/2}else if(id==='zoo'){desiredYaw=yaw=Math.PI;player.face=0}player.y=player.vy=0;resetPet();eye=[q.x+Math.sin(yaw)*cameraDist,4.4,q.z+Math.cos(yaw)*cameraDist];target=[q.x,1,q.z];if(!state.visited.includes(id))state.visited.push(id);lastLoc='';hint('Welcome to '+q.name+'!');sound('whoosh');confetti(player.x,player.z,'#d9c5f5',6);mark();save()}
- const outdoorBenches=LOCATIONS.filter(q=>['meadow','hill','grove'].includes(q.id)).map(q=>({x:q.x-3,z:q.z+3,yaw:.5})).concat([{x:26+POND_DX,z:-6,yaw:.4}]);
+ const outdoorBenches=LOCATIONS.filter(q=>['meadow','hill','grove'].includes(q.id)).map(q=>({x:q.x-3,z:q.z+3,yaw:.5})).concat([POND_BENCH]);
  for(let i=0;i<4;i++){const a=i*TAU/4+.55,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;outdoorBenches.push({x:x+Math.cos(a+.7)*1.2,z:z+Math.sin(a+.7)*1.2,yaw:-a})}
  function getNearest(){
   if(roomId)return scene.acts.filter(q=>dist(player.x,player.z,q.x,q.z)<q.r).sort((a,b)=>dist(player.x,player.z,a.x,a.z)-dist(player.x,player.z,b.x,b.z))[0]||null;
@@ -165,7 +165,7 @@ export function mountValley(p,api){
   choices.push({kind:'rainbowTree',x:RAINBOW_TREE.tx,z:RAINBOW_TREE.tz,label:campaign.stage===8?'Restore tree':'Rainbow Tree',icon:'🌈',r:1.75});
   choices.push({kind:'maze',x:MAZE.entrance.x,z:MAZE.entrance.z,label:'Corn maze',icon:'🌽',r:1.8});
   for(const q of MAZE_ITEMS)if(!farm.mazeFound.includes(q.id))choices.push({kind:'mazeItem',q,x:q.x,z:q.z,label:'Collect',icon:q.icon,r:1.2});
-  for(const q of outdoorBenches)choices.push({kind:'outdoorBench',q,x:q.x,z:q.z+.72,label:'Sit',icon:'🪑',r:1.45});for(const q of VILLAGERS)choices.push({kind:'neighbor',q,x:q.x,z:q.z,label:q.name,icon:q.icon,r:1.85});for(const q of TREASURE_SPOTS)if(!finale.treasures.includes(q.id))choices.push({kind:'treasure',q,x:q.x,z:q.z,label:'Dig treasure',icon:'🪙',r:1.5});for(const q of stations())choices.push({kind:'railStation',q,x:q.x,z:q.z,label:'Board train',icon:'🚉',r:1.5});if(secretOpen(finale))choices.push({kind:'secretPassage',x:SECRET.x,z:SECRET.z,label:'Secret grotto',icon:'💎',r:1.8});
+  for(const q of outdoorBenches)choices.push({kind:'outdoorBench',q,x:q.tx??q.x,z:q.tz??(q.z+.72),label:'Sit',icon:'🪑',r:1.45});for(const q of VILLAGERS)choices.push({kind:'neighbor',q,x:q.x,z:q.z,label:q.name,icon:q.icon,r:1.85});for(const q of TREASURE_SPOTS)if(!finale.treasures.includes(q.id))choices.push({kind:'treasure',q,x:q.x,z:q.z,label:'Dig treasure',icon:'🪙',r:1.5});for(const q of stations())choices.push({kind:'railStation',q,x:q.x,z:q.z,label:'Board train',icon:'🚉',r:1.5});if(secretOpen(finale))choices.push({kind:'secretPassage',x:SECRET.x,z:SECRET.z,label:'Secret grotto',icon:'💎',r:1.8});
   GARDEN.forEach((q,i)=>choices.push({kind:'crop',i,x:q.x,z:q.z+1.92,label:['Plant','Water','Growing','Harvest'][state.crops[i]],icon:['🌱','💧','🌿','🌻'][state.crops[i]],r:2.1}));
   return choices.filter(q=>dist(player.x,player.z,q.x,q.z)<q.r).sort((a,b)=>dist(player.x,player.z,a.x,a.z)-dist(player.x,player.z,b.x,b.z))[0]||null
  }

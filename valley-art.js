@@ -1,19 +1,19 @@
-import {clearTreeConflicts} from './valley-map-clearance.js?v=82';
-import {lifeScenery} from './valley-life.js?v=82';
-import {treeCollision} from './wonder-story.js?v=82';
-import {riderLeg,riderArm} from './valley-horse.js?v=82';
-import {MARKET_STALLS} from './valley-market.js?v=82';
-import {zooScenery} from './valley-zoo.js?v=82';
-import {ZOO,zooContains} from './valley-layout.js?v=82';
-import {markWind,windSnapshot} from './valley-polish.js?v=82';
-import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=82';
-import {finaleScenery} from './valley-finale.js?v=82';
-import {beachScenery,beachContains} from './valley-beach.js?v=82';
-import {forestScenery} from './valley-forest.js?v=82';
-import {BOW_HOUSE,WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=82';
-import {FARM,farmScenery,farmContains} from './valley-farm.js?v=82';
-import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=82';
-import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=82';
+import {clearTreeConflicts} from './valley-map-clearance.js?v=83';
+import {lifeScenery} from './valley-life.js?v=83';
+import {treeCollision} from './wonder-story.js?v=83';
+import {riderLeg,riderArm} from './valley-horse.js?v=83';
+import {MARKET_STALLS} from './valley-market.js?v=83';
+import {zooScenery} from './valley-zoo.js?v=83';
+import {ZOO,zooContains} from './valley-layout.js?v=83';
+import {markWind,windSnapshot} from './valley-polish.js?v=83';
+import {jumpLeg,jumpHipOffset,petPaw} from './valley-motion.js?v=83';
+import {finaleScenery} from './valley-finale.js?v=83';
+import {beachScenery,beachContains} from './valley-beach.js?v=83';
+import {forestScenery} from './valley-forest.js?v=83';
+import {BOW_HOUSE,WORLD_LIMIT,FARM_DZ,PLAY_DX,TRACK_DX,TRACK_DZ,GARDEN_DX,WOODS_DZ,FOREST,BEACH,SCENIC,coastX,layoutMark,shiftLayout,stationPosition,POND_DX,districtZone,EXPLORATION_STOPS} from './valley-layout.js?v=83';
+import {FARM,farmScenery,farmContains} from './valley-farm.js?v=83';
+import {circle,rect,ellipse as colliderEllipse,makeCollision,routeTo,overlaps} from './valley-physics.js?v=83';
+import {part,group,shade,rgb,batch,clamp,markScenery,scenerySnapshot} from './valley-engine.js?v=83';
 const PI=Math.PI,TAU=PI*2;
 const S=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'sphere',c,x,y,z,a,d,e,yaw,pitch,roll,p);
 const H=(b,p,c,x,y,z,a,d,e,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,d,e,yaw,pitch,roll,p);
@@ -265,6 +265,10 @@ export const LOCATIONS=[
 export const GARDEN=[{x:-30,z:-17},{x:-22,z:-14},{x:-14,z:-17}].map(q=>({...q,x:q.x+GARDEN_DX}));
 export const HOME={minX:-55,maxX:-16,minZ:12,maxZ:33};
 export const POND={x:23+POND_DX,z:-15.4,rx:10.4,rz:8.2};
+const pondBenchX=28+POND_DX,pondBenchZ=-7;
+const pondBenchYaw=Math.atan2(POND.x-pondBenchX,POND.z-pondBenchZ);
+// Bench front is local +Z. Keep the dry-side interaction and seated view aligned with the model.
+export const POND_BENCH={x:pondBenchX,z:pondBenchZ,yaw:pondBenchYaw,tx:pondBenchX-Math.sin(pondBenchYaw)*.85,tz:pondBenchZ-Math.cos(pondBenchYaw)*.85};
 export const TREASURES=[[-2,0],[4,-7],[-10,-3],[12,5],[-18,6],[-48,26],[-27,-10],[-17,-19],[18+POND_DX,-6],[35+POND_DX,-17],[24+PLAY_DX,8],[29+TRACK_DX,20+TRACK_DZ],[-6,-25+WOODS_DZ],[7,-26+WOODS_DZ],[0,-32+WOODS_DZ],[12,-27+WOODS_DZ],[-12,22],[10,27.5+FARM_DZ]];
 export function buildWorld(){
  const b=batch(),colliders=[];const add=(x,z,r,h=2,name='object')=>colliders.push(circle(x,z,r,h,name));const box=(x,z,rx,rz,yaw=0,h=2,name='object')=>colliders.push(rect(x,z,rx,rz,yaw,h,name));const house=(x,z,s=1,yaw=0)=>box(x,z,1.68*s,1.43*s,yaw,3.5*s,'cottage');let seed=221;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
@@ -291,7 +295,7 @@ export function buildWorld(){
  D(b,null,'#f5deae',POND.x,.026,POND.z,POND.rx+.65,POND.rz+.65);D(b,null,'#80cadf',POND.x,.035,POND.z,POND.rx,POND.rz);D(b,null,'#a3e2e8',POND.x-.6,.038,POND.z+.6,POND.rx*.84,POND.rz*.80);
  for(let i=0;i<14;i++){let x=POND.x+Math.cos(i*2.4)*7.6,z=POND.z+Math.sin(i*2.4)*5.8;D(b,null,'#81c69d',x,.055,z,.42,.32);if(i%2===0)S(b,null,'#f4b3d0',x,.12,z,.15,.10,.15)}
  for(let i=0;i<9;i++)B(b,null,'#d5ac80',21+POND_DX,.15,-7.5-i*.32,.72,.12,.15);for(let side of [-1,1])for(let i=0;i<3;i++){C(b,null,'#bb8f63',21+POND_DX+side*.77,.26,-8.2-i*.95,.07,.26,.07);add(21+POND_DX+side*.77,-8.2-i*.95,.09,.52,'dock post')}
- bench(b,null,28+POND_DX,0,-7,'#e9b997',.4);box(28+POND_DX,-7,.66,.30,.4,.95,'bench');lamp(b,null,19+POND_DX,0,-6);add(19+POND_DX,-6,.23,1.92,'lamppost');
+ bench(b,null,POND_BENCH.x,0,POND_BENCH.z,'#e9b997',POND_BENCH.yaw);box(POND_BENCH.x,POND_BENCH.z,.66,.30,POND_BENCH.yaw,.95,'bench');lamp(b,null,19+POND_DX,0,-6);add(19+POND_DX,-6,.23,1.92,'lamppost');
  // Playground: rainbow arch, trampoline, seesaw and bright playhouse.
  const playMark=layoutMark(b,colliders);const arch=group(null,24,0,12);for(let band=0;band<5;band++){const col=['#efa6ba','#f9c98a','#f7e6a5','#9ad5ba','#b0b5e9'][band],r=1.95-band*.21;for(let i=0;i<=20;i++){let a=i*PI/20;S(b,arch,col,Math.cos(a)*r,Math.sin(a)*r+1.12,0,.145,.145,.21)}}
  for(let side of [-1,1]){S(b,arch,'#fff7ed',side*1.90,.59,0,.52,.63,.45);add(24+side*1.90,12,.52,2.4,'rainbow arch')}

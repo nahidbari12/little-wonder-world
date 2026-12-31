@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {buildWorld,POND,LOCATIONS,PORTALS} from '../valley-art.js';
+import {buildWorld,POND,POND_BENCH,LOCATIONS,PORTALS} from '../valley-art.js';
 import {lifeScenery,LANDMARKS} from '../valley-life.js';
 import {TREE,treeCollision} from '../wonder-story.js';
 import {stations} from '../valley-finale.js';
@@ -25,3 +25,15 @@ for(const y of [-.15,0,.2,.4,.6,.8])assert(lahoreFaceWhite(0,y,Math.sqrt(1-y*y))
 for(const x of [-.66,.66])for(const y of [-.15,.10,.24])assert(lahoreFaceWhite(x,y,Math.sqrt(1-x*x-y*y))>.98);
 assert(lahoreFaceWhite(0,-.42,Math.sqrt(1-.42**2))>.98);
 console.log('PASS: connected brown forehead stripe, white eye patches and white lower face.');
+
+// Sparkle Pond: the seated player looks directly at the water, not away from it.
+const pb=POND_BENCH,dx=POND.x-pb.x,dz=POND.z-pb.z,d=Math.hypot(dx,dz);
+assert(Math.sin(pb.yaw)*dx/d+Math.cos(pb.yaw)*dz/d>.9999);
+const benchCollider=w.colliders.find(q=>q.name==='bench'&&q.x===pb.x&&q.z===pb.z);
+assert.equal(benchCollider.yaw,pb.yaw);
+const back=w.b.box.find(o=>o.color.join()===rgb('#e9b997').join()&&Math.abs(o.m[13]-.74)<.001&&Math.hypot(o.m[12]-pb.x,o.m[14]-pb.z)<.3);
+assert(back);
+assert((back.m[12]-pb.x)*dx+(back.m[14]-pb.z)*dz<0,'bench backrest must be on the land-facing side');
+assert(!blocked(pb.tx,pb.tz),'seat access must remain on dry, walkable land');
+assert(routeTo(LOCATIONS.find(q=>q.id==='pond'),{x:pb.tx,z:pb.tz},blocked),'bench must be reachable from pond entrance');
+console.log('PASS: Sparkle Pond bench faces water, collider and seating aligned, dry interaction point reachable.');
