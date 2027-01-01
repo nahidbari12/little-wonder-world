@@ -1,6 +1,6 @@
 // One-time static world clearance check. Whole trees are removed, never just
 // crowns or trunks. Collision shape, shadow and wind anchors disappear together.
-import {prepareScenery} from './valley-engine.js?v=89';
+import {prepareScenery} from './valley-engine.js?v=90';
 export const isTree=c=>/^(tree trunk|forest tree|trail tree|palm tree|wind tree)$/.test(c.name);
 const moving=c=>/^(farm (chicken|chick|duck|sheep|cow|pig|pony)-|woodland |beach crab )/.test(c.name);
 const polygon=c=>{

@@ -20,10 +20,12 @@ export const LINER_COLORS=['#e99ebc','#ab9be0','#80c5b1','#f2cb73','#9cc9ef','#d
 export const FROST_COLORS=['#f1a6c4','#a7c9f2','#c7aaf0','#f8d987','#a2ddbc','#fff0d7'];
 export const FROST_NAMES=['Strawberry','Blueberry','Lilac','Lemon','Mint','Vanilla'];
 export const TOPPINGS=[['🌈','Sprinkles'],['⭐','Stars'],['💗','Hearts'],['🍓','Berries'],['🍫','Chocolate'],['🍒','Cherries'],['🧇','Wafer'],['✨','Sparkles']];
+export const servingCount=type=>type===3?1:2;
+export const totalBites=type=>servingCount(type)*BITES;
 const validSlot=i=>Number.isInteger(i)&&i>=0&&i<BATCH_SIZE;
 const validColor=i=>Number.isInteger(i)&&i>=0&&i<6;
 export function freshBake(type=0,stage='choose'){
- return {type:RECIPES[type]?type:0,stage,added:[],mix:0,bites:0,bakeAt:0,flipped:[false,false],scooped:[false,false],liners:[-1,-1],filled:[false,false],treats:Array.from({length:2},()=>({frost:-1,style:'swirl',items:[]}))};
+ return {type:RECIPES[type]?type:0,stage,added:[],mix:0,bites:0,biteCounts:[0,0],bakeAt:0,flipped:[false,false],scooped:[false,false],liners:[-1,-1],filled:[false,false],treats:Array.from({length:2},()=>({frost:-1,style:'swirl',items:[]}))};
 }
 export function bakeStep(s,event,value){
  const next=(patch)=>({...s,...patch});
@@ -52,7 +54,7 @@ export function bakeStep(s,event,value){
   return next({treats:s.treats.map((q,i)=>i===value.slot&&q.items.length<64?{...q,items:[...q.items,{tool:value.tool,x:value.x,y:value.y,color:validColor(value.color)?value.color:0,r:Number.isFinite(value.r)?value.r:0}]}:q)})}
  case 'undo':return s.stage==='decorate'&&validSlot(value)?next({treats:s.treats.map((q,i)=>i===value?{...q,items:q.items.slice(0,-1)}:q)}):s;
  case 'offer':return s.stage==='decorate'?next({stage:'feed'}):s;
- case 'bite':return s.stage==='feed'&&s.bites<BITES?next({bites:s.bites+1,stage:s.bites+1===BITES?'served':'feed'}):s;
+ case 'bite':{if(s.stage!=='feed')return s;const counts=s.biteCounts||[0,0],slot=value===undefined?counts.findIndex((n,i)=>i<servingCount(s.type)&&n<BITES):value;if(!Number.isInteger(slot)||slot<0||slot>=servingCount(s.type)||counts[slot]>=BITES)return s;const biteCounts=counts.map((n,i)=>n+(i===slot?1:0)),bites=biteCounts.reduce((a,b)=>a+b,0);return next({biteCounts,bites,stage:bites===totalBites(s.type)?'served':'feed'})}
  default:return s;
  }
 }

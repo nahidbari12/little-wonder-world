@@ -69,3 +69,6 @@ body.bakery-active .game-header{display:none!important}
  .bk-top h2{font-size:17px}.bk-top p{font-size:12px}
  .bakery-active .bk-ghost{transform:translate(-50%,-50%) rotate(90deg)}
 }
+
+.bk-topping-art{display:block;width:31px;height:31px;background:url('assets/bakery-detail-atlas.webp') var(--ix) var(--iy)/300% 300% no-repeat}
+.bk-topping-art+.bk-tile-icon{display:none}
