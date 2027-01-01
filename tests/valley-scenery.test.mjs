@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
-import {batch,prepareScenery,hiddenScenery,blocksScenery,sceneryVisible,lookAt,perspective,mul,part,markScenery,scenerySnapshot} from '../valley-engine.js?v=86';
-import {buildWorld,tree,cottage} from '../valley-art.js?v=86';
-import {swayWind,prepareWind} from '../valley-polish.js?v=86';
-import {layoutMark,shiftLayout} from '../valley-layout.js?v=86';
-import {finaleScenery} from '../valley-finale.js?v=86';
-import {trainFramingPoints,directTrainCamera} from '../valley-train-camera.js?v=86';
-import {makeTrain,stepTrain} from '../valley-train.js?v=86';
+import {batch,prepareScenery,hiddenScenery,blocksScenery,sceneryVisible,lookAt,perspective,mul,part,markScenery,scenerySnapshot} from '../valley-engine.js?v=87';
+import {buildWorld,tree,cottage} from '../valley-art.js?v=87';
+import {swayWind,prepareWind} from '../valley-polish.js?v=87';
+import {layoutMark,shiftLayout} from '../valley-layout.js?v=87';
+import {finaleScenery} from '../valley-finale.js?v=87';
+import {trainFramingPoints,directTrainCamera} from '../valley-train-camera.js?v=87';
+import {makeTrain,stepTrain} from '../valley-train.js?v=87';
 const world=buildWorld(),groups=prepareScenery(world.b),trees=groups.filter(g=>g.kind==='tree'),wind=prepareWind(world.b);
 assert(trees.length>150);
 for(const item of wind){assert(Math.abs(item.m[12]-item.wind.x)<.0001);assert(Math.abs(item.m[14]-item.wind.z)<.0001);}

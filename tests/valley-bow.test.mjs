@@ -1,9 +1,9 @@
-import {BOW_HOUSE} from '../valley-layout.js?v=86';
+import {BOW_HOUSE} from '../valley-layout.js?v=87';
 import assert from 'node:assert/strict';
-import {batch,transform} from '../valley-engine.js?v=86';
-import {bowModel,bowWingPose} from '../valley-animals.js?v=86';
-import {bowFlights,bowHouseFlight,drawBow} from '../valley-expansion.js?v=86';
-import {LOCATIONS} from '../valley-art.js?v=86';
+import {batch,transform} from '../valley-engine.js?v=87';
+import {bowModel,bowWingPose} from '../valley-animals.js?v=87';
+import {bowFlights,bowHouseFlight,drawBow} from '../valley-expansion.js?v=87';
+import {LOCATIONS} from '../valley-art.js?v=87';
 const angle=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 let total=0,glides=0,flaps=0,prev=null;
 for(let n=0;n<3600;n++){

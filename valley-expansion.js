@@ -1,13 +1,13 @@
-import {RIDING_SCALE,HORSE_SPEED} from './valley-horse.js?v=86';
-import {animalModel,bowModel} from './valley-animals.js?v=86';
-import {BOW_HOUSE,FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=86';
-import {makeBarnRoom} from './valley-farm.js?v=86';
-import {makeCloudGarden} from './wonder-story.js?v=86';
+import {RIDING_SCALE,HORSE_SPEED} from './valley-horse.js?v=87';
+import {animalModel,bowModel} from './valley-animals.js?v=87';
+import {BOW_HOUSE,FOREST_SHIFT,FOREST,BEACH,SCENIC,FARM_DZ,GARDEN_DX,PLAY_DX,TRACK_DX,TRACK_DZ,POND_DX,EXPLORATION_STOPS} from './valley-layout.js?v=87';
+import {makeBarnRoom} from './valley-farm.js?v=87';
+import {makeCloudGarden} from './wonder-story.js?v=87';
 // Original Wonder Valley expansion: themed walkable rooms, editable home, quests and transport.
-import {batch,part,group,clamp,shade} from './valley-engine.js?v=86';
-import {rect,circle,makeCollision} from './valley-physics.js?v=86';
-import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=86';
-import {makeIsland,drawIsland} from './valley-life.js?v=86';
+import {batch,part,group,clamp,shade} from './valley-engine.js?v=87';
+import {rect,circle,makeCollision} from './valley-physics.js?v=87';
+import {flower,petModel,avatar,butterflyModel,butterflyFlight} from './valley-art.js?v=87';
+import {makeIsland,drawIsland} from './valley-life.js?v=87';
 const PI=Math.PI,TAU=PI*2;
 const box=(b,c,x,y,z,a,h,d,yaw=0)=>part(b,'box',c,x,y,z,a,h,d,yaw);
 const ball=(b,c,x,y,z,a,h,d,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,yaw,pitch,roll);

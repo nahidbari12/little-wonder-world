@@ -1,0 +1,38 @@
+/* Little Wonder Bakery: spacious original touch-first countertop and tool tray. */
+.game-panel.bakery-workshop{padding:clamp(6px,1vw,16px);background:#fffaf4;overflow:auto;min-height:0}
+.bk-shell{max-width:1060px;margin:auto;display:flex;flex-direction:column;gap:8px;font-family:inherit;color:#685273}
+.bk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 5px}
+.bk-top h2{font-size:clamp(17px,2.4vw,26px);line-height:1.12;margin:0 0 3px;color:#6b507b}
+.bk-top p{font-size:clamp(12px,1.5vw,15px);font-weight:650;line-height:1.25;margin:0;color:#846f88}
+.bk-book{display:flex;gap:6px;flex:none}
+.bk-book button,.bk-deco-switch button{border:1px solid #e4d5e7;background:#fffdfa;border-radius:13px;color:#7b5b83;padding:8px 10px;font:inherit;font-size:12px;font-weight:800;min-height:40px;cursor:pointer;box-shadow:0 2px #e9dce9}
+.bk-book b{color:#9c6aab}
+.bk-steps{display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;font-size:clamp(9px,1.2vw,13px);font-weight:750;color:#ad9bb4}
+.bk-steps span{display:flex;gap:4px;align-items:center;padding:4px 8px;border-radius:15px;white-space:nowrap}
+.bk-steps i{display:grid;place-items:center;border-radius:50%;font-style:normal;width:17px;height:17px;background:#eee7ef;color:#a18ca9}
+.bk-steps .now{color:#77548e;background:#efe4f8}.bk-steps .now i{background:#9b79b8;color:#fff}
+.bk-steps .done{color:#64977b}.bk-steps .done i{background:#cde9d5;color:#4f8769}
+.bk-stage{position:relative;overflow:hidden;isolation:isolate;border:3px solid #fff;border-radius:24px;background:#f7e9e8;box-shadow:0 4px 14px #8a708330}
+.bk-stage canvas{display:block;width:100%;height:auto;aspect-ratio:900/500;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.bk-stage canvas:active{cursor:grabbing}.bk-stage canvas.bk-drop{filter:saturate(1.08)}
+.bk-meter{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:9px;align-items:center;white-space:nowrap;border:2px solid #fff;background:#fff9f5ef;padding:5px 10px;border-radius:16px;color:#775e88;font-size:12px;font-weight:850;box-shadow:0 2px 7px #84627e20;pointer-events:none}
+.bk-meter[hidden]{display:none}.bk-meter>div{width:75px;height:8px;background:#e8dfea;border-radius:8px;overflow:hidden}.bk-meter i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#b699db,#83c9ad)}
+.bk-tools{display:flex;gap:8px;align-items:center;padding:7px 10px;background:#f3e9f4;border:2px solid white;border-radius:20px;box-shadow:0 3px 8px #8f709621;min-height:85px}
+.bk-choices{display:flex;align-items:center;gap:7px;flex:1;min-width:0;overflow:auto;padding:2px;scrollbar-width:thin}
+.bk-tile{flex:0 0 auto;min-width:66px;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#fffdf8;color:#755b82;border:2px solid #e8dce9;border-radius:13px;padding:5px 7px;font-family:inherit;font-weight:800;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 2px #d9c6de;position:relative}
+.bk-tile.selected,.bk-deco-switch button.selected{border-color:#9b7fba;background:#f7ecff;color:#654883;box-shadow:0 2px #a68bbf}
+.bk-tile:active,.bk-action:active{transform:translateY(1px)}.bk-tile:disabled{opacity:.47;cursor:default}
+.bk-tile small{font-size:clamp(10px,1.15vw,12px);white-space:nowrap;line-height:1.05}.bk-tile-icon{font-size:29px;line-height:1.05}
+.bk-ingredient-art{display:none}
+.bk-swatch>span{display:block;width:32px;height:30px;border-radius:45% 45% 36% 36%;background:var(--swatch);border:2px solid #fff9;box-shadow:inset -3px -4px 7px #785c8826,0 2px 2px #9a799326}
+.bk-action{flex:none;min-height:52px;padding:10px 17px;border:2px solid #fff;border-radius:16px;color:#fff;background:linear-gradient(#ad91ce,#8e70b2);box-shadow:0 4px #775997;font-family:inherit;font-size:clamp(12px,1.6vw,16px);font-weight:900;cursor:pointer;white-space:nowrap}
+.bk-action:disabled{opacity:.5;cursor:default;box-shadow:none}.bk-note{font-size:13px;color:#866e8d;font-weight:800;padding:7px}
+.bk-deco-switch{display:flex;gap:4px;flex:none;align-items:center}.bk-deco-switch button{font-size:11px;min-height:39px;padding:6px 7px}
+.bk-deco-row{display:flex;align-items:center;gap:6px;overflow:auto;padding:2px 1px;scrollbar-width:thin}
+.bk-ghost{position:fixed!important;transform:translate(-50%,-50%);pointer-events:none;z-index:9999;opacity:.86;background:#fff9f5;border:2px solid #fff;border-radius:17px;padding:10px;display:flex;flex-direction:column;align-items:center}
+.bk-ghost small{font-size:12px;color:#755b82;font-weight:800}.bk-recipe-book{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;margin:10px 0;max-height:200px;overflow:auto}
+@media (orientation:landscape) and (max-height:700px){.bk-shell{gap:4px;max-width:min(100%,calc((100dvh - 173px)*1.8 + 190px))}.bk-stage canvas{max-height:calc(100dvh - 207px);object-fit:contain;width:100%;height:auto;aspect-ratio:900/500}.bk-stage{background:#fae9e5;display:flex;justify-content:center}.bk-top p{font-size:11px}.bk-steps span{padding:2px 5px}.bk-tools{min-height:66px;padding:3px 7px}.bk-tile{min-height:50px;min-width:58px;padding:3px 6px}.bk-tile-icon{font-size:24px}.bk-action{min-height:45px;padding:8px 12px}}
+@media (max-width:650px) and (orientation:portrait){.bk-top{align-items:flex-start}.bk-book button{font-size:10px;padding:6px}.bk-steps span{padding:3px;font-size:9px}.bk-steps i{width:14px;height:14px}.bk-tools{flex-direction:column;align-items:stretch;padding:8px}.bk-choices{flex:auto;overflow-x:auto;min-height:66px}.bk-action{width:100%;min-height:48px}.bk-deco-switch{flex-direction:column;gap:3px}.bk-deco-switch button{min-height:28px;padding:4px}.bk-stage{border-radius:17px}.bk-meter{font-size:10px;bottom:5px}}
+@media (orientation:landscape) and (max-height:700px){.bk-stage canvas{width:min(100%,calc((100dvh - 207px)*1.8));height:auto;max-height:none;object-fit:fill}}
+.bk-ingredient-art{display:block;width:37px;height:37px;background:url('assets/bakery-ingredients.webp') var(--ix) var(--iy)/300% 200% no-repeat}
+.bk-ingredient-art+.bk-tile-icon{display:none}
