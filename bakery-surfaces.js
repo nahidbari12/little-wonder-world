@@ -3,12 +3,12 @@ const ellipse=(x,y,rx,ry)=>({x,y,rx,ry});
 export function toppingZones(type,frosted=false){
  switch(type){
  case 0:return frosted?[ellipse(0,-106,63,60)]:[ellipse(0,-66,76,40)];
- case 1:return [ellipse(0,-12,82,62)];
+ case 1:return [ellipse(0,-12,72,54)];
  case 2:return [ellipse(0,-12,78,55)];
  case 3:return [ellipse(0,-125,54,23),ellipse(-66,-26,22,15),ellipse(66,-26,22,15)];
- case 4:return [ellipse(0,-86,76,23)];
- case 5:return [ellipse(-4,-88,62,49)];
- case 6:return [ellipse(2,-78,79,35)];
+ case 4:return [ellipse(0,-86,68,20)];
+ case 5:return [ellipse(-4,-88,51,40)];
+ case 6:return [ellipse(2,-78,67,28)];
  case 7:return [ellipse(0,-71,77,37)];
  default:return [];
  }

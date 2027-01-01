@@ -82,3 +82,5 @@ body.bakery-active .game-header{display:none!important}
 .bk-shell[data-stage=decorate] .bk-deco-row .bk-tile small{font-size:9px;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .bk-shell[data-stage=decorate] .bk-topping-art{width:25px;height:25px}
 .bk-shell[data-stage=decorate] .bk-stage{bottom:96px}
+.bk-shell[data-stage=decorate] .bk-topping-art{width:31px;height:31px}
+.bk-shell[data-stage=decorate] .bk-deco-row .bk-tile{gap:1px}
