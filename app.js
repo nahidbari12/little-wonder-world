@@ -1,13 +1,13 @@
-import {RACE_STORY_KEY} from './rainbow-quest.js?v=87';
-import {createMusicPlayer,createBufferedMusic,installMusicGestures} from './music-player.js?v=87';
-import {newCompetition,advanceCompetition,raceRank,RACE_LAP,RACE_LENGTH} from './valley-race.js?v=87';
+import {RACE_STORY_KEY} from './rainbow-quest.js?v=89';
+import {createMusicPlayer,createBufferedMusic,installMusicGestures} from './music-player.js?v=89';
+import {newCompetition,advanceCompetition,raceRank,RACE_LAP,RACE_LENGTH} from './valley-race.js?v=89';
 import {AVATAR_KEY,BOY_KEY,BOY_CHOICES,normalizeBoy,selectedAvatar} from './avatar-style.js?v=37';
-import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=87';
-import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=87';
+import {batch as avatarBatch,part as avatarPart,createRenderer as createAvatarRenderer} from './valley-engine.js?v=89';
+import {avatar as drawAvatar,CLOTHES as BOY_COLORS,HAIRS as BOY_HAIRS,SKINS as BOY_SKINS,SHOES as BOY_SHOES} from './valley-art.js?v=89';
 import {installInteractionGuard} from './interaction-guard.js?v=36';
 import {tankPosition,tankHome,AQUARIUM_SCALE} from './aquarium-layout.js?v=35';
-import {mountBakery} from './bakery-studio.js?v=87';
-import {mountValley} from './valley.js?v=87';
+import {mountBakery} from './bakery-studio.js?v=89';
+import {mountValley} from './valley.js?v=89';
 import {gestureMotion,GESTURE_DURATION,createBodyMesh,smooth as motionEase} from './dress-motion.js?v=20';
 import {DT,levelFor,createState,step,cutRope,targetAt,solve,starsFor} from './dragon-physics.js?v=9';
 const app=document.querySelector('#app');
@@ -831,7 +831,7 @@ function race(p){
 function atlasIcon(name,slot,cls='treat-thumb'){return '<span aria-hidden="true" class="'+cls+'" style="background-image:url(assets/'+name+'.webp);background-position:'+((slot%3)*50)+'% '+(Math.floor(slot/3)*100)+'%"></span>'}
 function drawAtlas(c,art,slot,x,y,w,h=w){if(!artReady(art))return false;const sw=art.naturalWidth/3,sh=art.naturalHeight/2;c.drawImage(art,slot%3*sw,Math.floor(slot/3)*sh,sw,sh,x-w/2,y-h/2,w,h);return true}
 function bakery(p){
- cleanup=mountBakery(p,{get,put,reward,sound,speak,studioArt,artReady,studioPainter,drawAtlas,paintBackdrop});
+ cleanup=mountBakery(p,{get,put,reward,sound,speak,studioArt,artReady,studioPainter,drawAtlas,paintBackdrop,exit:()=>returnToValley?open('valley'):home()});
 }
 function ocean(p){
  const species=['Baby turtle','Sunshine fish','Little octopus','Pink axolotl','Seahorse','Starfish','Little dolphin','Jellybean jellyfish','Baby shark','Coral crab','Puffy pufferfish','Magic narwhal'];

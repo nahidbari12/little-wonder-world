@@ -1,29 +1,38 @@
-import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,LINER_COLORS,FROST_COLORS,FROST_NAMES,TOPPINGS,freshBake,bakeStep,restoreBake} from './bakery-flow.js?v=87';
+import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,LINER_COLORS,FROST_COLORS,FROST_NAMES,TOPPINGS,freshBake,bakeStep,restoreBake} from './bakery-flow.js?v=89';
 const W=900,H=500,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
-const labels={choose:'Choose a treat',add:'Add the ingredients',mix:'Mix the batter',prepare:'Pick two cupcake liners',pour:'Fill each mold',load:'Put the tray in the oven',oven:'Close the oven and bake',baking:'Watch your treats rise',ready:'Take out your treats',decorate:'Decorate your treats',feed:'Share with Princess Pippa',served:'Wonderful baking!'};
-const instructions={choose:'Choose what you would like to bake.',add:'Tap or drag each ingredient into the bowl.',mix:'Swirl your finger around the bowl to stir.',prepare:'Choose a liner color, then tap each empty mold.',pour:'Drag the spoon from the bowl to a mold, or tap a mold.',load:'Drag the full tray into the open oven.',oven:'Tap the oven door to begin baking.',baking:'Watch the batter turn golden.',ready:'Open the oven and take out the tray.',decorate:'Choose frosting or toppings, then decorate either treat.',feed:'Drag a treat to Pippa or tap Give a bite.',served:'Pippa loved your treats. They are saved in your recipe book!'};
+const labels={choose:'Choose a treat',add:'Add the ingredients',mix:'Mix the batter',prepare:'Pick two cupcake liners',pour:'Fill each mold',load:'Put the tray in the oven',oven:'Close the oven and bake',baking:'Watch your treats rise',ready:'Take out your treats',decorate:'Decorate your treats',feed:'Share with Princess Pippa',served:'Wonderful baking!',flip:'Flip the pancakes',freeze:'Chill the ice cream',scoopIce:'Scoop into the cones',assemble:'Stack your cake'};
+const instructions={choose:'Choose what you would like to bake.',add:'Tap or drag each ingredient into the bowl.',mix:'Swirl your finger around the bowl to stir.',prepare:'Choose a liner color, then tap each empty mold.',pour:'Drag the spoon from the bowl to a mold, or tap a mold.',load:'Drag the full tray into the open oven.',oven:'Tap the oven door to begin baking.',baking:'Watch the batter turn golden.',ready:'Open the oven and take out the tray.',decorate:'Choose frosting or toppings, then decorate either treat.',feed:'Drag a treat to Pippa or tap Give a bite.',served:'Pippa loved your treats. They are saved in your recipe book!',flip:'Tap or swipe up on each pancake to flip it.',freeze:'Tap the ice cream tub to freeze your mixture.',scoopIce:'Drag the scoop to each cone, or tap a cone.',assemble:'Drag the small cake tier onto the larger cake.'};
 const steps=['Recipe','Ingredients','Mix','Tray','Oven','Decorate','Share'];
-const stepIndex={choose:0,add:1,mix:2,prepare:3,pour:3,load:4,oven:4,baking:4,ready:4,decorate:5,feed:6,served:6};
+const stepIndex={choose:0,add:1,mix:2,prepare:3,pour:3,load:4,oven:4,baking:4,ready:4,decorate:5,feed:6,served:6,flip:4,freeze:4,scoopIce:4,assemble:4};
 export function mountBakery(p,services){
- const {get,put,reward,sound,speak,studioArt,artReady,studioPainter,drawAtlas,paintBackdrop}=services;
- const scene=studioArt('bakery-scene'),ingredients=studioArt('bakery-ingredients'),fairy=studioArt('bakery-fairy');
- let s=freshBake(),alive=true,raf=0,last=performance.now(),angle=0,stirTravel=0,selectedLiner=0,frostColor=0,style='swirl',tool=-1,active=0,drag=null,pending=null,parts=[],recipeModal=null,ghost=null,tipUntil=0;
+ const {get,put,reward,sound,speak,studioArt,artReady,studioPainter,drawAtlas,paintBackdrop,exit=()=>{}}=services;
+ const scene=studioArt('bakery-scene'),ingredients=studioArt('bakery-ingredients'),fairy=studioArt('bakery-fairy'),art=studioArt('bakery-workshop-atlas'),desserts=studioArt('bakery-desserts-atlas'),pastries=studioArt('bakery-sprites'),tintCache=new Map();
+ let s=freshBake(),alive=true,raf=0,last=performance.now(),angle=0,stirTravel=0,selectedLiner=0,frostColor=0,style='swirl',tool=-1,active=0,drag=null,pending=null,parts=[],recipeModal=null,ghost=null,tipUntil=0,auto=null,view={scale:1,x:0,y:0,w:W,h:H},orientationLocked=false;
  let served=Number(get('bakery-served',0))||0,book=get('bakery-recipes',[]);if(!Array.isArray(book))book=[];
- p.classList.add('bakery-workshop');
- p.innerHTML='<div class="bk-shell"><div class="bk-top"><div><h2 id="bkTitle"></h2><p id="bkHint" role="status" aria-live="polite"></p></div><div class="bk-book"><button id="bkBook" type="button">📖 My treats <b id="bkServed"></b></button><button id="bkNew" type="button" aria-label="Start a new recipe">↺</button></div></div><div id="bkSteps" class="bk-steps" aria-label="Recipe progress"></div><div class="bk-stage"><canvas width="900" height="500" aria-label="Interactive bakery worktop"></canvas><div id="bkMeter" class="bk-meter" hidden><div><i></i></div><span></span></div></div><div class="bk-tools"><div id="bkChoices" class="bk-choices"></div><button type="button" id="bkAction" class="bk-action"></button></div></div>';
+ p.classList.add('bakery-workshop');document.body.classList.add('bakery-active');
+ try{const lock=screen.orientation?.lock?.('landscape');lock?.then(()=>{if(alive)orientationLocked=true;else screen.orientation?.unlock?.()}).catch(()=>{})}catch{}
+ p.innerHTML='<div class="bk-shell"><div class="bk-top"><button id="bkBack" class="bk-circle" aria-label="Leave bakery">‹</button><div class="bk-heading"><h2 id="bkTitle"></h2><p id="bkHint" role="status" aria-live="polite"></p></div><div class="bk-book"><button id="bkBook" type="button">📖 <b id="bkServed"></b></button><button id="bkNew" type="button" aria-label="Start a new recipe" class="bk-circle">↺</button></div></div><div id="bkSteps" class="bk-steps" aria-label="Recipe progress"></div><div class="bk-stage"><canvas width="900" height="500" aria-label="Interactive bakery worktop"></canvas><div id="bkMeter" class="bk-meter" hidden><div><i></i></div><span></span></div></div><div class="bk-tools"><div id="bkChoices" class="bk-choices"></div><button type="button" id="bkAction" class="bk-action"></button></div></div>';
  const $=id=>p.querySelector('#'+id),cv=p.querySelector('canvas'),{c,gradient,ellipse,rounded,shape,line,star,text}=studioPainter(cv);
  const stage=()=>s.stage,required=()=>RECIPES[s.type].ingredients;
+ const shell=p.querySelector('.bk-shell');
+ $('bkBack').onclick=exit;
+ function nextSoon(event,delay=430){auto={event,from:stage(),at:performance.now()+delay}}
+ function chooseRecipe(i){go('choose',i);go('start');sound('pop')}
+ function tryAuto(){if(auto&&stage()===auto.from&&!pending&&performance.now()>=auto.at){const a=auto;auto=null;go(a.event)}else if(auto&&stage()!==auto.from)auto=null}
+
+ const instruction=()=>s.type===5&&stage()==='pour'?'Spoon the creamy mixture into both tubs.':s.type===5&&stage()==='baking'?'Watch the ice cream chill!':s.type===5&&stage()==='ready'?'Tap the chilled tub to take it out.':s.type===4&&stage()==='pour'?'Spoon batter into both pans.':instructions[stage()];
  const hint=x=>{$('bkHint').textContent=x;tipUntil=performance.now()+2600};
- const go=(event,value)=>{const old=s.stage,n=bakeStep(s,event,value);if(n===s)return false;s=n;if(old!==s.stage){drag=null;hint(instructions[s.stage]);if(s.stage==='ready'){sound('bake');burst(465,230,18);speak('Ding! Your treats are ready.')}if(s.stage==='mix')speak('Let’s stir the batter!');if(s.stage==='feed')speak('May I try your delicious treats?')}render();return true};
+ const go=(event,value)=>{const old=s.stage,n=bakeStep(s,event,value);if(n===s)return false;s=n;if(old!==s.stage){auto=null;drag=null;hint(instruction());if(s.stage==='ready'){sound('bake');burst(465,230,18);speak(s.type===5?'Your ice cream is chilled!':'Ding! Your treats are ready.')}if(s.stage==='mix')speak('Let’s stir the batter!');if(s.stage==='feed')speak('May I try your delicious treats?')}render();return true};
  function tile(label,icon,attr,sel=false,disabled=false,extra=''){return '<button type="button" class="bk-tile'+(sel?' selected':'')+'" '+attr+(disabled?' disabled':'')+'>'+extra+'<span class="bk-tile-icon">'+icon+'</span><small>'+label+'</small></button>'}
  function colorTile(color,label,attr,sel){return '<button type="button" class="bk-tile bk-swatch'+(sel?' selected':'')+'" '+attr+' aria-label="'+label+'"><span style="--swatch:'+color+'"></span><small>'+label+'</small></button>'}
  function render(){
-  $('bkTitle').textContent=labels[stage()];$('bkServed').textContent=served;
-  $('bkSteps').innerHTML=steps.map((v,i)=>'<span class="'+(i===stepIndex[stage()]?'now':i<stepIndex[stage()]?'done':'')+'"><i>'+(i<stepIndex[stage()]?'✓':i+1)+'</i>'+v+'</span>').join('');
+  if(shell)shell.dataset.stage=stage();
+  $('bkTitle').textContent=s.type===5&&stage()==='baking'?'Chilling the ice cream':s.type===5&&stage()==='ready'?'Your ice cream is ready!':s.type===5&&stage()==='pour'?'Fill the ice cream tubs':s.type===4&&stage()==='pour'?'Fill the pans':labels[stage()];$('bkServed').textContent=served;
+  $('bkSteps').innerHTML=steps.map((v,i)=>'<i aria-label="'+v+'" class="'+(i===stepIndex[stage()]?'now':i<stepIndex[stage()]?'done':'')+'"></i>').join('');
   let html='',action='',disabled=!!pending;
   switch(stage()){
-   case 'choose':html=RECIPES.map((q,i)=>tile(q.name,['🧁','🍪','🍩'][i],'data-recipe="'+i+'"',s.type===i)).join('');action='Start baking ›';break;
-   case 'add':html=required().map(i=>tile(INGREDIENTS[i].name,s.added.includes(i)?'✓':INGREDIENTS[i].icon,'data-ingredient="'+i+'"',false,s.added.includes(i)||!!pending,(artReady(ingredients)&&!s.added.includes(i)?'<span class="bk-ingredient-art" style="--ix:'+((i%3)*50)+'%;--iy:'+((i/3|0)*100)+'%"></span>':''))).join('');action='Mix batter ›';disabled||=s.added.length!==required().length;break;
+   case 'choose':html=RECIPES.map((q,i)=>tile(q.name,q.icon,'data-recipe="'+i+'"',s.type===i)).join('');action='Start baking ›';break;
+   case 'add':html=required().map(i=>tile(INGREDIENTS[i].name,s.added.includes(i)?'✓':INGREDIENTS[i].icon,'data-ingredient="'+i+'"',false,s.added.includes(i)||!!pending,(i<6&&artReady(ingredients)&&!s.added.includes(i)?'<span class="bk-ingredient-art" style="--ix:'+((i%3)*50)+'%;--iy:'+((i/3|0)*100)+'%"></span>':''))).join('');action='Mix batter ›';disabled||=s.added.length!==required().length;break;
    case 'mix':html=tile('Stir','🥄','data-stir')+'<span class="bk-note">Make it nice and smooth!</span>';action='Batter ready ›';disabled||=s.mix<MIX_TARGET;break;
    case 'prepare':html=LINER_COLORS.map((q,i)=>colorTile(q,['Rose','Lavender','Mint','Honey','Sky','Lilac'][i],'data-liner="'+i+'"',selectedLiner===i)).join('');action='Fill molds ›';disabled||=s.liners.some(v=>v<0);break;
    case 'pour':html=tile('Scoop batter','🥄','data-fill')+'<span class="bk-note">'+s.filled.filter(Boolean).length+' of 2 molds filled</span>';action='Ready for oven ›';disabled||=s.filled.some(v=>!v);break;
@@ -31,20 +40,24 @@ export function mountBakery(p,services){
    case 'oven':html=tile('Start oven','⌛','data-oven')+'<span class="bk-note">The tray is safely inside.</span>';action='Close & bake';break;
    case 'baking':html='<span class="bk-note">Your treats are rising!</span>';action='Baking…';disabled=true;break;
    case 'ready':html=tile('Take out tray','🧤','data-out')+'<span class="bk-note">Ding! They are golden and ready.</span>';action='Take out tray ›';break;
-   case 'decorate':html='<div class="bk-deco-switch"><button data-mode="frost" class="'+(tool<0?'selected':'')+'">Frosting</button><button data-mode="top" class="'+(tool>=0?'selected':'')+'">Toppings</button><button data-undo>↶ Undo</button></div><div class="bk-deco-row">'+(tool<0?FROST_COLORS.map((q,i)=>colorTile(q,FROST_NAMES[i],'data-frost="'+i+'"',i===frostColor)).join('')+tile(style==='swirl'?'Swirl':'Glaze',style==='swirl'?'🌀':'💧','data-style'):TOPPINGS.map(([i,n],j)=>tile(n,i,'data-top="'+j+'"',tool===j)).join(''))+'</div>';action='Share with Pippa ›';break;
+   case 'freeze':case 'flip':case 'assemble':case 'scoopIce':break;
+   case 'decorate':html='<div class="bk-deco-switch"><button data-mode="frost" class="'+(tool<0?'selected':'')+'">Frosting</button><button data-mode="top" class="'+(tool>=0?'selected':'')+'">Toppings</button><button data-undo>↶ Undo</button></div><div class="bk-deco-row">'+(tool<0?FROST_COLORS.map((q,i)=>colorTile(q,FROST_NAMES[i],'data-frost="'+i+'"',i===frostColor)).join('')+tile(style==='swirl'?'Swirl':'Glaze',style==='swirl'?'🌀':'💧','data-style'):TOPPINGS.map(([i,n],j)=>tile(n,i,'data-top="'+j+'"',tool===j)).join(''))+'</div>';action='✓ Share';break;
    case 'feed':html=tile('Give a bite','💗','data-bite')+'<span class="bk-note">'+s.bites+' of '+BITES+' bites</span>';action='Give a bite';break;
    case 'served':html='<span class="bk-note">⭐ Your recipe is saved!</span>';action='Bake another ›';break;
   }
   $('bkChoices').innerHTML=html;$('bkAction').textContent=action;$('bkAction').disabled=disabled;updateMeter(performance.now());
-  p.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>{go('choose',+b.dataset.recipe);sound('pop')});
+  p.querySelectorAll('[data-recipe]').forEach(b=>b.onclick=()=>chooseRecipe(+b.dataset.recipe));
   p.querySelectorAll('[data-ingredient]').forEach(bindIngredient);
-  p.querySelectorAll('[data-liner]').forEach(b=>b.onclick=()=>{selectedLiner=+b.dataset.liner;render();hint('Tap an empty mold to place your liner.');sound('pop')});
+  p.querySelectorAll('[data-liner]').forEach(b=>bindTool(b,()=>{selectedLiner=+b.dataset.liner},q=>placeLiner(q),()=>{selectedLiner=+b.dataset.liner;render();hint('Tap an empty mold to place your liner.');sound('pop')}));
   p.querySelectorAll('[data-frost]').forEach(b=>bindTool(b,()=>{frostColor=+b.dataset.frost;tool=-1},q=>decorate(q)));
   p.querySelectorAll('[data-top]').forEach(b=>bindTool(b,()=>{tool=+b.dataset.top},q=>decorate(q)));
   p.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{tool=b.dataset.mode==='frost'?-1:0;render()});
   for(const [key,fn] of Object.entries({stir,fill:()=>fill(s.filled.findIndex(v=>!v)),load:()=>load(),oven:()=>startOven(),out:()=>takeOut(),bite:()=>bite(),style:()=>{style=style==='swirl'?'glaze':'swirl';render()},undo:()=>{go('undo',active);sound('pop')}})){const b=p.querySelector('[data-'+key+']');if(b)b.onclick=fn}
  }
- function point(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+ function portrait(){return !!globalThis.matchMedia?.('(orientation: portrait)').matches}
+ function point(e){const r=cv.getBoundingClientRect(),rotated=portrait();const px=rotated?(e.clientY-r.top)*view.w/r.height:(e.clientX-r.left)*view.w/r.width,py=rotated?(r.right-e.clientX)*view.h/r.width:(e.clientY-r.top)*view.h/r.height;return{x:(px-view.x)/view.scale,y:(py-view.y)/view.scale}}
+ function fit(){const w=cv.clientWidth||W,h=cv.clientHeight||H,dpr=Math.min(globalThis.devicePixelRatio||1,1.75,Math.sqrt(1450000/(w*h)));const ww=Math.max(1,Math.round(w*dpr)),hh=Math.max(1,Math.round(h*dpr));if(cv.width!==ww||cv.height!==hh){cv.width=ww;cv.height=hh}const scale=Math.min(ww/W,hh/H);view={w:ww,h:hh,scale,x:(ww-W*scale)/2,y:(hh-H*scale)/2}}
+
  function clearGhost(){ghost?.remove();ghost=null;cv.classList.remove('bk-drop')}
  function bindTool(b,select,drop,click){
   let start=null,moving=false;b.onclick=()=>{if(!moving){if(click)click();else{select();render();sound('pop')}}moving=false};
@@ -57,74 +70,144 @@ export function mountBakery(p,services){
  // Motion is serialized so ingredients and tray contents cannot be counted twice.
  function animate(kind,value,duration,onDone){if(pending)return false;pending={kind,value,start:performance.now(),duration,onDone};render();return true}
  function finishAnimation(t){if(pending&&t-pending.start>=pending.duration){const a=pending;pending=null;a.onDone();render()}}
- function add(i){if(stage()!=='add'||s.added.includes(i)||pending)return;animate('ingredient',i,i===1?1100:900,()=>{go('add',i);sound('pop');burst(450,290,7);hint(s.added.length===required().length?'All ingredients are in! Time to stir.':INGREDIENTS[i].name+' added!');speak(INGREDIENTS[i].name)})}
- function stir(){if(stage()!=='mix'||s.mix>=MIX_TARGET)return;angle+=.8;go('stir');sound('bubble');if(s.mix===MIX_TARGET){hint('Perfect! Smooth and creamy.');burst(450,300,14)}}
- function fill(i){if(stage()!=='pour'||i<0||s.filled[i]||pending)return;animate('scoop',i,770,()=>{go('fill',i);sound('bubble');burst(595+i*150,338,5)})}
+ function add(i){if(stage()!=='add'||s.added.includes(i)||pending)return;animate('ingredient',i,i===1?1100:900,()=>{go('add',i);sound('pop');burst(450,290,7);hint(s.added.length===required().length?'All ingredients are in! Time to stir.':INGREDIENTS[i].name+' added!');speak(INGREDIENTS[i].name);if(s.added.length===required().length)nextSoon('mixStart',650)})}
+ function stir(){if(stage()!=='mix'||s.mix>=MIX_TARGET)return;angle+=.8;go('stir');sound('bubble');if(s.mix===MIX_TARGET){hint('Perfect! Smooth and creamy.');burst(450,300,14);nextSoon('mixDone',650)}}
+ function fill(i){if(stage()!=='pour'||i<0||s.filled[i]||pending)return;animate('scoop',i,770,()=>{go('fill',i);sound('bubble');burst(595+i*150,338,5);if(s.filled.every(Boolean))nextSoon('pourDone',570)})}
  function load(){if(stage()!=='load'||pending)return;animate('load',0,750,()=>{go('load');sound('pop')})}
  function startOven(){if(stage()!=='oven'||pending)return;animate('door',0,480,()=>{go('bake',performance.now());sound('bake')})}
  function takeOut(){if(stage()!=='ready'||pending)return;animate('out',0,820,()=>{go('takeOut');sound('pop');burst(450,260,15)})}
  function bite(){if(stage()!=='feed'||pending)return;animate('bite',s.bites,950,()=>{go('bite');sound('pop');burst(450,180,14);if(stage()==='served'){served++;put('bakery-served',served);book=[{type:s.type,liners:s.liners,treats:s.treats,id:Date.now()},...book].slice(0,20);put('bakery-recipes',book);reward(1);speak('Yummy! Thank you, little baker!')}})}
- function decorate(q){if(stage()!=='decorate'||pending)return;const i=q.x<450?0:1,x=(q.x-(i?650:250))/.95,y=(q.y-330)/.95;if(!hitTreat(s.type,x,y))return;active=i;
+ function decorate(q){if(stage()!=='decorate'||pending)return;const i=s.type===3?0:q.x<450?0:1,x=(q.x-(s.type===3?450:i?650:250))/.95,y=(q.y-330)/.95;if(!hitTreat(s.type,x,y))return;active=i;
   if(tool<0){const color=frostColor,kind=style;animate('frost',{slot:i,color,style:kind},600,()=>{if(go('frost',{slot:i,color,style:kind})){sound('sprinkle');burst(q.x,q.y,8)}})}
   else{const hit=go('top',{slot:i,tool,x,y,color:Math.floor(Math.random()*6),r:Math.random()*TAU});if(hit){sound('sprinkle');burst(q.x,q.y,3)}}
  }
- function hitTreat(type,x,y){if(type===0)return Math.abs(x)<115&&y>-198&&y<65;const d=Math.hypot(x,y+12);return d<126&&(type!==2||d>42)}
+ function hitTreat(type,x,y){if(type===0||type===3||type===5)return Math.abs(x)<115&&y>-198&&y<92;if(type>=4)return Math.abs(x)<124&&y>-125&&y<95;const d=Math.hypot(x,y+12);return d<126&&(type!==2||d>42)}
  function slotAt(q){return q.x<670?0:1}
- function restart(){pending=null;drag=null;clearGhost();s=freshBake();active=0;tool=-1;angle=stirTravel=0;parts=[];hint(instructions.choose);render()}
+ function placeLiner(q){if(stage()!=='prepare'||q.x<240||q.x>660||q.y<160||q.y>445)return;go('liner',{slot:q.x<450?0:1,color:selectedLiner});sound('pop');if(s.liners.every(v=>v>=0))nextSoon('linersDone',550)}
+
+ function restart(){auto=null;pending=null;drag=null;clearGhost();s=freshBake();active=0;tool=-1;angle=stirTravel=0;parts=[];hint(instructions.choose);render()}
  $('bkNew').onclick=restart;
  $('bkAction').onclick=()=>{if(pending)return;switch(stage()){
  case 'choose':go('start');break;case 'add':go('mixStart');break;case 'mix':go('mixDone');break;case 'prepare':go('linersDone');break;case 'pour':go('pourDone');break;case 'load':load();break;case 'oven':startOven();break;case 'ready':takeOut();break;case 'decorate':go('offer');break;case 'feed':bite();break;case 'served':restart();break}};
- $('bkBook').onclick=()=>{if(recipeModal)return;const m=recipeModal=document.createElement('div');m.className='modal';m.innerHTML='<div class="modal-card"><h2>My treats</h2><p>'+(book.length?'Choose a batch to decorate again.':'Your baked treats will appear here.')+'</p><div class="bk-recipe-book">'+book.map((r,i)=>'<button class="bk-tile" data-saved="'+i+'"><span class="bk-tile-icon">'+(['🧁','🍪','🍩'][r.type]||'🧁')+'</span><small>'+(RECIPES[r.type]?.name||'Treats')+'</small></button>').join('')+'</div><button class="primary" data-close>Done</button></div>';document.body.append(m);m.querySelector('[data-close]').onclick=()=>{m.remove();recipeModal=null};m.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{pending=null;drag=null;s=restoreBake(book[+b.dataset.saved]);tool=-1;hint(instructions.decorate);m.remove();recipeModal=null;render()})};
+ $('bkBook').onclick=()=>{if(recipeModal)return;const m=recipeModal=document.createElement('div');m.className='modal bk-dialog';m.innerHTML='<div class="modal-card"><h2>My treats</h2><p>'+(book.length?'Choose a batch to decorate again.':'Your baked treats will appear here.')+'</p><div class="bk-recipe-book">'+book.map((r,i)=>'<button class="bk-tile" data-saved="'+i+'"><span class="bk-tile-icon">'+(RECIPES[r.type]?.icon||'🧁')+'</span><small>'+(RECIPES[r.type]?.name||'Treats')+'</small></button>').join('')+'</div><button class="primary" data-close>Done</button></div>';p.append(m);m.querySelector('[data-close]').onclick=()=>{m.remove();recipeModal=null};m.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{pending=null;drag=null;s=restoreBake(book[+b.dataset.saved]);tool=-1;hint(instructions.decorate);m.remove();recipeModal=null;render()})};
  function updateMeter(t){let value=0,label='';switch(stage()){case 'add':value=s.added.length/required().length;label=s.added.length+' / '+required().length+' added';break;case 'mix':value=s.mix/MIX_TARGET;label='Batter '+Math.round(value*100)+'%';break;case 'prepare':value=s.liners.filter(v=>v>=0).length/2;label=s.liners.filter(v=>v>=0).length+' / 2 liners';break;case 'pour':value=s.filled.filter(Boolean).length/2;label=s.filled.filter(Boolean).length+' / 2 filled';break;case 'baking':value=clamp((t-s.bakeAt)/BAKE_MS);label=Math.max(1,Math.ceil((BAKE_MS-(t-s.bakeAt))/1000))+' seconds';break;case 'feed':value=s.bites/BITES;label=s.bites+' / '+BITES+' bites';break}const m=$('bkMeter');m.hidden=!label;m.querySelector('i').style.width=(value*100)+'%';m.querySelector('span').textContent=label}
  cv.onpointerdown=e=>{if(pending)return;const q=point(e);cv.setPointerCapture(e.pointerId);drag={start:q,last:q,kind:stage(),angle:Math.atan2(q.y-305,q.x-450),travel:0};if(stage()==='decorate')decorate(q);if(stage()==='mix'&&Math.hypot((q.x-450)/210,(q.y-305)/150)<1.2)stir()};
  cv.onpointermove=e=>{if(!drag||pending)return;const q=point(e),d=Math.hypot(q.x-drag.last.x,q.y-drag.last.y);if(stage()==='mix'&&Math.hypot((q.x-450)/205,(q.y-305)/145)<1.2){let a=Math.atan2(q.y-305,q.x-450),delta=Math.atan2(Math.sin(a-drag.angle),Math.cos(a-drag.angle));angle+=delta;drag.angle=a;stirTravel+=Math.abs(delta)*.8+d/220;if(stirTravel>.70){stirTravel=0;stir()}}else if(stage()==='decorate'&&tool>=0&&d>26)decorate(q);if(d>7)drag.last=q};
  cv.onpointerup=e=>{if(!drag)return;const q=point(e),a=drag;drag=null;if(pending)return;switch(stage()){
- case 'prepare':if(q.x>255&&q.x<645&&q.y>170&&q.y<420){go('liner',{slot:q.x<450?0:1,color:selectedLiner});sound('pop')}break;
+ case 'choose':if(q.y>66&&q.y<480&&q.x>30&&q.x<870){const i=Math.floor((q.x-30)/210)+(q.y>=275?4:0);if(RECIPES[i])chooseRecipe(i)}break;
+ case 'prepare':placeLiner(q);break;
  case 'pour':if(q.x>490&&q.x<850&&q.y>190&&q.y<465)fill(slotAt(q));break;
  case 'load':if(q.x>470&&q.y>105&&q.y<440||Math.hypot(q.x-a.start.x,q.y-a.start.y)<18&&q.x<440)load();break;
  case 'oven':if(q.x>230&&q.x<660&&q.y>95&&q.y<440)startOven();break;
+ case 'flip':if(q.y>150&&q.y<470){const i=(a.start.x<450?0:1);if(!s.flipped[i])animate('flip',i,700,()=>{go('flip',i);sound('pop');burst(i?650:250,250,12)})}break;
+ case 'freeze':if(q.y>100&&q.y<460){go('freeze',performance.now());sound('pop')}break;
+ case 'scoopIce':if(q.x>450&&q.y>125&&q.y<465){const i=q.x<665?0:1;if(!s.scooped[i])animate('ice',i,740,()=>{go('scoopIce',i);sound('pop')})}break;
+ case 'assemble':if(q.x>420||Math.hypot(q.x-a.start.x,q.y-a.start.y)<20){animate('stack',0,750,()=>{go('assemble');sound('pop');burst(450,200,16)})}break;
  case 'ready':if(q.x>230&&q.x<660&&q.y>95&&q.y<440)takeOut();break;
- case 'feed':if(q.x>290&&q.x<610&&q.y>40&&q.y<365)bite();break;
+ case 'feed':if(q.x>270&&q.x<630&&q.y>40&&q.y<465)bite();break;case 'served':restart();break;
  }};
  cv.onpointercancel=()=>{drag=null};
  function burst(x,y,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*130,vy:-25-Math.random()*97,age:0,life:.55+Math.random()*.45,color:FROST_COLORS[i%6]})}
- function backdrop(){if(!paintBackdrop(c,scene,W,H)){c.fillStyle=gradient(0,0,0,H,'#f7dfe9','#fff2d5');c.fillRect(0,0,W,H);rounded(330,12,240,100,22,'#c9e7e8','#fff8f0');line('#fff8f0',7,q=>{q.moveTo(450,14);q.lineTo(450,112);q.moveTo(330,61);q.lineTo(570,61)});}
-  // Soft unobtrusive work surface gives tools contrast even over the existing bakery art.
-  rounded(30,145,840,340,36,gradient(0,145,0,485,'#fff8eeed','#f9e9dfed'),'#fff9f6');
+ function backdrop(){
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,view.w,view.h);
+  if(!paintBackdrop(c,scene,view.w,view.h)){c.fillStyle=gradient(0,0,0,view.h,'#f7dfe9','#fff2d5');c.fillRect(0,0,view.w,view.h)}
+  c.setTransform(view.scale,0,0,view.scale,view.x,view.y);
  }
- function spoon(x,y,rot=0,filled=false){c.save();c.translate(x,y);c.rotate(rot);rounded(-10,-112,20,119,10,gradient(-12,0,10,0,'#be8058','#efd0a1'));ellipse(0,7,28,39,gradient(-28,-15,28,42,'#f5d2a3','#a76d48'));ellipse(0,5,19,26,'#bc875d');if(filled)ellipse(0,5,19,24,gradient(-18,-17,18,27,'#fff3c6','#edb96c'));c.restore()}
- function bowl(x,y,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);ellipse(0,115,174,24,'#84667235');shape(gradient(-170,-70,150,140,'#f0d5ef','#a388cc'),q=>{q.moveTo(-172,-50);q.bezierCurveTo(-153,104,-108,126,0,126);q.bezierCurveTo(108,126,153,104,172,-50)},'#fff3fa',4);ellipse(0,-50,173,70,gradient(-150,-120,160,15,'#fffaff','#d7b6e2'),'#fdf6ff',7);ellipse(0,-48,153,53,'#b38bbd');if(s.added.length){let smooth=s.mix/MIX_TARGET;ellipse(0,-36,143,44,gradient(-140,-80,140,10,'#fff1bc','#dfad66'));for(let j=0;j<s.added.length&&smooth<1;j++){let a=j*2.4+angle,r=60+j%2*21;ellipse(Math.cos(a)*r,-37+Math.sin(a)*22,18*(1-smooth)+4,10*(1-smooth)+3,INGREDIENTS[s.added[j]].color)}if(stage()==='mix'){for(let j=0;j<3;j++){c.save();c.translate(0,-35);c.scale(1,.40);c.rotate(angle*.1+j*.8);line('#fff2cb',4,a=>a.arc(0,0,33+j*16,.2,1.6));c.restore()}spoon(Math.cos(angle)*56,-40+Math.sin(angle)*20,.35+Math.cos(angle)*.4,true)}}shape('#ffffff59',q=>{q.moveTo(-140,5);q.quadraticCurveTo(-125,90,-76,105);q.quadraticCurveTo(-116,53,-115,1)});c.restore()}
+ function sprite(slot,x,y,w,h=w){if(!artReady(art))return false;const sw=art.naturalWidth/3,sh=art.naturalHeight/3;c.drawImage(art,(slot%3)*sw,Math.floor(slot/3)*sh,sw,sh,x-w/2,y-h/2,w,h);return true}
+ function dessertArt(slot,x,y,w,h=w){if(!artReady(desserts))return false;const sw=desserts.naturalWidth/3,sh=desserts.naturalHeight/3;c.drawImage(desserts,slot%3*sw,Math.floor(slot/3)*sh,sw,sh,x-w/2,y-h/2,w,h);return true}
+ function radial(x,y,r,a,b){const g=c.createRadialGradient(x-r*.26,y-r*.40,r*.08,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+ function tint(slot,col,source='art',linerOnly=false){
+  const key=source+slot+col+linerOnly;if(tintCache.has(key))return tintCache.get(key);
+  const image=source==='art'?art:pastries;if(!artReady(image))return null;
+  const cell=document.createElement('canvas');cell.width=cell.height=300;const g=cell.getContext('2d',{willReadFrequently:true}),sw=image.naturalWidth/3,sh=image.naturalHeight/(source==='art'?3:2);
+  g.drawImage(image,(slot%3)*sw,Math.floor(slot/3)*sh,sw,sh,0,0,300,300);
+  const im=g.getImageData(0,0,300,300),d=im.data,target=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16));
+  for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const y=Math.floor(i/4/300),r=d[i],gr=d[i+1],b=d[i+2];
+   if(linerOnly&&(y<175||r-gr>76||gr-b>74))continue;
+   const lum=.299*r+.587*gr+.114*b,delta=(lum-(linerOnly?180:172))*.83;
+   for(let j=0;j<3;j++)d[i+j]=Math.max(0,Math.min(255,target[j]+delta));
+  }g.putImageData(im,0,0);tintCache.set(key,cell);return cell
+ }
+ function shadow(x,y,rx,ry){ellipse(x,y,rx,ry,'#81516a24');ellipse(x,y+1,rx*.8,ry*.75,'#82556625')}
+ function spoon(x,y,rot=0,filled=false){c.save();c.translate(x,y);c.rotate(rot);if(sprite(8,40,-47,168)){if(filled)ellipse(-5,3,23,17,radial(-5,3,29,'#fff1bf','#dca05b'));c.restore();return}rounded(-10,-112,20,119,10,gradient(-12,0,10,0,'#be8058','#efd0a1'));ellipse(0,7,28,39,gradient(-28,-15,28,42,'#f5d2a3','#a76d48'));ellipse(0,5,19,26,'#bc875d');if(filled)ellipse(0,5,19,24,gradient(-18,-17,18,27,'#fff3c6','#edb96c'));c.restore()}
+ function bowl(x,y,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);shadow(0,115,170,22);
+  const has=s.added.length>0;
+  if(sprite(has?4:3,0,-10,396)){
+   if(has&&s.mix<MIX_TARGET){const smooth=s.mix/MIX_TARGET;for(let j=0;j<s.added.length;j++){let a=j*2.4+angle,r=60+j%2*22;ellipse(Math.cos(a)*r,-63+Math.sin(a)*22,18*(1-smooth)+4,9*(1-smooth)+3,radial(Math.cos(a)*r,-63,23,INGREDIENTS[s.added[j]].color,'#dbc18d'))}}
+   if(stage()==='mix'){c.save();c.translate(0,-56);c.scale(1,.35);c.rotate(angle*.8);line('#fff9d598',5,q=>q.arc(0,0,54,0,Math.PI*1.4));line('#dba66c77',3,q=>q.arc(0,0,83,0,Math.PI*1.1));c.restore();spoon(Math.cos(angle)*54,-58+Math.sin(angle)*22,.35+Math.cos(angle)*.4,true)}
+   c.restore();return
+  }c.restore();
+c.save();c.translate(x,y);c.scale(scale,scale);ellipse(0,115,174,24,'#84667235');shape(gradient(-170,-70,150,140,'#f0d5ef','#a388cc'),q=>{q.moveTo(-172,-50);q.bezierCurveTo(-153,104,-108,126,0,126);q.bezierCurveTo(108,126,153,104,172,-50)},'#fff3fa',4);ellipse(0,-50,173,70,gradient(-150,-120,160,15,'#fffaff','#d7b6e2'),'#fdf6ff',7);ellipse(0,-48,153,53,'#b38bbd');if(s.added.length){let smooth=s.mix/MIX_TARGET;ellipse(0,-36,143,44,gradient(-140,-80,140,10,'#fff1bc','#dfad66'));for(let j=0;j<s.added.length&&smooth<1;j++){let a=j*2.4+angle,r=60+j%2*21;ellipse(Math.cos(a)*r,-37+Math.sin(a)*22,18*(1-smooth)+4,10*(1-smooth)+3,INGREDIENTS[s.added[j]].color)}if(stage()==='mix'){for(let j=0;j<3;j++){c.save();c.translate(0,-35);c.scale(1,.40);c.rotate(angle*.1+j*.8);line('#fff2cb',4,a=>a.arc(0,0,33+j*16,.2,1.6));c.restore()}spoon(Math.cos(angle)*56,-40+Math.sin(angle)*20,.35+Math.cos(angle)*.4,true)}}shape('#ffffff59',q=>{q.moveTo(-140,5);q.quadraticCurveTo(-125,90,-76,105);q.quadraticCurveTo(-116,53,-115,1)});c.restore() }
  function liner(x,y,col,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);shape(gradient(-49,-20,49,67,col,'#8f689e'),q=>{q.moveTo(-48,-6);q.lineTo(-35,48);q.quadraticCurveTo(0,65,35,48);q.lineTo(48,-6)},'#fff3ed',2);for(let i=0;i<8;i++)line('#ffffff40',2,q=>{let z=-38+i*11;q.moveTo(z,-3);q.lineTo(z*.75,48)});ellipse(0,-7,47,18,col,'#fff5fc',3);ellipse(0,-5,37,12,'#a886a9');c.restore()}
- function tray(x,y,scale=1,progress=0,showBatter=true){c.save();c.translate(x,y);c.scale(scale,scale);ellipse(0,79,215,21,'#7f627c35');rounded(-217,-68,434,136,26,gradient(-210,-65,210,68,'#f3ebfa','#b4a0c8'),'#fff8fc');rounded(-180,-54,360,108,24,'#c5b0d5');for(let i=0;i<2;i++){const xx=(i?1:-1)*83;ellipse(xx,0,66,49,'#8a749e','#e7d9ef',4);if(s.type===0&&s.liners[i]>=0)liner(xx,-20,LINER_COLORS[s.liners[i]],1.05);if(showBatter&&s.filled[i]){const yy=(s.type===0?-24:3)-progress*11;ellipse(xx,yy,49,13+progress*19,gradient(xx-40,yy-24,xx+40,yy+20,progress>.65?'#f9d18e':'#fff4bf',progress>.65?'#b9794b':'#e8b574'));if(s.type===2)ellipse(xx,1-progress*6,15,10,'#aa86ae')}}c.restore()}
+ function tray(x,y,scale=1,progress=0,showBatter=true){c.save();c.translate(x,y);c.scale(scale,scale);shadow(0,80,208,20);
+  if(s.type===4||s.type===5){for(let i=0;i<2;i++){const xx=i?100:-100;if(s.type===4){if(!dessertArt(5,xx,0,205))ellipse(xx,0,87,47,'#9c83b3');if(showBatter&&s.filled[i])ellipse(xx-10,-14,58,31,radial(xx,-14,60,'#fff0ae','#cd8a43'))}else{if(!dessertArt(6,xx,0,192))rounded(xx-75,-55,150,100,18,'#b899d7');if(!s.filled[i])ellipse(xx,-33,60,30,'#c6afd9')}}c.restore();return}
+
+  if(!sprite(5,0,6,435,340)){rounded(-214,-73,428,146,24,gradient(-210,-65,210,68,'#eee5fa','#b09bc6'),'#fff9fb');for(let i=0;i<2;i++)ellipse((i?1:-1)*94,0,75,47,radial(0,0,100,'#b2a0c9','#765d92'))}
+  for(let i=0;i<2;i++){let xx=(i?1:-1)*94;if(s.type===0&&s.liners[i]>=0)liner(xx,-10,LINER_COLORS[s.liners[i]],1.09);
+   if(showBatter&&s.filled[i]){const yy=(s.type===0?-15:3)-progress*12;ellipse(xx,yy,57,18+progress*15,radial(xx,yy,63,progress>.75?'#ffdfa3':'#fff7ce',progress>.75?'#c27c41':'#dfa961'));if(s.type===2)ellipse(xx,yy,18,10,'#a48ab1')}
+  }c.restore()
+ }
  function plate(x,y){ellipse(x,y+16,157,27,'#86677b38');ellipse(x,y,158,33,gradient(x,y-33,x,y+32,'#fffdfb','#bbaedc'),'#fff9ed',3);ellipse(x,y-5,134,23,'#fffdf5','#e6dced',2)}
  function frosting(x,y,rad,col,mode,progress=1){if(mode==='glaze'){shape(gradient(x-rad,y-40,x+rad,y+50,'#fff2ef',col),q=>{q.moveTo(x-rad,y);q.bezierCurveTo(x-rad,y-55,x+rad,y-55,x+rad,y);for(let i=0;i<7;i++){let xx=x+rad-i*(2*rad/7);q.quadraticCurveTo(xx-8,y+27,xx-(2*rad/7),y+8)}},'#fff8f4',2);return}
   for(let i=0;i<5;i++){if(progress*5<i)break;const rr=rad*(1-i*.17),yy=y-i*22;ellipse(x+(i%2?2:-2),yy,rr,24-i*1.8,gradient(x-rr,yy-30,x+rr,yy+28,'#fff3ee',col),'#ffffff47',2)}if(progress>.9)shape(col,q=>{q.moveTo(x-13,y-97);q.bezierCurveTo(x-15,y-106,x+7,y-115,x+1,y-133);q.bezierCurveTo(x+27,y-114,x+24,y-97,x+10,y-93)});
  }
- function topping(v){c.save();c.translate(v.x,v.y);c.rotate(v.r||0);let color=FROST_COLORS[v.color%6]||'#f4c1d5';switch(v.tool){case 0:for(let j=0;j<3;j++)rounded(-11+j*8,-3+j%2*7,13,5,2,FROST_COLORS[(j+v.color)%6]);break;case 1:star(0,0,11,'#f5c951');break;case 2:text('♥',0,0,24,'#df739f');break;case 3:ellipse(0,0,9,12,'#dd676e');shape('#76b37d',q=>{q.moveTo(-10,-9);q.lineTo(0,-16);q.lineTo(10,-9);q.lineTo(0,-5)});for(let j=0;j<4;j++)ellipse((j%2)*7-3,j*4-5,1.4,2,'#ffe4ac');break;case 4:rounded(-10,-9,20,18,4,'#85523d','#b98565');break;case 5:ellipse(0,0,10,10,'#cd475d');line('#6c9b65',3,q=>{q.moveTo(0,-7);q.quadraticCurveTo(3,-21,12,-17)});break;case 6:rounded(-7,-21,14,41,3,'#e8bd80','#a9704c');for(let j=0;j<4;j++)line('#ab7956',2,q=>{q.moveTo(-5,-15+j*9);q.lineTo(5,-19+j*9)});break;case 7:star(0,0,13,'#ffedaa');star(9,-9,5,'#fffdf3');break}c.restore()}
- function treat(i,x,y,scale=1,preview=false){const anim=pending?.kind==='frost'&&pending.value.slot===i?pending:null,q=anim?{...s.treats[i],frost:anim.value.color,style:anim.value.style}:s.treats[i]||s.treats[0],icing=q.frost>=0?FROST_COLORS[q.frost]:null,progress=anim?clamp((performance.now()-anim.start)/anim.duration):1;c.save();c.translate(x,y);c.scale(scale,scale);
-  if(s.type===0){liner(0,-1,LINER_COLORS[s.liners[i]>=0?s.liners[i]:i],1.75);ellipse(0,-20,81,29,gradient(-72,-48,70,13,'#f8d28c','#b8794a'),'#bc8555',2);shape(gradient(-70,-88,75,6,'#ffe1a6','#d59753'),a=>{a.moveTo(-79,-15);a.bezierCurveTo(-87,-84,-35,-94,0,-91);a.bezierCurveTo(38,-91,86,-74,79,-15)},'#e6b37a',2);if(icing)frosting(0,-49,76,icing,q.style,progress)}
-  else if(s.type===1){ellipse(0,-12,115,91,gradient(-105,-103,115,75,'#eec78c','#b7794c'),'#b17a51',3);ellipse(0,-20,106,80,gradient(-95,-102,95,68,'#ffe0ad','#d89a57'));for(const [x,y] of [[-55,-48],[-12,32],[55,-20],[22,-60],[-67,14],[60,37]])ellipse(x,y,10,8,'#946044');if(icing)ellipse(0,-15,99,76,gradient(-100,-90,100,80,'#fff3f0',icing),'#ffffff70',2)}
-  else{c.save();c.lineWidth=68;c.strokeStyle=gradient(-100,-100,100,100,'#f7d69a','#c17c45');c.beginPath();c.ellipse(0,-12,85,75,0,0,TAU);c.stroke();if(icing){c.lineWidth=53;c.strokeStyle=gradient(-100,-100,100,100,'#fff8ef',icing);c.stroke()}c.restore()}
+ function topping(v){c.save();c.translate(v.x,v.y);c.rotate(v.r||0);let color=FROST_COLORS[v.color%6]||'#f4c1d5';switch(v.tool){case 0:for(let j=0;j<3;j++)rounded(-11+j*8,-3+j%2*7,13,5,2,FROST_COLORS[(j+v.color)%6]);break;case 1:star(0,0,11,'#f5c951');break;case 2:text('♥',0,0,24,'#df739f');break;case 3:if(drawAtlas(c,pastries,4,0,0,36))break;ellipse(0,0,9,12,'#dd676e');shape('#76b37d',q=>{q.moveTo(-10,-9);q.lineTo(0,-16);q.lineTo(10,-9);q.lineTo(0,-5)});for(let j=0;j<4;j++)ellipse((j%2)*7-3,j*4-5,1.4,2,'#ffe4ac');break;case 4:rounded(-10,-9,20,18,4,'#85523d','#b98565');break;case 5:ellipse(0,0,10,10,'#cd475d');line('#6c9b65',3,q=>{q.moveTo(0,-7);q.quadraticCurveTo(3,-21,12,-17)});break;case 6:rounded(-7,-21,14,41,3,'#e8bd80','#a9704c');for(let j=0;j<4;j++)line('#ab7956',2,q=>{q.moveTo(-5,-15+j*9);q.lineTo(5,-19+j*9)});break;case 7:star(0,0,13,'#ffedaa');star(9,-9,5,'#fffdf3');break}c.restore()}
+ function treat(i,x,y,scale=1,preview=false,recipe=s.type){
+  const anim=pending?.kind==='frost'&&pending.value.slot===i?pending:null,q=preview?{frost:-1,items:[],style:'swirl'}:anim?{...s.treats[i],frost:anim.value.color,style:anim.value.style}:s.treats[i]||s.treats[0],icing=q.frost>=0?FROST_COLORS[q.frost]:null,progress=anim?clamp((performance.now()-anim.start)/anim.duration):1;
+  c.save();c.translate(x,y);c.scale(scale,scale);shadow(0,72,110,18);
+  if(recipe===0){
+   const colored=tint(0,LINER_COLORS[s.liners[i]>=0?s.liners[i]:i],'art',true);
+   if(colored)c.drawImage(colored,-137,-168,274,274);else if(!sprite(0,0,-31,274))drawAtlas(c,pastries,0,0,-31,274);
+   if(icing){
+    if(q.style==='glaze'){shape(radial(0,-72,103,'#fff8ee',icing),a=>{a.moveTo(-95,-42);a.bezierCurveTo(-97,-115,90,-115,95,-42);for(let j=0;j<7;j++){const xx=95-j*27;a.quadraticCurveTo(xx-11,-9,xx-27,-38)}});ellipse(-30,-86,30,7,'#ffffff55')}
+    else{const frost=tint(3,icing,'old');if(frost){const height=220*progress;c.save();c.beginPath();c.rect(-127,-195+220-height,254,height);c.clip();c.drawImage(frost,-127,-204,254,235);c.restore()}else frosting(0,-55,76,icing,q.style,progress)}
+   }
+  }else if(recipe>=3){
+   const slot=[0,1,2,3,4][recipe-3],size=recipe===3?300:280;
+   if(!dessertArt(slot,0,-24,size)) {rounded(-95,-75,190,145,32,radial(0,0,140,'#ffdda6','#b77b40'));text(RECIPES[recipe].icon,0,-5,82)}
+   if(icing){if(recipe===3){ellipse(0,-97,55,15,radial(0,-101,55,'#fff9ee',icing));ellipse(0,-28,89,19,radial(0,-33,92,'#fff9ee',icing));for(let k=0;k<7;k++)ellipse(-74+k*25,-15+Math.sin(k)*5,9,13,icing)}
+    else if(recipe===5){ellipse(0,-80,63,54,radial(0,-80,65,'#fffaf2',icing));ellipse(-14,-102,21,9,'#ffffff69')}
+    else{ellipse(0,-31,84,30,radial(0,-31,85,'#fff9ee',icing));ellipse(-20,-45,26,8,'#ffffff55')}} 
+  }else{
+   if(!sprite(recipe,0,-10,260,230))drawAtlas(c,pastries,recipe,0,-10,260,230);
+   if(icing){const r=97;
+    if(recipe===1){shape(radial(0,-20,113,'#fff7f1',icing),a=>{for(let j=0;j<=70;j++){const ang=j/70*TAU,rr=r*(1+.025*Math.sin(ang*7));const xx=Math.cos(ang)*rr,yy=-18+Math.sin(ang)*rr*.79;j?a.lineTo(xx,yy):a.moveTo(xx,yy)}});ellipse(-27,-60,34,9,'#ffffff55')}
+    else{c.save();c.lineWidth=40;c.strokeStyle=radial(0,-15,116,'#fff5e7',icing);c.beginPath();c.ellipse(0,-18,76,62,0,0,TAU);c.stroke();c.lineWidth=6;c.strokeStyle='#ffffff66';c.beginPath();c.ellipse(-3,-22,85,67,0,Math.PI*1.12,Math.PI*1.70);c.stroke();c.restore()}
+   }
+  }
   for(const v of q.items)topping(v);c.restore()
  }
- function oven(x,y,t,phase,door){c.save();c.translate(x,y);ellipse(0,174,245,24,'#876b7b40');rounded(-234,-147,468,322,35,gradient(-230,-145,240,170,'#eee3f7','#ae98cb'),'#fff8f9');rounded(-209,-127,418,57,18,'#fff5ec');for(let j=0;j<3;j++)ellipse(-166+j*45,-99,15,15,gradient(0,-115,0,-82,'#fff','#d1bce1'),'#b59ac8',2);rounded(65,-117,130,36,13,'#795c89');text(phase===1?'DING!':phase>0?Math.ceil((1-phase)*BAKE_MS/1000)+' s':'READY',130,-99,20,'#fff1bd');rounded(-207,-52,414,197,18,gradient(-200,-52,200,145,door?'#795c87':'#946b79',phase>0?'#f2b374':'#c5a6c3'),'#fff0e6');line('#e0bad0',7,q=>{q.moveTo(-177,108);q.lineTo(177,108)});if(stage()!=='load'&&pending?.kind!=='out')tray(0,60,.71,phase);if(!door){rounded(-190,-35,380,164,16,'#f9c99432','#fdf2e4');shape('#fff9e846',q=>{q.moveTo(-170,-24);q.lineTo(-98,-24);q.lineTo(-166,83);q.lineTo(-183,83)});rounded(-91,133,182,10,5,'#fff7ec')}else{rounded(-213,140,426,44,15,'#d8c6e6','#fff4fe');rounded(-100,151,200,10,5,'#fff5eb')}c.restore()}
- function ingredientArt(i,x,y,size,rot=0){c.save();c.translate(x,y);c.rotate(rot);if(!drawAtlas(c,ingredients,i,0,0,size))text(INGREDIENTS[i].icon,0,0,size*.62);c.restore()}
+ function oven(x,y,t,phase,door){c.save();c.translate(x,y);shadow(0,178,225,23);
+  if(!sprite(door?7:6,0,1,480,415)){rounded(-232,-150,464,315,36,gradient(-230,-145,230,150,'#f2c6db','#aa82b3'),'#fff8f9');rounded(-184,-42,368,172,20,'#76566f');}
+  if(door&&stage()!=='load'&&pending?.kind!=='out')tray(0,58,.56,phase);
+  if(!door&&stage()!=='load'){
+   c.save();c.beginPath();c.roundRect(-131,-6,255,111,16);c.clip();if(stage()==='baking'||stage()==='ready'){c.fillStyle=gradient(0,-10,0,105,'#ffba6549','#f6d49169');c.fillRect(-135,-10,270,120)}
+   tray(0,62,.53,phase);c.fillStyle='#b192ad18';c.fillRect(-132,-5,260,112);c.restore();
+  }
+  if(stage()==='baking'||stage()==='ready'){rounded(-64,-125,128,29,13,'#6c516f');text(phase===1?'✓ READY':Math.ceil((1-phase)*BAKE_MS/1000)+' sec',0,-110,16,'#fff3c5')}
+  c.restore()
+ }
+ function ingredientArt(i,x,y,size,rot=0){c.save();c.translate(x,y);c.rotate(rot);if(i>=6||!drawAtlas(c,ingredients,i,0,0,size))text(INGREDIENTS[i].icon,0,0,size*.62);c.restore()}
  function drawIngredient(t){const a=pending,v=clamp((t-a.start)/a.duration),i=a.value,x=lerp(640,450,clamp(v*3)),y=lerp(110,178,clamp(v*3));if(i===1){if(v<.42)ingredientArt(i,x,y,105,Math.sin(v*19)*.15);else{let u=clamp((v-.42)/.5);for(const side of [-1,1]){c.save();c.translate(x+side*u*38,y);c.rotate(side*u*.65);shape('#fff3d9',q=>{q.moveTo(0,-32);q.bezierCurveTo(side*42,-33,side*43,30,0,27);q.lineTo(side*8,16);q.lineTo(0,4);q.lineTo(side*8,-8);q.lineTo(0,-32)},'#e5cbaa',2);c.restore()}ellipse(450,lerp(y+18,288,u),17,13,'#f9c75a');ellipse(450,lerp(y+23,289,u),9,20,'#fff7de88')}}else{ingredientArt(i,x,y,112,-.5-v*.75);if(v>.25)for(let j=0;j<10;j++){let u=(v*3.7+j*.12)%1;ellipse(lerp(x-15,450,u)+Math.sin(j*4)*7,lerp(y+25,285,u),i===2?4:5,i===2?9:5,INGREDIENTS[i].color)}}}
  function princess(t){const open=pending?.kind==='bite'&&t-pending.start<520,pose=stage()==='served'||pending?.kind==='bite'&&!open?2:open?1:0;if(artReady(fairy)){const sw=fairy.naturalWidth/3,sh=fairy.naturalHeight,k=Math.min(420/sw,335/sh),w=sw*k,h=sh*k;c.drawImage(fairy,pose*sw,0,sw,sh,450-w/2,10+Math.sin(t/700)*3,w,h)}else{text('👑',450,95,60);text(open?'😋':'😊',450,191,135)}}
- function draw(t){if(!alive)return;const dt=Math.min(.05,(t-last)/1000);last=t;finishAnimation(t);if(stage()==='baking'&&t-s.bakeAt>=BAKE_MS)go('tick',t);backdrop();
+ function draw(t){if(!alive)return;const dt=Math.min(.05,(t-last)/1000);last=t;finishAnimation(t);tryAuto();fit();if(stage()==='baking'&&t-s.bakeAt>=BAKE_MS)go('tick',t);backdrop();
   switch(stage()){
-   case 'choose':plate(450,375);treat(0,450,300,1.16,true);break;
+   case 'choose':for(let i=0;i<RECIPES.length;i++){const x=135+i%4*210,y=185+Math.floor(i/4)*205;c.save();c.translate(x,y+50);c.scale(.62,.62);plate(0,0);c.restore();treat(0,x,y,.60,true,i);rounded(x-90,y+64,180,30,14,'#fff8eee8');text(RECIPES[i].name,x,y+79,18,'#76527e')}break;
    case 'add':case 'mix':bowl(450,320,1.14);if(pending?.kind==='ingredient')drawIngredient(t);break;
    case 'prepare':tray(450,315,1.22,0,false);if(s.liners.some(v=>v<0))for(let i=0;i<2;i++)if(s.liners[i]<0)text('+',450+(i?1:-1)*102,315,45,'#fff2fa');break;
    case 'pour':bowl(235,306,.78);tray(670,320,.87);if(drag?.kind==='pour')spoon(drag.last.x,drag.last.y,-.8,true);else if(pending?.kind==='scoop'){const v=clamp((t-pending.start)/pending.duration),xx=670+(pending.value?72:-72);spoon(lerp(235,xx,v),lerp(250,294,v)-Math.sin(v*Math.PI)*115,-.9,true)}else spoon(350,236,-.75,true);break;
    case 'load':{oven(650,274,t,0,true);let v=pending?.kind==='load'?clamp((t-pending.start)/pending.duration):0,x=drag?.kind==='load'?drag.last.x:lerp(240,650,v),y=drag?.kind==='load'?drag.last.y:lerp(320,334,v);tray(x,y,lerp(.84,.71,v));break}
-   case 'oven':case 'baking':case 'ready':{const v=stage()==='baking'?clamp((t-s.bakeAt)/BAKE_MS):stage()==='ready'?1:0;oven(450,270,t,v,stage()==='oven'&&!pending||stage()==='ready'&&!!pending);if(pending?.kind==='out'){let u=clamp((t-pending.start)/pending.duration);tray(lerp(450,690,u),lerp(330,365,u),.71,1)}break}
-   case 'decorate':for(let i=0;i<2;i++){let x=i?650:250;if(i===active)ellipse(x,400,164,40,'#efdce7','#d8b3cf',3);plate(x,400);treat(i,x,330,.95);if(pending?.kind==='frost'&&pending.value.slot===i){const u=clamp((t-pending.start)/pending.duration);c.save();c.translate(x+Math.sin(u*TAU)*19,260-u*105);c.rotate(.36);shape(gradient(-25,-85,25,-8,'#fff8f0',FROST_COLORS[pending.value.color]),q=>{q.moveTo(-29,-80);q.quadraticCurveTo(0,-94,29,-80);q.lineTo(7,-10);q.lineTo(-7,-10)},'#fffafa',2);rounded(-6,-13,12,22,3,'#b8a6d0','#f9f1ff');c.restore()}}break;
-   case 'feed':case 'served':princess(t);plate(450,422);if(stage()==='feed'){const idx=s.bites===0?0:1;let x=drag?.kind==='feed'?drag.last.x:450,y=drag?.kind==='feed'?drag.last.y:385,scale=.55;if(pending?.kind==='bite'){let u=clamp((t-pending.start)/550);x=450;y=lerp(385,200,u);scale*=1-u*.9}if(!pending||t-pending.start<550)treat(idx,x,y,scale)}else{text('Thank you!',450,407,38,'#885e9b');for(let i=0;i<5;i++)star(290+i*80,100+Math.sin(t/450+i)*10,12,'#ffdb82')}break;
+   case 'flip':for(let i=0;i<2;i++){let x=i?650:250,u=pending?.kind==='flip'&&pending.value===i?clamp((t-pending.start)/pending.duration):0;dessertArt(5,x,305,350)||ellipse(x,310,140,65,'#b68bb7');if(u){c.save();c.translate(x-20,270-Math.sin(u*Math.PI)*130);c.scale(1,Math.max(.11,Math.abs(Math.cos(u*Math.PI))));ellipse(0,0,93,43,radial(0,0,95,'#ffe1a4','#ac6531'));c.restore()}if(s.flipped[i])text('✓',x,410,38,'#4c947a');else text('↟',x,410,38,'#805b97')}break;
+   case 'freeze':dessertArt(6,450,280,340)||rounded(280,150,340,230,35,'#bba0e1');text('❄',450,430,40,'#96bee5');break;
+   case 'scoopIce':dessertArt(6,235,305,290);dessertArt(7,350,200,145);for(let i=0;i<2;i++){const x=555+i*210;if(s.scooped[i])treat(i,x,315,.75,true,5);else{shape(gradient(x-45,210,x+45,385,'#f1d69c','#bb844a'),a=>{a.moveTo(x-48,240);a.lineTo(x+48,240);a.lineTo(x,380)});ellipse(x,240,47,15,'#d9aa67');text('+',x,215,30,'#fff9e2')}}if(pending?.kind==='ice'){const u=clamp((t-pending.start)/pending.duration);dessertArt(7,lerp(235,555+210*pending.value,u),180-Math.sin(u*Math.PI)*75,170)}break;
+   case 'assemble':{let u=pending?.kind==='stack'?clamp((t-pending.start)/pending.duration):0;plate(610,409);dessertArt(8,610,318,340);dessertArt(8,lerp(260,610,u),lerp(290,218,u)-Math.sin(u*Math.PI)*80,210);break}
+   case 'oven':case 'baking':case 'ready':{if(s.type===5){const v=stage()==='ready'?1:clamp((t-s.bakeAt)/BAKE_MS);dessertArt(6,450,275,350)||rounded(280,150,340,230,35,'#bba0e1');for(let j=0;j<12;j++)text('✧',450+Math.cos(j*2.4+t/1000)*170,245+Math.sin(j*2.4+t/1000)*105,16,'#e4fbff');text(v===1?'✓ Ready!':'❄ Chilling…',450,430,24,'#725c98');break}const v=stage()==='baking'?clamp((t-s.bakeAt)/BAKE_MS):stage()==='ready'?1:0;oven(450,270,t,v,stage()==='oven'&&!pending||stage()==='ready'&&!!pending);if(pending?.kind==='out'){let u=clamp((t-pending.start)/pending.duration);tray(lerp(450,690,u),lerp(330,365,u),.71,1)}break}
+   case 'decorate':for(let i=0;i<(s.type===3?1:2);i++){let x=s.type===3?450:i?650:250;if(i===active)ellipse(x,400,164,40,'#efdce7','#d8b3cf',3);plate(x,400);treat(i,x,330,.95);if(pending?.kind==='frost'&&pending.value.slot===i){const u=clamp((t-pending.start)/pending.duration);c.save();c.translate(x+Math.sin(u*TAU)*19,260-u*105);c.rotate(.36);shape(gradient(-25,-85,25,-8,'#fff8f0',FROST_COLORS[pending.value.color]),q=>{q.moveTo(-29,-80);q.quadraticCurveTo(0,-94,29,-80);q.lineTo(7,-10);q.lineTo(-7,-10)},'#fffafa',2);rounded(-6,-13,12,22,3,'#b8a6d0','#f9f1ff');c.restore()}}break;
+   case 'feed':case 'served':princess(t);plate(450,422);if(stage()==='feed'){const idx=s.type===3?0:s.bites===0?0:1;let x=drag?.kind==='feed'?drag.last.x:450,y=drag?.kind==='feed'?drag.last.y:385,scale=.55;if(pending?.kind==='bite'){let u=clamp((t-pending.start)/550);x=450;y=lerp(385,200,u);scale*=1-u*.9}if(!pending||t-pending.start<550)treat(idx,x,y,scale)}else{text('Thank you!',450,407,38,'#885e9b');for(let i=0;i<5;i++)star(290+i*80,100+Math.sin(t/450+i)*10,12,'#ffdb82')}break;
   }
-  if(tipUntil&&t>tipUntil){tipUntil=0;$('bkHint').textContent=instructions[stage()]}
+  if(tipUntil&&t>tipUntil){tipUntil=0;$('bkHint').textContent=instruction()}
   for(const v of parts){v.age+=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=100*dt;c.globalAlpha=clamp(1-v.age/v.life);star(v.x,v.y,5,v.color);c.globalAlpha=1}parts=parts.filter(v=>v.age<v.life);if(stage()==='baking')updateMeter(t);raf=requestAnimationFrame(draw)
  }
  hint(instructions.choose);render();raf=requestAnimationFrame(draw);
- return ()=>{alive=false;cancelAnimationFrame(raf);clearGhost();recipeModal?.remove();pending=null;p.classList.remove('bakery-workshop')};
+ return ()=>{alive=false;cancelAnimationFrame(raf);clearGhost();recipeModal?.remove();pending=null;p.classList.remove('bakery-workshop');document.body.classList.remove('bakery-active');if(orientationLocked)try{screen.orientation?.unlock?.()}catch{}};
 }

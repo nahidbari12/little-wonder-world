@@ -1,6 +1,6 @@
 // Sparkle Pond: lightweight landscape and two independent resident mute swans.
-import {part,group,clamp,angleLerp} from './valley-engine.js?v=87';
-import {clearLine,moveBody} from './valley-physics.js?v=87';
+import {part,group,clamp,angleLerp} from './valley-engine.js?v=89';
+import {clearLine,moveBody} from './valley-physics.js?v=89';
 const TAU=Math.PI*2,white='#fffdf7',shade='#e8e8e5';
 const S=(b,p,c,x,y,z,rx,ry,rz,yaw=0,pitch=0,roll=0)=>part(b,'silk',c,x,y,z,rx,ry,rz,yaw,pitch,roll,p);
 const smooth=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};

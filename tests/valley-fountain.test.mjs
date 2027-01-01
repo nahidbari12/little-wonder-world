@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {batch} from '../valley-engine.js?v=87';
-import {fountainModel,fountainWater,buildItem} from '../valley-art.js?v=87';
+import {batch} from '../valley-engine.js?v=88';
+import {fountainModel,fountainWater,buildItem} from '../valley-art.js?v=88';
 const model=batch();fountainModel(model,0,0);
 assert.equal(model.fountainBasin.length,2);
 assert.equal(model.disc.length,3);
