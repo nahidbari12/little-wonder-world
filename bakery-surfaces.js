@@ -6,7 +6,7 @@ export function toppingZones(type,frosted=false){
  case 1:return [ellipse(0,-12,82,62)];
  case 2:return [ellipse(0,-12,78,55)];
  case 3:return [ellipse(0,-125,54,23),ellipse(-66,-26,22,15),ellipse(66,-26,22,15)];
- case 4:return [ellipse(0,-84,85,28)];
+ case 4:return [ellipse(0,-86,76,23)];
  case 5:return [ellipse(-4,-88,62,49)];
  case 6:return [ellipse(2,-78,79,35)];
  case 7:return [ellipse(0,-71,77,37)];
@@ -29,8 +29,8 @@ export function biteRegions(type,frosted=false){
  case 1:return [[98,-43,42],[-54,-75,42],[98,35,45]];
  case 2:return [[99,-43,39],[-68,-65,40],[90,45,42]];
  case 3:return [[72,-128,44],[-57,-132,43],[112,-20,49]];
- case 4:return [[97,-83,44],[-55,-109,43],[105,0,49]];
- case 5:return [[50,-120,49],[-46,-124,50],[0,-88,44]];
+ case 4:return [[94,-74,40],[78,-37,44],[55,-5,48]];
+ case 5:return [[57,-113,38],[47,-83,42],[16,-73,42]];
  case 6:return [[105,-73,46],[-59,-112,45],[114,13,50]];
  case 7:return [[81,-80,43],[-62,-87,42],[105,-3,43]];
  default:return [];

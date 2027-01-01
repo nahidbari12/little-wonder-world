@@ -72,3 +72,13 @@ body.bakery-active .game-header{display:none!important}
 
 .bk-topping-art{display:block;width:31px;height:31px;background:url('assets/bakery-detail-atlas.webp') var(--ix) var(--iy)/300% 300% no-repeat}
 .bk-topping-art+.bk-tile-icon{display:none}
+/* Keep all decorations reachable at once; no hidden sideways scrolling. */
+.bk-shell[data-stage=decorate] .bk-tools{width:min(96%,800px);max-width:96%;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:30px 48px;gap:4px;padding:4px 6px;bottom:4px}
+.bk-shell[data-stage=decorate] .bk-choices{display:contents}
+.bk-shell[data-stage=decorate] .bk-deco-switch{grid-column:1;grid-row:1;min-width:0;justify-content:center;gap:6px}
+.bk-shell[data-stage=decorate] .bk-action{grid-column:2;grid-row:1;min-height:30px;padding:3px 12px}
+.bk-shell[data-stage=decorate] .bk-deco-row{grid-column:1/-1;grid-row:2;display:flex;width:100%;overflow:visible;gap:4px;padding:0}
+.bk-shell[data-stage=decorate] .bk-deco-row .bk-tile{flex:1 1 0;min-width:0;min-height:43px;max-height:48px;padding:1px 2px}
+.bk-shell[data-stage=decorate] .bk-deco-row .bk-tile small{font-size:9px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.bk-shell[data-stage=decorate] .bk-topping-art{width:25px;height:25px}
+.bk-shell[data-stage=decorate] .bk-stage{bottom:96px}

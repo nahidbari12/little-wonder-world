@@ -18,7 +18,7 @@ for(let type=0;type<RECIPES.length;type++){
  go('frost',{slot:0,color:3,style:'glaze'});go('frost',{slot:1,color:1,style:'swirl'});assert.deepEqual(s.treats.map(q=>q.frost),[3,1]);
  go('top',{slot:1,tool:6,x:10,y:-85,color:0,r:0});assert.equal(s.treats[0].items.length,0);assert.equal(s.treats[1].items.length,1);go('undo',0);assert.equal(s.treats[1].items.length,1);
  const restored=restoreBake(JSON.parse(JSON.stringify(s)));assert.deepEqual(restored.treats,s.treats);
- go('offer');assert.equal(s.bites,0);for(let slot=0;slot<servingCount(type);slot++){for(let i=0;i<BITES;i++){go('bite',slot);assert.equal(s.biteCounts[slot],i+1)}let n=s;go('bite',slot);assert.equal(s,n)}assert.equal(s.stage,'served');assert.equal(s.bites,totalBites(type));
+ go('offer',1);assert.equal(s.serveSlot,type===3?0:1);assert.equal(s.bites,0);assert.equal(totalBites(type),3);for(let slot=0;slot<servingCount(type);slot++){for(let i=0;i<BITES;i++){go('bite',slot);assert.equal(s.biteCounts[slot],i+1)}let n=s;go('bite',slot);assert.equal(s,n)}assert.equal(s.stage,'served');assert.equal(s.bites,totalBites(type));
 }
 const legacy=restoreBake({type:0,frost:2,items:[{x:370,y:220,tool:0,color:3,r:0}]});assert.equal(legacy.treats[0].frost,2);assert.equal(legacy.treats[0].items[0].x,10);
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8'),module=readFileSync(new URL('../bakery-studio.js',import.meta.url),'utf8');
@@ -26,7 +26,10 @@ assert(app.includes('cleanup=mountBakery'));for(const path of ['bakery-studio.js
 for(const marker of ['onpointermove','drawIngredient','scoop','door','restoreBake','bakery-served','reward(1)','Princess Pippa'])assert(module.includes(marker));
 console.log('PASS: eight recipes with cake stacking, pancake flipping, chilled ice cream and scooping, ingredient validation, individual liners/molds, timed oven, two independent decorations, legacy recipe restore, three bites, saved rewards and mobile gesture wiring.');
 
-assert.equal(RECIPES.length,8);for(const asset of ['bakery-desserts-atlas.webp','bakery-workshop-atlas.webp','bakery-detail-atlas.webp']){assert(sw.includes(asset));assert(readFileSync(new URL('../assets/'+asset,import.meta.url)).length>10000)}
+assert.equal(RECIPES.length,8);for(const asset of ['bakery-desserts-atlas.webp','bakery-workshop-atlas.webp','bakery-detail-atlas.webp','bakery-cooking-atlas.webp','bakery-mix-atlas.webp']){assert(sw.includes(asset));assert(readFileSync(new URL('../assets/'+asset,import.meta.url)).length>10000)}
 
 import {projectTopping,biteRegions,toppingZones} from '../bakery-surfaces.js';
 for(let type=0;type<8;type++){const z=toppingZones(type)[0];assert(projectTopping(type,z.x,z.y));assert.equal(projectTopping(type,900,900),null);assert.equal(biteRegions(type).length,3)}const pancake=projectTopping(4,0,-30);assert(pancake.y<=-56);const donut=projectTopping(2,0,-12);assert(Math.abs(donut.y+12)>30);
+
+import {pancakeProjection} from '../bakery-pancake.js';
+const top=pancakeProjection(0),bottom=pancakeProjection(Math.PI);assert(top.faceScale>0&&bottom.faceScale<0);assert(Math.abs(top.top[0].y-top.bottom[0].y)>5);assert(sw.includes('bakery-pancake.js?v=91'));
