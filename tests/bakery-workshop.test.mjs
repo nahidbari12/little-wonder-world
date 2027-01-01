@@ -32,4 +32,4 @@ import {projectTopping,biteRegions,toppingZones} from '../bakery-surfaces.js';
 for(let type=0;type<8;type++){const z=toppingZones(type)[0];assert(projectTopping(type,z.x,z.y));assert.equal(projectTopping(type,900,900),null);assert.equal(biteRegions(type).length,3)}const pancake=projectTopping(4,0,-30);assert(pancake.y<=-56);const donut=projectTopping(2,0,-12);assert(Math.abs(donut.y+12)>30);
 
 import {pancakeProjection} from '../bakery-pancake.js';
-const top=pancakeProjection(0),bottom=pancakeProjection(Math.PI);assert(top.faceScale>0&&bottom.faceScale<0);assert(Math.abs(top.top[0].y-top.bottom[0].y)>5);assert(sw.includes('bakery-pancake.js?v=92'));
+const top=pancakeProjection(0),bottom=pancakeProjection(Math.PI);assert(top.faceScale>0&&bottom.faceScale<0);assert(Math.abs(top.top[0].y-top.bottom[0].y)>5);assert(sw.includes('bakery-pancake.js?v=93'));
