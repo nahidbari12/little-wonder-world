@@ -1,14 +1,14 @@
-import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,servingCount,totalBites,LINER_COLORS,FROST_COLORS,FROST_NAMES,TOPPINGS,freshBake,bakeStep,restoreBake} from './bakery-flow.js?v=94';
-import {projectTopping,biteRegions} from './bakery-surfaces.js?v=94';
-import {drawPancake3D} from './bakery-pancake.js?v=94';
+import {INGREDIENTS,RECIPES,MIX_TARGET,BAKE_MS,BITES,servingCount,totalBites,batterVisible,LINER_COLORS,FROST_COLORS,FROST_NAMES,TOPPINGS,freshBake,bakeStep,restoreBake} from './bakery-flow.js?v=96';
+import {projectTopping,biteRegions} from './bakery-surfaces.js?v=96';
+import {drawPancake3D} from './bakery-pancake.js?v=96';
 const W=900,H=500,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 const labels={choose:'Choose a treat',add:'Add the ingredients',mix:'Mix the batter',prepare:'Pick two cupcake liners',pour:'Fill each mold',load:'Put the tray in the oven',oven:'Close the oven and bake',baking:'Watch your treats rise',ready:'Take out your treats',decorate:'Decorate your treats',feed:'Share with Princess Pippa',served:'Wonderful baking!',flip:'Flip the pancakes',freeze:'Chill the ice cream',scoopIce:'Scoop into the cones',assemble:'Stack your cake'};
-const instructions={choose:'Choose what you would like to bake.',add:'Tap or drag each ingredient into the bowl.',mix:'Swirl your finger around the bowl to stir.',prepare:'Choose a liner color, then tap each empty mold.',pour:'Drag the spoon from the bowl to a mold, or tap a mold.',load:'Drag the full tray into the open oven.',oven:'Tap the oven door to begin baking.',baking:'Watch the batter turn golden.',ready:'Open the oven and take out the tray.',decorate:'Choose frosting or toppings, then decorate either treat.',feed:'Tap a treat or drag it to Pippa for a little bite.',served:'Pippa loved your treats. They are saved in your recipe book!',flip:'Tap or swipe up on each pancake to flip it.',freeze:'Tap the ice cream tub to freeze your mixture.',scoopIce:'Drag the scoop to each cone, or tap a cone.',assemble:'Drag the small cake tier onto the larger cake.'};
+const instructions={choose:'Choose what you would like to bake.',add:'Tap or drag each ingredient into the bowl.',mix:'Swirl your finger around the bowl to stir.',prepare:'Choose a liner color, then tap each empty mold.',pour:'Drag the spoon from the bowl to a mold, or tap a mold.',load:'Tap the tray or slide it into the oven.',oven:'Tap the oven door to begin baking.',baking:'Watch the batter turn golden.',ready:'Open the oven and take out the tray.',decorate:'Choose frosting or toppings, then decorate either treat.',feed:'Tap a treat or drag it to Pippa for a little bite.',served:'Pippa loved your treats. They are saved in your recipe book!',flip:'Tap or swipe up on each pancake to flip it.',freeze:'Tap the freezer to chill your ice cream.',scoopIce:'Drag the scoop to each cone, or tap a cone.',assemble:'Tap the top tier or drag it onto the cake.'};
 const steps=['Recipe','Ingredients','Mix','Tray','Oven','Decorate','Share'];
 const stepIndex={choose:0,add:1,mix:2,prepare:3,pour:3,load:4,oven:4,baking:4,ready:4,decorate:5,feed:6,served:6,flip:4,freeze:4,scoopIce:4,assemble:4};
 export function mountBakery(p,services){
  const {get,put,reward,sound,speak,studioArt,artReady,studioPainter,drawAtlas,paintBackdrop,exit=()=>{}}=services;
- const scene=studioArt('bakery-scene'),ingredients=studioArt('bakery-ingredients'),fairy=studioArt('bakery-fairy'),art=studioArt('bakery-workshop-atlas'),desserts=studioArt('bakery-desserts-atlas'),detailArt=studioArt('bakery-detail-atlas'),cookingArt=studioArt('bakery-cooking-atlas'),mixArt=studioArt('bakery-mix-atlas'),finishArt=studioArt('bakery-finish-atlas'),pastries=studioArt('bakery-sprites'),tintCache=new Map();
+ const scene=studioArt('bakery-scene'),ingredients=studioArt('bakery-ingredients'),fairy=studioArt('bakery-fairy'),art=studioArt('bakery-workshop-atlas'),desserts=studioArt('bakery-desserts-atlas'),detailArt=studioArt('bakery-detail-atlas'),cookingArt=studioArt('bakery-cooking-atlas'),mixArt=studioArt('bakery-mix-atlas'),cookware=studioArt('bakery-cookware-atlas'),pastries=studioArt('bakery-sprites'),tintCache=new Map();
  let s=freshBake(),alive=true,raf=0,last=performance.now(),angle=0,stirTravel=0,selectedLiner=0,frostColor=0,style='swirl',tool=-1,active=0,drag=null,pending=null,parts=[],recipeModal=null,ghost=null,tipUntil=0,auto=null,view={scale:1,x:0,y:0,w:W,h:H},orientationLocked=false;
  let served=Number(get('bakery-served',0))||0,book=get('bakery-recipes',[]);if(!Array.isArray(book))book=[];
  p.classList.add('bakery-workshop');document.body.classList.add('bakery-active');
@@ -22,14 +22,14 @@ export function mountBakery(p,services){
  function chooseRecipe(i){go('choose',i);go('start');sound('pop')}
  function tryAuto(){if(auto&&stage()===auto.from&&!pending&&performance.now()>=auto.at){const a=auto;auto=null;go(a.event)}else if(auto&&stage()!==auto.from)auto=null}
 
- const instruction=()=>s.type===5&&stage()==='pour'?'Spoon the creamy mixture into both tubs.':s.type===5&&stage()==='baking'?'Watch the ice cream chill!':s.type===5&&stage()==='ready'?'Tap the chilled tub to take it out.':s.type===4&&stage()==='pour'?'Spoon batter into both pans.':instructions[stage()];
+ const instruction=()=>s.type===5&&stage()==='pour'?'Spoon the creamy mixture into both tubs.':s.type===5&&stage()==='baking'?'Watch the ice cream chill!':s.type===5&&stage()==='ready'?'Tap the freezer to take out your ice cream.':s.type===4&&stage()==='pour'?'Spoon batter into both pans.':instructions[stage()];
  const hint=x=>{$('bkHint').textContent=x;tipUntil=performance.now()+2600};
  const go=(event,value)=>{const old=s.stage,n=bakeStep(s,event,value);if(n===s)return false;s=n;if(old!==s.stage){auto=null;drag=null;hint(instruction());if(s.stage==='ready'){sound('bake');burst(465,230,18);speak(s.type===5?'Your ice cream is chilled!':'Ding! Your treats are ready.')}if(s.stage==='mix')speak('Let’s stir the batter!');if(s.stage==='feed')speak('May I try your delicious treats?')}render();return true};
  function tile(label,icon,attr,sel=false,disabled=false,extra=''){return '<button type="button" class="bk-tile'+(sel?' selected':'')+'" '+attr+(disabled?' disabled':'')+'>'+extra+'<span class="bk-tile-icon">'+icon+'</span><small>'+label+'</small></button>'}
  function colorTile(color,label,attr,sel){return '<button type="button" class="bk-tile bk-swatch'+(sel?' selected':'')+'" '+attr+' aria-label="'+label+'"><span style="--swatch:'+color+'"></span><small>'+label+'</small></button>'}
  function render(){
   if(shell)shell.dataset.stage=stage();
-  $('bkTitle').textContent=s.type===5&&stage()==='baking'?'Chilling the ice cream':s.type===5&&stage()==='ready'?'Your ice cream is ready!':s.type===5&&stage()==='pour'?'Fill the ice cream tubs':s.type===4&&stage()==='pour'?'Fill the pans':labels[stage()];$('bkServed').textContent=served;
+  $('bkTitle').textContent=s.type===5&&stage()==='baking'?'Chilling the ice cream':s.type===5&&stage()==='ready'?'Your ice cream is ready!':s.type===5&&stage()==='pour'?'Fill the ice cream tubs':stage()==='pour'?['Fill the cupcake liners','Add cookie dough','Fill the donut molds','Fill the cake tins','Fill the pans','Fill the ice cream tubs','Fill the brownie pans','Fill the tart tins'][s.type]:labels[stage()];$('bkServed').textContent=served;
   $('bkSteps').innerHTML=steps.map((v,i)=>'<i aria-label="'+v+'" class="'+(i===stepIndex[stage()]?'now':i<stepIndex[stage()]?'done':'')+'"></i>').join('');
   let html='',action='',disabled=!!pending;
   switch(stage()){
@@ -94,19 +94,19 @@ export function mountBakery(p,services){
  $('bkBook').onclick=()=>{if(recipeModal)return;const m=recipeModal=document.createElement('div');m.className='modal bk-dialog';m.innerHTML='<div class="modal-card"><h2>My treats</h2><p>'+(book.length?'Choose a batch to decorate again.':'Your baked treats will appear here.')+'</p><div class="bk-recipe-book">'+book.map((r,i)=>'<button class="bk-tile" data-saved="'+i+'"><span class="bk-tile-icon">'+(RECIPES[r.type]?.icon||'🧁')+'</span><small>'+(RECIPES[r.type]?.name||'Treats')+'</small></button>').join('')+'</div><button class="primary" data-close>Done</button></div>';p.append(m);m.querySelector('[data-close]').onclick=()=>{m.remove();recipeModal=null};m.querySelectorAll('[data-saved]').forEach(b=>b.onclick=()=>{pending=null;drag=null;s=restoreBake(book[+b.dataset.saved]);tool=-1;hint(instructions.decorate);m.remove();recipeModal=null;render()})};
  function updateMeter(t){let value=0,label='';switch(stage()){case 'add':value=s.added.length/required().length;label=s.added.length+' / '+required().length+' added';break;case 'mix':value=s.mix/MIX_TARGET;label='Batter '+Math.round(value*100)+'%';break;case 'prepare':value=s.liners.filter(v=>v>=0).length/2;label=s.liners.filter(v=>v>=0).length+' / 2 liners';break;case 'pour':value=s.filled.filter(Boolean).length/2;label=s.filled.filter(Boolean).length+' / 2 filled';break;case 'baking':value=clamp((t-s.bakeAt)/BAKE_MS);label=Math.max(1,Math.ceil((BAKE_MS-(t-s.bakeAt))/1000))+' seconds';break;case 'feed':value=s.bites/totalBites(s.type);label=s.bites+' / '+totalBites(s.type)+' bites';break}const m=$('bkMeter');m.hidden=!label;m.querySelector('i').style.width=(value*100)+'%';m.querySelector('span').textContent=label}
  cv.onpointerdown=e=>{if(pending)return;const q=point(e);cv.setPointerCapture(e.pointerId);drag={start:q,last:q,kind:stage(),angle:Math.atan2(q.y-305,q.x-450),travel:0};if(stage()==='decorate')decorate(q);if(stage()==='mix'&&Math.hypot((q.x-450)/210,(q.y-305)/150)<1.2)stir()};
- cv.onpointermove=e=>{if(!drag||pending)return;const q=point(e),d=Math.hypot(q.x-drag.last.x,q.y-drag.last.y);if(stage()==='mix'&&Math.hypot((q.x-450)/205,(q.y-305)/145)<1.2){let a=Math.atan2(q.y-305,q.x-450),delta=Math.atan2(Math.sin(a-drag.angle),Math.cos(a-drag.angle));angle+=delta;drag.angle=a;stirTravel+=Math.abs(delta)*.8+d/220;if(stirTravel>.70){stirTravel=0;stir()}}else if(stage()==='decorate'&&tool>=0&&d>26)decorate(q);if(d>7)drag.last=q};
+ cv.onpointermove=e=>{if(!drag||pending)return;const q=point(e),d=Math.hypot(q.x-drag.last.x,q.y-drag.last.y);if(stage()==='mix'&&Math.hypot((q.x-450)/205,(q.y-305)/145)<1.2){let a=Math.atan2(q.y-305,q.x-450),delta=Math.atan2(Math.sin(a-drag.angle),Math.cos(a-drag.angle));angle+=delta;drag.angle=a;stirTravel+=Math.abs(delta)*.8+d/220;if(stirTravel>.70){stirTravel=0;stir()}}else if(stage()==='decorate'&&tool>=0&&d>26)decorate(q);if(d>7){drag.travel+=d;drag.last=q}};
  cv.onpointerup=e=>{if(!drag)return;const q=point(e),a=drag;drag=null;if(pending)return;switch(stage()){
  case 'choose':if(q.y>66&&q.y<480&&q.x>30&&q.x<870){const i=Math.floor((q.x-30)/210)+(q.y>=275?4:0);if(RECIPES[i])chooseRecipe(i)}break;
  case 'prepare':placeLiner(q);break;
- case 'pour':if(q.x>490&&q.x<850&&q.y>190&&q.y<465)fill(slotAt(q));break;
+ case 'pour':if(q.x>480&&q.x<870&&q.y>165&&q.y<465)fill(slotAt(q));else if(q.x>80&&q.x<440&&q.y>145&&q.y<425&&Math.hypot(q.x-a.start.x,q.y-a.start.y)<25)fill(s.filled.findIndex(v=>!v));break;
  case 'load':if(q.x>470&&q.y>105&&q.y<440||Math.hypot(q.x-a.start.x,q.y-a.start.y)<18&&q.x<440)load();break;
  case 'oven':if(q.x>230&&q.x<660&&q.y>95&&q.y<440)startOven();break;
  case 'flip':if(q.y>150&&q.y<470){const i=(a.start.x<450?0:1);if(!s.flipped[i])animate('flip',i,950,()=>{go('flip',i);sound('pop');burst(i?650:250,250,12)})}break;
  case 'freeze':if(q.y>100&&q.y<460){go('freeze',performance.now());sound('pop')}break;
  case 'scoopIce':if(q.x>450&&q.y>125&&q.y<465){const i=q.x<665?0:1;if(!s.scooped[i])animate('ice',i,740,()=>{go('scoopIce',i);sound('pop')})}break;
- case 'assemble':if(q.x>420||Math.hypot(q.x-a.start.x,q.y-a.start.y)<20){animate('stack',0,750,()=>{go('assemble');sound('pop');burst(450,200,16)})}break;
+ case 'assemble':if(q.y>120&&q.y<465&&(q.x>420||q.x>130&&q.x<400)){animate('stack',0,750,()=>{go('assemble');sound('pop');burst(450,200,16)})}break;
  case 'ready':if(q.x>230&&q.x<660&&q.y>95&&q.y<440)takeOut();break;
- case 'feed':{if(q.x>260&&q.x<640&&q.y>100&&q.y<485)bite(0)}break;case 'served':restart();break;
+ case 'feed':{if(q.x>260&&q.x<640&&q.y>100&&q.y<485)bite(0)}break;case 'served':break;
  }};
  cv.onpointercancel=()=>{drag=null};
  function burst(x,y,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*130,vy:-25-Math.random()*97,age:0,life:.55+Math.random()*.45,color:FROST_COLORS[i%6]})}
@@ -135,12 +135,6 @@ export function mountBakery(p,services){
   }g.putImageData(im,0,0);tintCache.set(key,cell);return cell
  }
  function shadow(x,y,rx,ry){ellipse(x,y,rx,ry,'#81516a24');ellipse(x,y+1,rx*.8,ry*.75,'#82556625')}
- function isolatedFinish(slot,x,y,w,h=w){if(!artReady(finishArt))return false;const key='soft-finish-'+slot;let cell=tintCache.get(key);
- if(!cell){cell=document.createElement('canvas');cell.width=cell.height=300;const g=cell.getContext('2d'),sw=finishArt.naturalWidth/2,sh=finishArt.naturalHeight/2,margin=.036;
- g.drawImage(finishArt,slot%2*sw+sw*margin,Math.floor(slot/2)*sh+sh*margin,sw*(1-2*margin),sh*(1-2*margin),0,0,300,300);
- // Fade the very edges of each sprite cell so a liquid never has a square cut edge.
- g.globalCompositeOperation='destination-in';for(const axis of [0,1]){const q=g.createLinearGradient(0,0,axis?0:300,axis?300:0);q.addColorStop(0,'#0000');q.addColorStop(.065,'#000');q.addColorStop(.935,'#000');q.addColorStop(1,'#0000');g.fillStyle=q;g.fillRect(0,0,300,300)}g.globalCompositeOperation='source-over';tintCache.set(key,cell)}
- c.drawImage(cell,x-w/2,y-h/2,w,h);return true}
  // The same wooden spoon is used throughout. Its bowl is the pivot and
  // the batter is drawn inside the concave spoon, not on a second oversized sprite.
  function spoon(x,y,rot=0,filled=0,k=1){c.save();c.translate(x,y);c.rotate(rot);c.scale(k,k);
@@ -153,52 +147,24 @@ export function mountBakery(p,services){
  c.restore()}c.restore()
  }
  function mixDetail(slot,x,y,w,h=w){if(!artReady(mixArt))return false;const sw=mixArt.naturalWidth/3,sh=mixArt.naturalHeight/2;c.drawImage(mixArt,slot%3*sw,Math.floor(slot/3)*sh,sw,sh,x-w/2,y-h/2,w,h);return true}
- function powder(x,y,rx,ry,color,seed=0){c.save();c.translate(x,y);ellipse(0,0,rx,ry,color);for(let j=0;j<95;j++){const a=j*2.39996+seed,r=Math.sqrt((j+.5)/95),xx=Math.cos(a)*rx*r,yy=Math.sin(a)*ry*r;ellipse(xx,yy,1.2+(j%4)*.46,.8+(j%3)*.4,j%5===0?'#aa794b36':'#fff9e36b')}c.restore()}
  function butterPiece(x,y,k=1){c.save();c.translate(x,y);c.scale(k,k);rounded(-18,-14,36,25,5,gradient(-15,-15,20,20,'#fff2a8','#d7a24c'),'#edc369',1);shape('#fff5bc',q=>{q.moveTo(-18,-12);q.lineTo(-6,-19);q.lineTo(19,-14);q.lineTo(7,-5);q.closePath()});c.restore()}
- // Scale and lighting are tied to an imaginary bowl floor. Small additions
- // have distinct contact shadows; the mixture rises as more food is added.
+ // Match spoon and tray fill colors to the selected recipe.
  function batterPalette(){return s.type===6?['#c58b64','#865038']:s.type===5?['#fff8e8','#e6d1b2']:s.type===7?['#f9dfb4','#d1a36a']:['#ffe5a0','#d89a48']}
  function contact(x,y,rx,ry,strength=.28){c.save();c.translate(x,y);c.scale(1,ry/rx);const g=c.createRadialGradient(0,0,1,0,0,rx);g.addColorStop(0,'rgba(68,38,48,'+strength+')');g.addColorStop(.64,'rgba(68,38,48,'+(strength*.55)+')');g.addColorStop(1,'rgba(68,38,48,0)');ellipse(0,0,rx,rx,g);c.restore()}
  function mixedBowl(){const color=s.type===6?'#9d6446':s.type===5?'#fff5e0':s.type===7?'#f1c997':null;if(!color)return sprite(4,0,-10,396);const key='mix'+color;let cell=tintCache.get(key);if(!cell&&artReady(art)){cell=document.createElement('canvas');cell.width=cell.height=320;const g=cell.getContext('2d'),sw=art.naturalWidth/3,sh=art.naturalHeight/3;g.drawImage(art,sw,sh,sw,sh,0,0,320,320);const im=g.getImageData(0,0,320,320),d=im.data,target=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],y=Math.floor(i/4/320);if(y<35||y>184||r<gg||gg-b<25||r-b<38)continue;const strength=clamp((gg-b-18)/20),lum=.299*r+.587*gg+.114*b,delta=(lum-196)*.86;for(let j=0;j<3;j++)d[i+j]=lerp(d[i+j],clamp(target[j]+delta,0,255),strength)}g.putImageData(im,0,0);tintCache.set(key,cell)}if(cell){c.drawImage(cell,-198,-208,396,396);return true}return sprite(4,0,-10,396)}
- // Calibrated to the actual ceramic sprite: food cannot paint over the rim.
- // The front inner edge slopes upwards to both sides rather than being a flat ellipse.
- function bowlInteriorPath(ctx){ctx.beginPath();ctx.moveTo(-151,-88);
- ctx.bezierCurveTo(-155,-126,-87,-151,0,-151);ctx.bezierCurveTo(87,-151,155,-126,151,-88);
- ctx.bezierCurveTo(145,-49,82,-22,0,-22);ctx.bezierCurveTo(-82,-22,-145,-49,-151,-88);ctx.closePath()}
- function bowlFrontPath(ctx){ctx.beginPath();ctx.moveTo(-200,-90);ctx.lineTo(-151,-88);
- ctx.bezierCurveTo(-145,-49,-82,-22,0,-22);ctx.bezierCurveTo(82,-22,145,-49,151,-88);
- ctx.lineTo(200,-90);ctx.lineTo(200,200);ctx.lineTo(-200,200);ctx.closePath()}
- function bowlFront(filled=false){c.save();bowlFrontPath(c);c.clip();if(filled)mixedBowl();else sprite(3,0,-10,396);c.restore()}
- function ingredientContents(mix=0){if(!s.added.length)return;
- const has=i=>s.added.includes(i),wet=has(2)||has(6),count=s.added.length,vol=clamp(count/required().length),settle=1-mix;
- c.save();bowlInteriorPath(c);c.clip();
-
- if(settle>.01){c.save();c.globalAlpha=1;
- const rx=wet?76+28*vol:50+35*vol;
- c.save();c.globalAlpha=clamp(1-mix*3.1);
- if(wet){contact(0,-69,rx+6,32,.24);if(!isolatedFinish(1,0,-76,rx*2,84+12*vol))ellipse(0,-76,rx,38,radial(0,-76,rx,'#fffdf2','#e9dbbe'))}
- if(has(0)){const x=wet?-30:has(4)||has(7)?-23:0, w=wet?154:has(4)||has(7)?174:200;contact(x,-65,w*.46,25,.26);
- if(!mixDetail(0,x,-87,w,wet?91:108))powder(x,-68,w*.43,41,'#f3e4cc',2)}
- if(has(4)){const x=has(0)?39:has(7)?-28:0,w=has(0)?117:has(7)?138:171;contact(x,-72,w*.45,22,.25);if(!mixDetail(1,x,-87,w,has(0)?77:95))powder(x,-70,w*.43,36,'#fff4df',4)}
- if(has(7)){const x=has(0)?28:0,w=has(0)?145:192;contact(x,-57,w*.45,27,.25);if(!mixDetail(4,x,-85,w,100))powder(x,-64,w*.42,36,'#926045',8)}
-
- if(has(5)){line('#a9744680',5,q=>{q.moveTo(-13,-57);q.bezierCurveTo(7,-77,37,-63,46,-78)})}
- c.restore();
- c.save();c.globalAlpha=clamp(1-mix*1.65);c.translate(0,-65);c.rotate(angle*.05);c.scale(1-mix*.56,1-mix*.56);c.translate(0,65);
- // Egg and butter sit at the front of the ingredient pile, with soft shadows and
- // a visible separation from the purple ceramic.
- if(has(1)){const x=has(3)?-34:0;contact(x,-65,59,19,.3);if(!mixDetail(2,x,-76,125,77)){ellipse(x,-62,56,27,'#fff8daaa');ellipse(x,-68,25,17,radial(x,-68,25,'#ffdf7d','#e0a53d'))}}
- if(has(3)){const x=has(1)?36:has(0)||has(4)?29:0,y=count===1?-70:-72;contact(x-21,y+17,25,8,.46);contact(x+20,y+25,26,9,.49);
- if(!mixDetail(3,x,y,114,82)){butterPiece(x-21,y,1.1);butterPiece(x+21,y-8,1.0)}}
- if(has(8)){contact(-20,-62,65,20,.33);if(!mixDetail(5,-20,-76,132,83))for(let j=0;j<4;j++)detail(5,-65+j*31,-61-(j%2)*16,35)}
- c.restore();c.restore()}c.restore()
- }
+ // Once the first ingredient lands, use the complete filled-bowl artwork.
+ // This is a visual choice only: adding the other ingredients and stirring are still required.
  function bowl(x,y,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);shadow(0,115,170,22);
- const mix=s.mix/MIX_TARGET, pouring=stage()==='pour';
- if(!sprite(3,0,-10,396)){rounded(-165,-55,330,165,55,'#b39bcf');ellipse(0,-60,165,61,'#c5a9dd','#f7f0ff',4)}
- if(pouring){mixedBowl()}
- else {if(mix>0){c.save();c.globalAlpha=clamp(mix*3.1);mixedBowl();c.restore()}ingredientContents(mix);bowlFront(mix>.32)}
- if(stage()==='mix'){if(mix>0){c.save();c.beginPath();c.ellipse(0,-66,122,44,0,0,TAU);c.clip();c.translate(0,-67);c.scale(1,.39);c.rotate(angle*.8);line('#fff5ca88',3,q=>q.arc(0,0,79,.3,2.7));line('#be884c55',2,q=>q.arc(0,0,52,3.1,5.7));c.restore()}const px=Math.cos(angle)*57,py=-61+Math.sin(angle)*19;contact(px,py+7,29,10,.19);spoon(px,py,.33+Math.sin(angle)*.38,.12+mix*.28,.92)}
+ const smooth=batterVisible(s),mix=s.mix/MIX_TARGET,stirring=stage()==='mix';
+ const drawn=smooth?mixedBowl():sprite(3,0,-10,396);
+ if(!drawn){rounded(-165,-55,330,165,55,'#b39bcf');ellipse(0,-60,165,61,'#c5a9dd','#f7f0ff',4);if(smooth){const [hi,lo]=batterPalette();ellipse(0,-59,137,47,radial(-17,-66,139,hi,lo))}}
+ if(stirring){
+  if(mix>0){c.save();c.beginPath();c.ellipse(0,-66,122,44,0,0,TAU);c.clip();c.translate(0,-67);c.scale(1,.39);c.rotate(angle*.8);line('#fff5ca88',3,q=>q.arc(0,0,79,.3,2.7));line('#be884c55',2,q=>q.arc(0,0,52,3.1,5.7));c.restore()}
+  const px=Math.cos(angle)*57,py=-61+Math.sin(angle)*19;contact(px,py+7,29,10,.19);spoon(px,py,.33+Math.sin(angle)*.38,.65+mix*.23,.92)
+ }else if(stage()==='add'&&smooth&&!pending){
+  // Let the same filled wooden spoon rest near the rim between ingredient actions.
+  spoon(60,-61,.50,1,.92)
+ }
  c.restore()
  }
  function liner(x,y,col,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);shape(gradient(-49,-20,49,67,col,'#8f689e'),q=>{q.moveTo(-48,-6);q.lineTo(-35,48);q.quadraticCurveTo(0,65,35,48);q.lineTo(48,-6)},'#fff3ed',2);for(let i=0;i<8;i++)line('#ffffff40',2,q=>{let z=-38+i*11;q.moveTo(z,-3);q.lineTo(z*.75,48)});ellipse(0,-7,47,18,col,'#fff5fc',3);ellipse(0,-5,37,12,'#a886a9');c.restore()}
@@ -231,13 +197,63 @@ export function mountBakery(p,services){
  }
  function pan(x,y,size,food='empty',flip=0,turned=false,amount=1){c.save();c.translate(x,y);const k=size/350;c.scale(k,k);if(!detail(0,0,0,350)){rounded(-136,-52,258,184,70,'#da98bc');rounded(90,-74,104,27,13,'#d897b7')}if(food==='raw'){panBatter(amount)}
  else if(food==='cooked'||food==='golden'){const lift=Math.sin(flip*Math.PI)*137,theta=(turned?Math.PI:0)+flip*Math.PI;c.save();if(lift>2)ellipse(-27,72,85*(1-lift/240),24*(1-lift/220),'#6e3c4b38');c.translate(-27,46-lift);drawPancake3D(c,artReady(cookingArt)?cookingArt:null,theta,99,11);c.restore()}c.restore()}
- function tray(x,y,scale=1,progress=0,showBatter=true,fillSlot=-1,fillAmount=0){c.save();c.translate(x,y);c.scale(scale,scale);shadow(0,80,208,20);
-  if(s.type===4||s.type===5){for(let i=0;i<2;i++){const xx=i?100:-100;if(s.type===4){pan(xx,0,205,showBatter&&(s.filled[i]||fillSlot===i)?'raw':'empty',0,false,s.filled[i]?1:fillAmount)}else{if(!dessertArt(6,xx,0,192))rounded(xx-75,-55,150,100,18,'#b899d7');if(!s.filled[i]){ellipse(xx,-33,60,30,'#c6afd9');if(fillSlot===i&&fillAmount>0){const f=Math.sqrt(fillAmount);ellipse(xx,-30,57*f,26*f,radial(xx,-33,60,'#fff8e8','#e6d1b2'))}}}}c.restore();return}
+ // Independent cookware cells, with authentic interior geometry for each sweet.
+ function vesselArt(slot,x,y,w,h=w*.914,color=null){if(!artReady(cookware))return false;
+ // The source art has uneven row gutters. Crop measured rows independently,
+ // avoiding the next row's pixels and preserving the entire freezer/tub mouth.
+ const sw=cookware.naturalWidth/3,H=cookware.naturalHeight,row=Math.floor(slot/3),edges=[0,.336,.633,1],sy=H*edges[row],sh=H*(edges[row+1]-edges[row]),m=.012,sx=slot%3*sw;
+ if(!color){c.drawImage(cookware,sx+sw*m,sy+sh*m,sw*(1-2*m),sh*(1-2*m),x-w/2+w*m,y-h/2+h*m,w*(1-2*m),h*(1-2*m));return true}
+ const key='linerCookware:'+color;let cell=tintCache.get(key);
+ if(!cell){cell=document.createElement('canvas');cell.width=cell.height=280;const g=cell.getContext('2d');g.drawImage(cookware,sx+sw*m,sy+sh*m,sw*(1-2*m),sh*(1-2*m),0,0,280,280);const im=g.getImageData(0,0,280,280),d=im.data,rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const lum=.299*d[i]+.587*d[i+1]+.114*d[i+2],delta=(lum-174)*.9;for(let j=0;j<3;j++)d[i+j]=clamp(rgb[j]+delta,0,255)}g.putImageData(im,0,0);tintCache.set(key,cell)}
+ c.drawImage(cell,x-w/2+w*m,y-h/2+h*m,w*(1-2*m),h*(1-2*m));return true
+ }
+ const vesselSlots=[0,1,2,3,-1,6,4,5];
+ function foodSurface(type,amount,progress=0){const f=Math.sqrt(clamp(amount));if(f<.02)return;const spec=[{x:0,y:12,rx:59,ry:24},{x:0,y:2,rx:71,ry:34},{x:0,y:12,rx:79,ry:42},{x:0,y:3,rx:75,ry:34},null,{x:0,y:-34,rx:70,ry:24},{x:0,y:-13,rx:71,ry:36},{x:0,y:0,rx:77,ry:34}][type];if(!spec)return;
+ const {x,y,rx,ry}=spec,xx=rx*f,yy=ry*f,centerY=y-7*progress;
+ c.save();
+ // An additional interior silhouette clips both batter and contact shadows.
+ c.beginPath();if(type===6){c.moveTo(-85,-20);c.lineTo(57,-48);c.lineTo(87,26);c.lineTo(-66,52);c.closePath()}
+ else if(type===1){c.moveTo(-92,-22);c.lineTo(79,-55);c.lineTo(96,28);c.lineTo(-77,52);c.closePath()}
+ else {const limits={0:[0,4,79,43],2:[0,2,94,62],3:[0,-2,91,52],5:[0,-37,89,38],7:[0,-1,94,51]}[type];c.ellipse(...limits,0,0,TAU)}
+ c.clip();contact(x,centerY+yy*.52,xx+3,Math.max(3,yy*.53),.28);
+ // Ring shapes have a real clipped hole and square cakes conform to their tin.
+ c.beginPath();
+ if(type===6){const z=f;c.moveTo(-64*z,-3*z+centerY);c.quadraticCurveTo(-72*z,-14*z+centerY,-58*z,-19*z+centerY);c.lineTo(42*z,-34*z+centerY);c.quadraticCurveTo(53*z,-35*z+centerY,60*z,-21*z+centerY);c.lineTo(67*z,15*z+centerY);c.quadraticCurveTo(67*z,22*z+centerY,54*z,25*z+centerY);c.lineTo(-44*z,34*z+centerY);c.quadraticCurveTo(-57*z,34*z+centerY,-62*z,24*z+centerY);c.closePath()}
+ else{c.ellipse(x,centerY,xx,yy,0,0,TAU);if(type===2){c.moveTo(x+26,centerY-9);c.ellipse(x,centerY-9,26,22,0,0,TAU)}}
+ c.clip(type===2?'evenodd':'nonzero');
+ c.drawImage(makePanBatterTexture(),x-xx-4,centerY-yy-4,xx*2+8,yy*2+8);
+ if(type===6||type===5){c.save();c.globalCompositeOperation=type===6?'multiply':'screen';c.fillStyle=type===6?'#a87858':'#fff4d9bf';c.fillRect(x-xx-5,centerY-yy-5,xx*2+10,yy*2+10);c.restore()}
+ const [hi,lo]=batterPalette(),grad=c.createLinearGradient(0,centerY-yy,0,centerY+yy);grad.addColorStop(0,type===6?'#3a211c44':'#c1925530');grad.addColorStop(.35,'#fff4d940');grad.addColorStop(1,type===6?'#2f1a1544':'#bc864b3c');ellipse(x,centerY,xx+2,yy+2,grad);
+ if(type===1){for(let j=0;j<6;j++){const a=j*2.4,r=xx*(.31+(j%3)*.16);ellipse(x+Math.cos(a)*r,centerY+Math.sin(a)*r*.49,5*f,3.6*f,'#835139')}}
+ c.restore();
+ // Restore the actual metal center post over the donut batter. The post isn't a painted hole.
+ if(type===2){c.save();c.beginPath();c.moveTo(-25,9);c.bezierCurveTo(-36,-3,-26,-42,0,-42);c.bezierCurveTo(26,-42,36,-3,25,9);c.bezierCurveTo(20,27,-20,27,-25,9);c.closePath();c.clip();vesselArt(2,0,0,240);c.restore()}
+ }
+ function bakedInVessel(type,slot,progress){if(progress<.22)return;const u=clamp((progress-.22)/.78),alpha=clamp(u*2.6),rise=lerp(.77,1,u);c.save();c.globalAlpha=alpha;
+ // Show actual baked texture rising from the mold, rather than coloring a flat ellipse.
+ const sizes=[142,161,165,169,0,0,167,167],size=sizes[type]*rise,cy=[-14,-3,-4,-9,0,0,-9,-7][type]-11*u;
+ if(type<=2){if(type===0){const colored=tint(0,LINER_COLORS[s.liners[slot]>=0?s.liners[slot]:slot],'art',true);if(colored)c.drawImage(colored,-size/2,cy-size/2,size,size);else sprite(type,0,cy,size)}else sprite(type,0,cy,size,size*.88)}
+ else{dessertArt(type===3?8:type===6?3:4,0,cy,size,size*.93)}
+ c.restore()
+ }
+ function mold(type,slot,x,y,k,amount,progress=0,linerOnly=false){c.save();c.translate(x,y);c.scale(k,k);
+ shadow(0,80,91,10);const m=vesselSlots[type];
+ if(type===4){pan(0,0,240,amount>0?'raw':'empty',0,false,amount);c.restore();return}
+ if(type===5&&progress>=1){dessertArt(6,0,0,225);c.restore();return}
+ if(!vesselArt(m,0,0,240,240*.914,type===0&&s.liners[slot]>=0?LINER_COLORS[s.liners[slot]]:null)){rounded(-108,-56,216,128,30,'#c3acd5','#f8eafa',3);ellipse(0,8,89,51,'#957aaa')}
 
-  if(!sprite(5,0,6,435,340)){rounded(-214,-73,428,146,24,gradient(-210,-65,210,68,'#eee5fa','#b09bc6'),'#fff9fb');for(let i=0;i<2;i++)ellipse((i?1:-1)*94,0,75,47,radial(0,0,100,'#b2a0c9','#765d92'))}
-  for(let i=0;i<2;i++){let xx=(i?1:-1)*94;if(s.type===0&&s.liners[i]>=0)liner(xx,-10,LINER_COLORS[s.liners[i]],1.09);
-   if(showBatter&&(s.filled[i]||fillSlot===i&&fillAmount>0)){const f=s.filled[i]?1:Math.sqrt(fillAmount);const yy=(s.type===0?-15:3)-progress*12;ellipse(xx,yy,57*f,(18+progress*15)*f,radial(xx,yy,63,progress>.75?'#ffdfa3':'#fff7ce',progress>.75?'#c27c41':'#dfa961'));if(s.type===2)ellipse(xx,yy,18,10,'#a48ab1')}
-  }c.restore()
+ if(amount>0&&!linerOnly){if(progress<.9){c.save();c.globalAlpha=1-clamp((progress-.5)/.4);foodSurface(type,amount,progress);c.restore()}if(progress>0)bakedInVessel(type,slot,progress)}
+ c.restore()
+ }
+ function tray(x,y,scale=1,progress=0,showBatter=true,fillSlot=-1,fillAmount=0){c.save();c.translate(x,y);c.scale(scale,scale);
+ const type=s.type,spacing=111;
+ // The flat transport board stays behind the cases and is omitted for pans and tubs.
+ if(type!==4&&type!==5){shadow(0,92,218,18);rounded(-221,-64,442,151,24,gradient(0,-70,0,90,'#cdbce6','#876eaa'),'#e6d9f2',3);rounded(-213,-58,426,134,19,gradient(-200,-50,210,90,'#c3afd9','#a58fc6'),'#ebdff4',2)}
+ for(let i=0;i<2;i++){const xx=i?spacing:-spacing,k=type===3?(i?.73:.90):type===4?.89:.87,amount=showBatter?(s.filled[i]?1:fillSlot===i?fillAmount:0):0;
+ mold(type,i,xx,type===3&&i?5:0,k,amount,progress,!showBatter);
+ if((stage()==='pour'&&!s.filled[i]&&fillSlot!==i||stage()==='prepare'&&s.liners[i]<0)&&!pending){const glow=.35+.15*Math.sin(performance.now()/400);c.save();c.globalAlpha=glow;ellipse(xx,35,23,13,'#fffbf4');c.restore();text('+',xx,35,26,'#fffdf5')}
+ }
+ c.restore()
  }
  function plate(x,y){ellipse(x,y+16,157,27,'#86677b38');ellipse(x,y,158,33,gradient(x,y-33,x,y+32,'#fffdfb','#bbaedc'),'#fff9ed',3);ellipse(x,y-5,134,23,'#fffdf5','#e6dced',2)}
  function frosting(x,y,rad,col,mode,progress=1){if(mode==='glaze'){shape(gradient(x-rad,y-40,x+rad,y+50,'#fff2ef',col),q=>{q.moveTo(x-rad,y);q.bezierCurveTo(x-rad,y-55,x+rad,y-55,x+rad,y);for(let i=0;i<7;i++){let xx=x+rad-i*(2*rad/7);q.quadraticCurveTo(xx-8,y+27,xx-(2*rad/7),y+8)}},'#fff8f4',2);return}
@@ -284,15 +300,21 @@ export function mountBakery(p,services){
  if(biteCache.size>12)biteCache.clear();biteCache.set(key,layer)}
  c.drawImage(layer,x-190*k,y-230*k,380*k,400*k)
  }
- function oven(x,y,t,phase,door){c.save();c.translate(x,y);shadow(0,178,225,23);
-  if(!sprite(door?7:6,0,1,480,415)){rounded(-232,-150,464,315,36,gradient(-230,-145,230,150,'#f2c6db','#aa82b3'),'#fff8f9');rounded(-184,-42,368,172,20,'#76566f');}
-  if(door&&stage()!=='load'&&pending?.kind!=='out')tray(0,58,.56,phase);
-  if(!door&&stage()!=='load'){
-   c.save();c.beginPath();c.roundRect(-131,-6,255,111,16);c.clip();if(stage()==='baking'||stage()==='ready'){c.fillStyle=gradient(0,-10,0,105,'#ffba6549','#f6d49169');c.fillRect(-135,-10,270,120)}
-   tray(0,62,.53,phase);c.fillStyle='#b192ad18';c.fillRect(-132,-5,260,112);c.restore();
-  }
-  if(stage()==='baking'||stage()==='ready'){rounded(-64,-125,128,29,13,'#6c516f');text(phase===1?'✓ READY':Math.ceil((1-phase)*BAKE_MS/1000)+' sec',0,-110,16,'#fff3c5')}
-  c.restore()
+ function ovenCavity(open,drawContents,heat=0){c.save();const win=open?[-128,-71,262,124]:[-109,-30,260,105];
+ c.beginPath();
+ if(open)c.roundRect(...win,10);
+ else{c.moveTo(-109,-15);c.quadraticCurveTo(-110,-25,-94,-26);c.lineTo(134,-33);c.quadraticCurveTo(151,-33,151,-16);c.lineTo(151,51);c.quadraticCurveTo(151,66,134,66);c.lineTo(-94,74);c.quadraticCurveTo(-109,74,-109,59);c.closePath()}
+ c.clip();
+ if(heat>0){const glow=c.createRadialGradient(12,win[1]+16,3,12,win[1]+45,155);glow.addColorStop(0,'#ffd47f60');glow.addColorStop(1,'#8a462015');c.fillStyle=glow;c.fillRect(...win)}
+ line('#a391a170',2,q=>{q.moveTo(win[0],win[1]+win[3]-14);q.lineTo(win[0]+win[2],win[1]+win[3]-14)});
+ drawContents();if(!open){c.fillStyle='#4c314b30';c.fillRect(...win);line('#fff5df24',3,q=>{q.moveTo(win[0]+16,win[1]+17);q.lineTo(win[0]+62,win[1]+15)})}c.restore()
+ }
+ function oven(x,y,t,phase,door,inside=true){c.save();c.translate(x,y);shadow(0,178,205,17);
+ if(!sprite(door?7:6,0,1,480,415)){rounded(-232,-150,464,315,36,gradient(-230,-145,230,150,'#f2c6db','#aa82b3'),'#fff8f9');rounded(-184,-42,368,172,20,'#76566f')}
+ if(inside)ovenCavity(door,()=>{c.save();c.translate(door?4:15,door?12:25);c.scale(1,door?.74:.63);tray(0,0,door?.52:.46,phase);c.restore()},stage()==='baking'?phase*.8+.25:stage()==='ready'?.5:0);
+ // The existing progress meter gives the timer; the oven's three indicator lights glow rather than covering its knobs.
+ if(stage()==='baking'||stage()==='ready'){const done=stage()==='ready';for(let i=0;i<3;i++)ellipse(-7+i*19,-117,4,4,done?'#9ed3a4':'#ffd294')}
+ c.restore()
  }
  function ingredientArt(i,x,y,size,rot=0){c.save();c.translate(x,y);c.rotate(rot);if(i>=6||!drawAtlas(c,ingredients,i,0,0,size))text(INGREDIENTS[i].icon,0,0,size*.62);c.restore()}
  function drawIngredient(t){const a=pending,v=clamp((t-a.start)/a.duration),i=a.value,approach=clamp(v*3),x=lerp(650,485,approach),y=lerp(116,168,approach),pour=clamp((v-.30)/.63);
@@ -309,11 +331,11 @@ export function mountBakery(p,services){
   switch(stage()){
    case 'choose':for(let i=0;i<RECIPES.length;i++){const x=135+i%4*210,y=185+Math.floor(i/4)*205;c.save();c.translate(x,y+50);c.scale(.62,.62);plate(0,0);c.restore();treat(0,x,y,.60,true,i);rounded(x-90,y+64,180,30,14,'#fff8eee8');text(RECIPES[i].name,x,y+79,18,'#76527e')}break;
    case 'add':case 'mix':bowl(450,320,1.14);if(pending?.kind==='ingredient')drawIngredient(t);break;
-   case 'prepare':tray(450,315,1.22,0,false);if(s.liners.some(v=>v<0))for(let i=0;i<2;i++)if(s.liners[i]<0)text('+',450+(i?1:-1)*102,315,45,'#fff2fa');break;
+   case 'prepare':tray(450,310,1.22,0,false);break;
    case 'pour':{const taking=pending?.kind==='scoop',u=taking?clamp((t-pending.start)/pending.duration):0,flow=taking?clamp((u-.61)/.28):0;
     bowl(235,306,.78);tray(670,320,.87,0,true,taking?pending.value:-1,flow);
     if(drag?.kind==='pour')spoon(drag.last.x,drag.last.y,.45,1,.76);
-    else if(taking){const target=670+(pending.value?1:-1)*(s.type===4||s.type===5?87:82)+(s.type===4?-14:0),base=s.type===4?344:320;
+    else if(taking){const target=670+(pending.value?1:-1)*111*.87+(s.type===4?-12:0),base=s.type===4?344:337;
       const travel=clamp((u-.18)/.42),ease=travel*travel*(3-2*travel),dip=clamp(u/.18);
       const sx=lerp(235,target,ease),sy=lerp(254,base-77,ease)-Math.sin(travel*Math.PI)*36+Math.sin(dip*Math.PI)*9;
       const tip=clamp((u-.59)/.19),rot=.47+tip*1.08;
@@ -321,18 +343,32 @@ export function mountBakery(p,services){
         shape(gradient(fromX-width,fromY,fromX+width,yy,hi,lo),q=>{q.moveTo(fromX-width,fromY);q.quadraticCurveTo(fromX-3,yy-15,target-width*.65,yy);q.quadraticCurveTo(target,yy+3,target+width*.65,yy);q.quadraticCurveTo(fromX+7,yy-14,fromX+width,fromY);q.closePath()})}
       spoon(sx,sy,rot,(u<.18?dip:1)*(1-flow),.76);
     }else spoon(280,252,.49,1,.76);break}
-   case 'load':{oven(650,274,t,0,true);let v=pending?.kind==='load'?clamp((t-pending.start)/pending.duration):0,x=drag?.kind==='load'?drag.last.x:lerp(240,650,v),y=drag?.kind==='load'?drag.last.y:lerp(320,334,v);tray(x,y,lerp(.84,.71,v));break}
+   case 'load':{const moving=pending?.kind==='load',u=moving?clamp((t-pending.start)/pending.duration):0,ease=u*u*(3-2*u),d=drag?.kind==='load'&&drag.travel>10;
+    const xx=d?drag.last.x:lerp(225,650,ease),yy=d?drag.last.y:lerp(335,286,ease),size=lerp(.93,.52,ease);
+    oven(650,274,t,0,true,false);
+    if(u>.78){c.save();c.translate(650,274);ovenCavity(true,()=>{c.save();c.translate(xx-650,yy-274);c.scale(1,lerp(1,.74,ease));tray(0,0,size);c.restore()});c.restore()}else tray(xx,yy,size);
+    break}
    case 'flip':for(let i=0;i<2;i++){let x=i?650:250,u=pending?.kind==='flip'&&pending.value===i?clamp((t-pending.start)/pending.duration):0;pan(x,305,350,'cooked',u,s.flipped[i]);if(s.flipped[i])text('✓',x,435,34,'#4c947a');else text('↟',x,435,33,'#805b97')}break;
-   case 'freeze':dessertArt(6,450,280,340)||rounded(280,150,340,230,35,'#bba0e1');text('❄',450,430,40,'#96bee5');break;
-   case 'scoopIce':dessertArt(6,235,305,290);dessertArt(7,350,200,145);for(let i=0;i<2;i++){const x=555+i*210;if(s.scooped[i])treat(i,x,315,.75,true,5);else{shape(gradient(x-45,210,x+45,385,'#f1d69c','#bb844a'),a=>{a.moveTo(x-48,240);a.lineTo(x+48,240);a.lineTo(x,380)});ellipse(x,240,47,15,'#d9aa67');text('+',x,215,30,'#fff9e2')}}if(pending?.kind==='ice'){const u=clamp((t-pending.start)/pending.duration);dessertArt(7,lerp(235,555+210*pending.value,u),180-Math.sin(u*Math.PI)*75,170)}break;
-   case 'assemble':{let u=pending?.kind==='stack'?clamp((t-pending.start)/pending.duration):0;plate(610,409);dessertArt(8,610,318,340);dessertArt(8,lerp(260,610,u),lerp(290,218,u)-Math.sin(u*Math.PI)*80,210);break}
-   case 'oven':case 'baking':case 'ready':{if(s.type===5){const v=stage()==='ready'?1:clamp((t-s.bakeAt)/BAKE_MS);dessertArt(6,450,275,350)||rounded(280,150,340,230,35,'#bba0e1');for(let j=0;j<12;j++)text('✧',450+Math.cos(j*2.4+t/1000)*170,245+Math.sin(j*2.4+t/1000)*105,16,'#e4fbff');text(v===1?'✓ Ready!':'❄ Chilling…',450,430,24,'#725c98');break}const v=stage()==='baking'?clamp((t-s.bakeAt)/BAKE_MS):stage()==='ready'?1:0;oven(450,270,t,v,stage()==='oven'&&!pending||stage()==='ready'&&!!pending);if(pending?.kind==='out'){let u=clamp((t-pending.start)/pending.duration);tray(lerp(450,690,u),lerp(330,365,u),.71,1)}break}
+   case 'freeze':{vesselArt(8,592,270,346);for(let i=0;i<2;i++)mold(5,i,185+i*139,340,.65,1,0);break}
+   case 'scoopIce':{dessertArt(6,220,300,282);const u=pending?.kind==='ice'?clamp((t-pending.start)/pending.duration):0;
+    if(!pending)dessertArt(7,355,202,133);
+    for(let i=0;i<2;i++){const x=550+i*208;if(s.scooped[i])treat(i,x,316,.72,true,5);else{vesselArt(7,x,315,211);text('+',x,264,27,'#fff9e2')}}
+    if(pending?.kind==='ice'){const xx=lerp(235,550+208*pending.value,u),yy=lerp(216,244,u)-Math.sin(u*Math.PI)*43;dessertArt(7,xx,yy,140);ellipse(xx-35,yy+25,34,24,radial(xx-36,yy+15,36,'#fff9e4','#e6cda0'))}break}
+   case 'assemble':{let u=pending?.kind==='stack'?clamp((t-pending.start)/pending.duration):0,e=u*u*(3-2*u);plate(590,409);dessertArt(8,590,314,326);dessertArt(8,lerp(245,590,e),lerp(315,201,e)-Math.sin(u*Math.PI)*47,212);break}
+   case 'oven':case 'baking':case 'ready':{
+    const v=stage()==='baking'?clamp((t-s.bakeAt)/BAKE_MS):stage()==='ready'?1:0;
+    if(s.type===5){vesselArt(8,450,270,380);if(v>0&&v<1){for(let j=0;j<6;j++)text('✧',450+Math.cos(j*2.4+t/1500)*92,275+Math.sin(j*2.4+t/1500)*65,14,'#e4fbff')}if(v===1){mold(5,0,244,370,.56,1,1);mold(5,1,656,370,.56,1,1)}break}
+    const out=pending?.kind==='out',closing=pending?.kind==='door',u=out?clamp((t-pending.start)/pending.duration):0;
+    if(out){oven(450,270,t,v,true,u<.23);if(u>=.23){const f=clamp((u-.23)/.77);c.save();c.translate(lerp(450,650,f),lerp(286,370,f));c.scale(1,lerp(.74,1,f));tray(0,0,lerp(.52,.82,f),1);c.restore()}}
+    else oven(450,270,t,v,stage()==='oven'&&(!closing||(t-pending.start)/pending.duration<.55));
+    break}
    case 'decorate':for(let i=0;i<(s.type===3?1:2);i++){let x=s.type===3?450:i?650:250;if(i===active)ellipse(x,400,164,40,'#efdce7','#d8b3cf',3);plate(x,400);treat(i,x,330,.95);if(pending?.kind==='frost'&&pending.value.slot===i){const u=clamp((t-pending.start)/pending.duration);c.save();c.translate(x+Math.sin(u*TAU)*19,260-u*105);c.rotate(.36);shape(gradient(-25,-85,25,-8,'#fff8f0',FROST_COLORS[pending.value.color]),q=>{q.moveTo(-29,-80);q.quadraticCurveTo(0,-94,29,-80);q.lineTo(7,-10);q.lineTo(-7,-10)},'#fffafa',2);rounded(-6,-13,12,22,3,'#b8a6d0','#f9f1ff');c.restore()}}break;
    case 'feed':case 'served':{princess(t);const n=servingCount(s.type);for(let i=0;i<n;i++){const foodSlot=s.serveSlot||0,px=450; c.save();c.translate(px,420);c.scale(.72,.72);plate(0,0);c.restore();
     const taking=pending?.kind==='bite'&&pending.value===i,u=taking?clamp((t-pending.start)/pending.duration):0,cut=Math.min(BITES,s.biteCounts[i]+(taking&&u>=.18?1:0));let xx=px,yy=383,scale=n===1?.64:.59;
     if(stage()==='feed'&&drag?.kind==='feed'&&(n===1||i===(drag.start.x<450?0:1))){xx=drag.last.x;yy=drag.last.y}
-    bittenFood(foodSlot,xx,yy,scale,cut);
-    if(taking&&u>=.18&&u<.55){const [bx,by,br]=biteRegions(s.type,s.treats[foodSlot].frost>=0)[s.biteCounts[i]],f=clamp((u-.18)/.37),ease=f*f*(3-2*f),cx=lerp(px+bx*scale,469,ease),cy=lerp(383+by*scale,193,ease)-Math.sin(f*Math.PI)*18,k=scale*(1-.35*f);
+    if(cut<BITES)bittenFood(foodSlot,xx,yy,scale,cut);
+    if(taking&&u>=.18&&u<.55&&s.biteCounts[i]===BITES-1){const f=clamp((u-.18)/.37),ease=f*f*(3-2*f),k=scale*(1-.78*ease);bittenFood(foodSlot,lerp(px,469,ease),lerp(383,193,ease)-Math.sin(f*Math.PI)*14,k,BITES-1)}
+    else if(taking&&u>=.18&&u<.55){const [bx,by,br]=biteRegions(s.type,s.treats[foodSlot].frost>=0)[s.biteCounts[i]],f=clamp((u-.18)/.37),ease=f*f*(3-2*f),cx=lerp(px+bx*scale,469,ease),cy=lerp(383+by*scale,193,ease)-Math.sin(f*Math.PI)*18,k=scale*(1-.35*f);
      c.save();c.translate(cx,cy);c.rotate(Math.sin(f*Math.PI)*.22);c.beginPath();for(let j=0;j<=80;j++){const a=j/80*TAU,r=br*k*(1+.08*Math.cos(a*7));j?c.lineTo(Math.cos(a)*r,Math.sin(a)*r):c.moveTo(Math.cos(a)*r,Math.sin(a)*r)}c.closePath();c.clip();bittenFood(foodSlot,-bx*k,-by*k,k,s.biteCounts[i]);c.restore()
     }
     if(taking&&u>=.55&&u<.75){for(let j=0;j<6;j++){const f=(u-.55)/.20;ellipse(468+Math.cos(j*2.4)*25*f,193+Math.sin(j*2.4)*17*f+25*f*f,3,2,'#d4aa6d')}}

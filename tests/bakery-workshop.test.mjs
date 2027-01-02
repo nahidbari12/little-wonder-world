@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
-import {freshBake,bakeStep,restoreBake,RECIPES,MIX_TARGET,BAKE_MS,BITES,servingCount,totalBites} from '../bakery-flow.js';
+import {freshBake,bakeStep,restoreBake,RECIPES,MIX_TARGET,BAKE_MS,BITES,servingCount,totalBites,batterVisible} from '../bakery-flow.js';
 import {readFileSync} from 'node:fs';
 for(let type=0;type<RECIPES.length;type++){
  let s=freshBake(type),go=(e,v)=>s=bakeStep(s,e,v);
- go('start');assert.equal(s.stage,'add');assert.equal(go('mixStart').stage,'add');
- for(const i of RECIPES[type].ingredients){go('add',i);let n=s;go('add',i);assert.equal(s,n)}
- go('mixStart');assert.equal(s.stage,'mix');go('mixDone');assert.equal(s.stage,'mix');
+ go('start');assert.equal(s.stage,'add');assert.equal(batterVisible(s),false);assert.equal(go('mixStart').stage,'add');
+ for(const first of RECIPES[type].ingredients){const empty=bakeStep(freshBake(type),'start'),one=bakeStep(empty,'add',first);assert(batterVisible(one));assert.equal(one.added.length,1);assert.equal(one.mix,0);assert.equal(bakeStep(one,'mixStart'),one)}
+ for(const i of RECIPES[type].ingredients){go('add',i);assert(batterVisible(s));let n=s;go('add',i);assert.equal(s,n)}
+ go('mixStart');assert.equal(s.stage,'mix');assert(batterVisible(s));go('mixDone');assert.equal(s.stage,'mix');
  for(let i=0;i<MIX_TARGET;i++)go('stir');go('mixDone');
  if(type===0){assert.equal(s.stage,'prepare');go('liner',{slot:1,color:2});go('linersDone');assert.equal(s.stage,'prepare');go('liner',{slot:0,color:4});go('linersDone');assert.deepEqual(s.liners,[4,2])}
- assert.equal(s.stage,'pour');go('fill',1);go('pourDone');assert.equal(s.stage,'pour');go('fill',0);go('pourDone');assert.equal(s.stage,type===4?'flip':type===5?'freeze':'load');
+ assert.equal(s.stage,'pour');assert(batterVisible(s));go('fill',1);go('pourDone');assert.equal(s.stage,'pour');go('fill',0);go('pourDone');assert.equal(s.stage,type===4?'flip':type===5?'freeze':'load');
  if(type===4){go('flip',0);assert.equal(s.stage,'flip');go('flip',0);assert.equal(s.stage,'flip');go('flip',1)}
  else{if(type===5){go('freeze',100)}else{go('load');assert.equal(s.stage,'oven');go('bake',100)}
  go('tick',100+BAKE_MS-1);assert.equal(s.stage,'baking');go('tick',100+BAKE_MS);assert.equal(s.stage,'ready');go('takeOut');
@@ -26,10 +27,12 @@ assert(app.includes('cleanup=mountBakery'));for(const path of ['bakery-studio.js
 for(const marker of ['onpointermove','drawIngredient','scoop','door','restoreBake','bakery-served','reward(1)','Princess Pippa'])assert(module.includes(marker));
 console.log('PASS: eight recipes with cake stacking, pancake flipping, chilled ice cream and scooping, ingredient validation, individual liners/molds, timed oven, two independent decorations, legacy recipe restore, three bites, saved rewards and mobile gesture wiring.');
 
-assert.equal(RECIPES.length,8);for(const asset of ['bakery-desserts-atlas.webp','bakery-workshop-atlas.webp','bakery-detail-atlas.webp','bakery-cooking-atlas.webp','bakery-mix-atlas.webp','bakery-finish-atlas.webp']){assert(sw.includes(asset));assert(readFileSync(new URL('../assets/'+asset,import.meta.url)).length>10000)}
+assert.equal(RECIPES.length,8);for(const asset of ['bakery-desserts-atlas.webp','bakery-workshop-atlas.webp','bakery-detail-atlas.webp','bakery-cooking-atlas.webp','bakery-mix-atlas.webp','bakery-finish-atlas.webp','bakery-cookware-atlas.webp']){assert(sw.includes(asset));assert(readFileSync(new URL('../assets/'+asset,import.meta.url)).length>10000)}
 
 import {projectTopping,biteRegions,toppingZones} from '../bakery-surfaces.js';
 for(let type=0;type<8;type++){const z=toppingZones(type)[0];assert(projectTopping(type,z.x,z.y));assert.equal(projectTopping(type,900,900),null);assert.equal(biteRegions(type).length,3)}const pancake=projectTopping(4,0,-30);assert(pancake.y<=-56);const donut=projectTopping(2,0,-12);assert(Math.abs(donut.y+12)>30);
 
 import {pancakeProjection} from '../bakery-pancake.js';
-const top=pancakeProjection(0),bottom=pancakeProjection(Math.PI);assert(top.faceScale>0&&bottom.faceScale<0);assert(Math.abs(top.top[0].y-top.bottom[0].y)>5);assert(sw.includes('bakery-pancake.js?v=94'));
+const top=pancakeProjection(0),bottom=pancakeProjection(Math.PI);assert(top.faceScale>0&&bottom.faceScale<0);assert(Math.abs(top.top[0].y-top.bottom[0].y)>5);assert(sw.includes('bakery-pancake.js?v=96'));
+
+assert(module.includes('vesselSlots=[0,1,2,3,-1,6,4,5]'));assert(module.includes('ovenCavity'));assert(module.includes('foodSurface'));assert(module.includes('cut<BITES'));

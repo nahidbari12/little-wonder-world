@@ -25,14 +25,14 @@ export function projectTopping(type,x,y,frosted=false){
 // Three distinct scalloped notches, starting at the dessert's edible edge.
 export function biteRegions(type,frosted=false){
  switch(type){
- case 0:return frosted?[[73,-124,40],[-68,-105,42],[53,-45,46]]:[[91,-73,39],[-76,-91,43],[56,-115,38]];
- case 1:return [[98,-43,42],[-54,-75,42],[98,35,45]];
- case 2:return [[99,-43,39],[-68,-65,40],[90,45,42]];
- case 3:return [[72,-128,44],[-57,-132,43],[112,-20,49]];
+ case 0:return frosted?[[73,-124,54],[-68,-105,55],[53,-45,46]]:[[91,-73,53],[-76,-91,55],[56,-115,38]];
+ case 1:return [[78,-38,58],[-66,-48,56],[98,35,45]];
+ case 2:return [[90,-43,54],[-70,-54,55],[90,45,42]];
+ case 3:return [[65,-110,61],[-66,-108,62],[112,-20,49]];
  case 4:return [[94,-74,40],[78,-37,44],[55,-5,48]];
- case 5:return [[57,-113,38],[47,-83,42],[16,-73,42]];
- case 6:return [[105,-73,46],[-59,-112,45],[114,13,50]];
- case 7:return [[81,-80,43],[-62,-87,42],[105,-3,43]];
+ case 5:return [[57,-113,49],[-42,-96,47],[16,-73,42]];
+ case 6:return [[87,-65,61],[-58,-85,61],[114,13,50]];
+ case 7:return [[81,-80,58],[-62,-87,56],[105,-3,43]];
  default:return [];
  }
 }

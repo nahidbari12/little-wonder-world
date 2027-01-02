@@ -1,7 +1,7 @@
-import {crabModel,gullModel,advanceAnimalGait} from './valley-animals.js?v=94';
-import {batch,part,group,angleLerp,scenerySnapshot,markScenery} from './valley-engine.js?v=94';
-import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=94';
-import {BEACH,BEACH_DX,BEACH_DZ,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=94';
+import {crabModel,gullModel,advanceAnimalGait} from './valley-animals.js?v=96';
+import {batch,part,group,angleLerp,scenerySnapshot,markScenery} from './valley-engine.js?v=96';
+import {circle,rect,overlaps,moveBody} from './valley-physics.js?v=96';
+import {BEACH,BEACH_DX,BEACH_DZ,coastX,layoutMark,shiftLayout} from './valley-layout.js?v=96';
 export const BEACH_ITEMS=[[-37,16],[-40,24],[-36,32],[-41,39],[-37,48],[-42,56],[-37,64],[-40,70],[-34,8],[-39,3],[-35,75],[-39,80]].map(([x,z],i)=>({id:'shell'+i,kind:'shell',name:'Seashell',icon:'🐚',x:x+BEACH_DX,z:z+BEACH_DZ,district:'beach'}));
 export const beachContains=(x,z)=>x<coastX(z)+29&&z>BEACH.z-43&&z<BEACH.z+43;
 const S=(b,c,x,y,z,a,h,d,p=null,roll=0)=>part(b,'silk',c,x,y,z,a,h,d,0,0,roll,p);

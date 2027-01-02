@@ -20,6 +20,8 @@ export const LINER_COLORS=['#e99ebc','#ab9be0','#80c5b1','#f2cb73','#9cc9ef','#d
 export const FROST_COLORS=['#f1a6c4','#a7c9f2','#c7aaf0','#f8d987','#a2ddbc','#fff0d7'];
 export const FROST_NAMES=['Strawberry','Blueberry','Lilac','Lemon','Mint','Vanilla'];
 export const TOPPINGS=[['🌈','Sprinkles'],['⭐','Stars'],['💗','Hearts'],['🍓','Berries'],['🍫','Chocolate'],['🍒','Cherries'],['🧇','Wafer'],['✨','Sparkles']];
+// The visual bowl becomes smooth as soon as one ingredient is actually added.
+export const batterVisible=s=>s.added.length>0||s.stage==='mix'||s.stage==='pour';
 export const servingCount=()=>1;
 export const totalBites=type=>servingCount(type)*BITES;
 const validSlot=i=>Number.isInteger(i)&&i>=0&&i<BATCH_SIZE;

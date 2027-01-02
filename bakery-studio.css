@@ -84,3 +84,14 @@ body.bakery-active .game-header{display:none!important}
 .bk-shell[data-stage=decorate] .bk-stage{bottom:96px}
 .bk-shell[data-stage=decorate] .bk-topping-art{width:31px;height:31px}
 .bk-shell[data-stage=decorate] .bk-deco-row .bk-tile{gap:1px}
+
+/* The final reward has one clearly labeled next action; no accidental resets. */
+.bk-shell[data-stage=served] .bk-tools{display:flex}
+.bk-shell[data-stage=served] .bk-action{display:block;min-height:44px}
+.bk-shell[data-stage=served] .bk-stage{bottom:58px}
+/* Comfortable, predictable touch targets with all eight topping choices visible. */
+.bk-shell[data-stage=decorate] .bk-deco-switch button,.bk-shell[data-stage=decorate] .bk-action{min-height:36px}
+.bk-shell[data-stage=decorate] .bk-tools{grid-template-rows:36px 48px;gap:4px}
+.bk-shell[data-stage=decorate] .bk-stage{bottom:102px}
+.bk-shell[data-stage=add] .bk-tile,.bk-shell[data-stage=prepare] .bk-tile{min-height:48px;min-width:50px}
+.bk-tile:focus-visible,.bk-action:focus-visible,.bk-top button:focus-visible,.bk-deco-switch button:focus-visible{outline:3px solid #8a67bd;outline-offset:2px}

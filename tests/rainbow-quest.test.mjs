@@ -32,5 +32,5 @@ const shapes=b=>Object.values(b).flat();assert(shapes(restored).length>shapes(fa
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8'),game=readFileSync(new URL('../valley.js',import.meta.url),'utf8'),sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 assert(app.includes('if(match.finish!==null){finished=true;started=false;put(RACE_STORY_KEY,true)'));
 for(const marker of ['put(RAINBOW_KEY,campaign)','campaignGuide','rainbowStoryButton','showCampaign','rainbowTreeCollision()','gameProof.dragon','life.island','story.cloudTreasure','zoo.seen.length','recordCampaign(campaign,\'metPoppy\')','recordCampaign(campaign,\'inspected\')'])assert(game.includes(marker),marker);
-assert(sw.includes('rainbow-quest.js?v=94')&&sw.includes('rainbow-quest.css?v=94'));
+assert(sw.includes('rainbow-quest.js?v=96')&&sw.includes('rainbow-quest.css?v=96'));
 console.log('PASS: nine sequential chapters, actual gameplay gates, existing achievements, 8 crystals, 26 one-time reward stars, reload, reachable Rainbow Tree, final effects and offline asset registration.');
